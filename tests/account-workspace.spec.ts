@@ -328,6 +328,9 @@ for (const viewport of [
     await page.goto(url);
     await expect(page.getByRole('img', {name: '공유된 나의 자금 계획 이미지'})).toBeVisible();
     await expect(page.getByText(/까지 볼 수 있어요/)).toBeVisible();
+    const startOwn = page.getByRole('link', {name: '나도 내 자금 흐름 정리하기'});
+    await expect(startOwn).toHaveAttribute('href', /apps\/main\/$/);
+    expect((await startOwn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
@@ -456,7 +459,7 @@ for (const width of [390, 768, 1280]) {
     const server = fakeServer();
     await server.attach(context, null);
     await page.setViewportSize({width, height: 900});
-    await page.goto('apps/main/');
+    await page.goto('apps/main/?auth=signin');
     const google = page.getByRole('button', {name: 'Google로 계속하기'});
     await expect(google).toBeVisible();
     const email = page.getByLabel('이메일', {exact: true});
@@ -474,11 +477,192 @@ for (const width of [390, 768, 1280]) {
   });
 }
 
+for (const width of [320, 390, 768, 1280]) {
+  test(`guest trial opens all three apps and toggles sign-in at ${width}px`, async ({page, context}, testInfo) => {
+    const server = fakeServer(); await server.attach(context, null);
+    await context.addInitScript(workspace => {
+      if (localStorage.getItem('isf-workspace-v5') === null) localStorage.setItem('isf-workspace-v5', JSON.stringify(workspace));
+    }, resultCardPlan());
+    await page.setViewportSize({width, height: 844});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto('apps/main/');
+    const bar = page.getByRole('complementary', {name: '체험 모드'});
+    const navigation = page.getByRole('navigation', {name: 'ISF 앱'});
+    for (const [app, link, ready] of [
+      ['main', null, page.getByRole('button', {name: '미래 성장 보기'})],
+      ['simulation', '미래 성장 (Simulation)', page.getByRole('link', {name: '포트폴리오 샘플 보기'})],
+      ['portfolio', '투자 배분 (Portfolio)', page.getByRole('button', {name: '저장하기'})],
+    ] as const) {
+      if (link) await navigation.getByRole('link', {name: link}).click();
+      await expect(page).toHaveURL(new RegExp(`/apps/${app}/$`));
+      await expect(ready).toBeVisible();
+      await expect(bar).toContainText('이 브라우저에 임시 저장 중');
+      const signIn = bar.getByRole('button', {name: '로그인해서 저장'});
+      expect((await signIn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await expect(navigation.getByRole('link')).toHaveCount(4);
+      await expect(navigation.getByRole('button', {name: '앱 더보기'})).toHaveCount(0);
+      await expect(navigation.locator('.journey-launcher__short-label')).toHaveText(['자금 흐름', '미래 성장', '투자 배분', '커뮤니티']);
+      for (const target of await navigation.getByRole('link').all()) {
+        const box = (await target.boundingBox())!;
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth)).toBe(true);
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({path: testInfo.outputPath(`guest-${app}-${width}.png`), fullPage: true});
+    }
+    await page.getByRole('button', {name: '관리 메뉴', exact: true}).click();
+    const menu = page.getByRole('dialog', {name: '관리 메뉴'});
+    await expect(menu).toContainText('현재 이 브라우저에만 임시 저장되고 있어요.');
+    const privacy = menu.getByRole('link', {name: '개인정보처리방침'});
+    await expect(privacy).toHaveAttribute('href', 'https://jinhoops.github.io/privacy/');
+    await expect(privacy).toHaveAttribute('rel', 'noopener noreferrer');
+    expect((await privacy.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await menu.getByRole('button', {name: 'Google / 이메일로 로그인'}).click();
+    await expect(page.getByRole('heading', {name: '로그인', exact: true})).toBeFocused();
+    await expect(page.getByTestId('app-shell')).toHaveCount(0);
+    for (const control of [page.getByRole('link', {name: '개인정보처리방침'}), page.getByRole('link', {name: '이용약관'}), page.getByRole('button', {name: '로그인 없이 체험으로 돌아가기'})])
+      expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({path: testInfo.outputPath(`guest-signin-${width}.png`), fullPage: true});
+    await page.getByRole('button', {name: '로그인 없이 체험으로 돌아가기'}).click();
+    await expect(page.getByRole('button', {name: '저장하기'})).toBeVisible();
+    await bar.getByRole('button', {name: '로그인해서 저장'}).click();
+    await expect(page.getByRole('button', {name: 'Google로 계속하기'})).toBeVisible();
+    expect(server.operations).toEqual([]);
+  });
+
+  test(`Lounge intro stays contained before login at ${width}px`, async ({page, context}, testInfo) => {
+    const server = fakeServer(); await server.attach(context, null);
+    await page.setViewportSize({width, height: 844});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto('apps/lounge/');
+    await expect(page.getByRole('heading', {name: '로그인', exact: true})).toBeVisible();
+    await expect(page.getByText('닉네임 1회 설정 후 10초 만에 둘러볼 수 있어요.')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({path: testInfo.outputPath(`lounge-intro-${width}.png`), fullPage: true});
+  });
+}
+
+test('a first-time guest plans Main without login, then moves that plan into the account in the same tab', async ({page, context}) => {
+  const server = fakeServer();
+  await server.attach(context, null, {id: userA, email: 'a@example.com', password: 'fixture-guest'});
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('apps/main/');
+  await expect(page.getByRole('heading', {name: '한 달 돈의 흐름, 2분이면 확인할 수 있어요.'})).toBeVisible();
+  const next = page.getByRole('button', {name: '다음', exact: true});
+  await next.click();
+  await page.getByLabel('월 실수령액').fill('3100000'); await next.click();
+  await expect(page.getByText(/대략적인 금액이어도 괜찮아요/)).toBeVisible();
+  await page.getByLabel('월 주거 고정비').fill('700000'); await next.click();
+  await expect(page.getByText(/어림잡은 금액으로 시작해도 괜찮아요/)).toBeVisible();
+  await page.getByLabel('월평균 생활비').fill('900000'); await next.click();
+  await page.getByLabel('월 저축액').fill('300000'); await page.getByLabel('월 투자액').fill('200000'); await next.click();
+  await page.getByRole('button', {name: '계획 적용'}).click();
+  await expect(page.getByRole('button', {name: '미래 성장 보기'})).toBeVisible();
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('isf-workspace-v5')!));
+  await expect.poll(async () => (await stored()).main.applied?.monthlyNetIncomeWon).toBe(3100000);
+  await page.reload();
+  await expect(page.locator('.cashflow-metric').filter({hasText: '월 지출'})).toContainText('160만 원');
+
+  // Edit after mount: this exact value must reach the account, not the one loaded at startup.
+  await page.getByRole('button', {name: '월 금액 편집'}).click();
+  await page.getByLabel('월평균 생활비').fill('1000000');
+  await page.getByRole('button', {name: '적용', exact: true}).click();
+  await expect(page.locator('.cashflow-metric').filter({hasText: '월 지출'})).toContainText('170만 원');
+  const guestPlan = await stored();
+  expect(guestPlan.schemaVersion).toBe(5);
+
+  await page.getByRole('button', {name: '로그인해서 저장'}).click();
+  await page.getByLabel('이메일', {exact: true}).fill('a@example.com');
+  await page.getByLabel('비밀번호', {exact: true}).fill('fixture-guest');
+  await page.getByRole('button', {name: '이메일로 로그인'}).click();
+  await page.getByRole('button', {name: '이 브라우저 계획 가져오기'}).click();
+  await expect(page.locator('.cashflow-metric').filter({hasText: '월 지출'})).toContainText('170만 원');
+  await expect(page.getByRole('complementary', {name: '체험 모드'})).toHaveCount(0);
+  expect(server.operations).toEqual(['initialize_workspace']);
+  expect(server.rows.get(userA)!.main.applied).toEqual(guestPlan.main.applied);
+  expect(server.rows.get(userA)!.locations).toEqual(guestPlan.locations);
+  expect(server.rows.get(userA)!.accountMap).toEqual(guestPlan.accountMap);
+  expect(await stored()).toEqual(guestPlan);
+
+  await page.getByRole('button', {name: '관리 메뉴', exact: true}).click();
+  await expect(page.getByRole('dialog', {name: '관리 메뉴'}).getByRole('link', {name: '개인정보처리방침'})).toBeVisible();
+  await page.getByRole('button', {name: '이 브라우저에서 로그아웃'}).click();
+  await expect(page.getByRole('heading', {name: '로그인', exact: true})).toBeVisible();
+  await page.getByRole('button', {name: '로그인 없이 체험으로 돌아가기'}).click();
+  await expect(page.getByRole('complementary', {name: '체험 모드'})).toBeVisible();
+});
+
+test('a guest keeps retained locations and Account Map data while editing Main', async ({page, context}) => {
+  const server = fakeServer(); await server.attach(context, null);
+  const workspace = mappedPlan();
+  await context.addInitScript(value => {
+    if (localStorage.getItem('isf-workspace-v5') === null) localStorage.setItem('isf-workspace-v5', JSON.stringify(value));
+  }, workspace);
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('apps/main/');
+  await page.getByRole('button', {name: '월 금액 편집'}).click();
+  await page.getByLabel('월평균 생활비').fill('1100000');
+  await page.getByRole('button', {name: '적용', exact: true}).click();
+  await expect(page.locator('.cashflow-metric').filter({hasText: '월 지출'})).toContainText('190만 원');
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('isf-workspace-v5')!));
+  expect(stored.schemaVersion).toBe(5);
+  expect(stored.locations).toEqual(workspace.locations);
+  expect(stored.accountMap).toEqual(workspace.accountMap);
+});
+
+for (const width of [390, 768, 1280]) {
+  test(`guest saves the plan image and is asked to sign in only for a link at ${width}px`, async ({page, context}, testInfo) => {
+    const server = fakeServer(); await server.attach(context, null);
+    await context.addInitScript(workspace => localStorage.setItem('isf-workspace-v5', JSON.stringify(workspace)), resultCardPlan());
+    await page.setViewportSize({width, height: 844});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    const shareRequests: string[] = [];
+    page.on('request', request => {if (request.url().includes('isf-result-card-share')) shareRequests.push(request.url());});
+    await page.goto('apps/portfolio/');
+    await page.getByRole('button', {name: '저장하기'}).click();
+    const save = page.getByRole('dialog', {name: '계획 이미지 저장'});
+    await expect(save.getByRole('button', {name: '이미지 저장'})).toBeEnabled({timeout: 10_000});
+    const [download] = await Promise.all([page.waitForEvent('download'), save.getByRole('button', {name: '이미지 저장'}).click()]);
+    expect(download.suggestedFilename()).toMatch(/^ISF-plan-.*\.png$/);
+    await save.getByRole('button', {name: '닫기', exact: true}).click();
+    await page.getByRole('button', {name: '공유하기'}).click();
+    const share = page.getByRole('dialog', {name: '계획 이미지 공유'});
+    await expect(share.getByRole('img', {name: '저장하거나 공유할 나의 자금 계획 이미지'})).toBeVisible({timeout: 10_000});
+    await expect(share.getByText('이미지 저장은 로그인 없이 가능해요. 공유 링크는 로그인 후 만들 수 있어요.')).toBeVisible();
+    await expect(share.getByRole('button', {name: '공유 링크 만들기', exact: true})).toHaveCount(0);
+    const signIn = share.getByRole('button', {name: '로그인하고 공유 링크 만들기'});
+    await expect(signIn).toBeInViewport();
+    expect((await signIn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({path: testInfo.outputPath(`guest-share-${width}.png`)});
+    await signIn.click();
+    await expect(page.getByRole('heading', {name: '로그인', exact: true})).toBeFocused();
+    expect(shareRequests).toEqual([]); expect(server.operations).toEqual([]);
+  });
+}
+
+test('a guest opening a shared Lounge copy link is asked to sign in without losing the link', async ({page, context}) => {
+  const server = fakeServer(); server.rows.set(userA, resultCardPlan());
+  server.publications.set(sharedPortfolio.id, {owner: userB, post: sharedPortfolio});
+  await server.attach(context, null, {id: userA, email: 'a@example.com', password: 'fixture-guest'});
+  await context.addInitScript(workspace => localStorage.setItem('isf-workspace-v5', JSON.stringify(workspace)), resultCardPlan());
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(`apps/portfolio/?publication=${sharedPortfolio.id}`);
+  await page.getByRole('button', {name: '로그인하고 가져오기'}).click();
+  await page.getByLabel('이메일', {exact: true}).fill('a@example.com');
+  await page.getByLabel('비밀번호', {exact: true}).fill('fixture-guest');
+  await page.getByRole('button', {name: '이메일로 로그인'}).click();
+  await expect(page.getByRole('dialog', {name: '내 투자금으로 미리보기'})).toBeVisible();
+  expect(server.operations).toEqual([]);
+});
+
 test('password login rejects wrong credentials and loads the same account workspace after success and reload', async ({page, context}) => {
   const server = fakeServer(); server.rows.set(userA, plan());
   const password = 'fixture-password-for-auth-test';
   await server.attach(context, null, {id: userA, email: 'okho04@gmail.com', password});
-  await page.goto('apps/main/');
+  await page.goto('apps/main/?auth=signin');
   await page.getByLabel('이메일', {exact: true}).fill('okho04@gmail.com');
   await page.getByLabel('비밀번호', {exact: true}).fill('wrong-password');
   await page.getByRole('button', {name: '이메일로 로그인'}).click();
@@ -879,6 +1063,7 @@ test('local logout clears both tabs and account caches but preserves the migrati
   await page.getByRole('button', {name: '이 브라우저에서 로그아웃'}).click();
   await expect(page.getByRole('button', {name: 'Google로 계속하기'})).toBeVisible();
   await expect(second.getByRole('button', {name: 'Google로 계속하기'})).toBeVisible();
+  for (const tab of [page, second]) await expect(tab.getByRole('button', {name: '로그인 없이 체험으로 돌아가기'})).toBeVisible();
   expect(await page.evaluate(() => Object.keys(localStorage).some(key => /^isf-account-workspace-v[123]:/.test(key)))).toBe(false);
   expect(await page.evaluate(() => localStorage.getItem('isf-workspace-v3'))).not.toBeNull();
   await second.close();
@@ -1552,7 +1737,7 @@ test('signed-out launch leads to login without replaying the landing after passw
   const release = server.holdReads();
   await server.attach(context, null, {id: userA, email: 'a@example.com', password: 'fixture-login'});
   await page.emulateMedia({reducedMotion: 'no-preference'});
-  await page.goto('apps/main/');
+  await page.goto('apps/main/?auth=signin');
   await expect(page.getByTestId('brand-welcome')).toBeVisible();
   await page.getByRole('button', {name: '화면을 눌러 건너뛰기'}).click();
   await expect(page.getByRole('heading', {name: '로그인', exact: true})).toBeFocused();
@@ -2421,6 +2606,9 @@ for (const width of [390,768,1280]) {
 test('Lounge requires login; deleted link and cancelled copy never write',async({page,context})=>{
   const server=fakeServer();await server.attach(context,null);await page.goto(`apps/lounge/?post=${sharedPortfolio.id}`);
   await expect(page.getByRole('button',{name:/Google로/})).toBeVisible(); await expect(page.getByRole('heading',{name:'커뮤니티 (Lounge)',exact:true})).toHaveCount(0);
+  await expect(page.getByText('로그인한 사용자들이 종목과 비율을 나누고, 내 월 투자금에 맞춰 바로 적용해 보는 공간이에요.')).toBeVisible();
+  await expect(page.getByText('정확한 금액은 공개되지 않고 비율만 공유돼요.')).toBeVisible();
+  await expect(page.getByRole('button',{name:'로그인 없이 체험으로 돌아가기'})).toHaveCount(0);await expect(page.getByTestId('app-shell')).toHaveCount(0);
   expect(server.operations).toEqual([]);
 });
 test('Lounge publish failure keeps inputs; unchanged view closes quietly and changed input asks',async({page,context})=>{

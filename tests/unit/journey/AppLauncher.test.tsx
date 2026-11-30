@@ -77,6 +77,29 @@ describe('AppLauncher', () => {
     },
   );
 
+  it('shows short labels without changing accessible link names', () => {
+    const { container } = render(<AppLauncher currentApp="main" />);
+    const labels = [...container.querySelectorAll('.journey-launcher__short-label')];
+    expect(labels.map((label) => label.textContent)).toEqual(['자금 흐름', '미래 성장', '투자 배분', '커뮤니티']);
+    for (const label of labels) expect(label).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: '미래 성장 (Simulation)' })).toBeVisible();
+  });
+
+  it.each([
+    [268, '64px', 4],
+    [245, '48px', 4],
+    [205, '48px', 4],
+    [160, '48px', 2],
+  ])('fits %ipx with %s links and %i direct apps', async (width, linkWidth, visibleCount) => {
+    const viewport = mockLauncherViewport(width);
+    render(<AppLauncher currentApp="main" />);
+    viewport.flushMeasurement();
+    const navigation = screen.getByRole('navigation', { name: 'ISF 앱' });
+    await waitFor(() => expect(navigation.style.getPropertyValue('--journey-link-width')).toBe(linkWidth));
+    expect(within(navigation).getAllByRole('link')).toHaveLength(visibleCount);
+    expect(within(navigation).queryAllByRole('button', { name: '앱 더보기' })).toHaveLength(visibleCount === 4 ? 0 : 1);
+  });
+
   it('separates app navigation from the management tool', () => {
     render(
       <AppLauncher currentApp="main" managementMenu={<button type="button">관리 메뉴</button>} />,
@@ -136,7 +159,7 @@ describe('AppLauncher', () => {
     fireEvent.pointerDown(screen.getByRole('button', { name: '바깥 행동' }));
     expect(screen.queryByRole('region', { name: '추가 앱' })).not.toBeInTheDocument();
 
-    viewport.resize(188);
+    viewport.resize(268);
     expect(within(navigation).getAllByRole('link')).toHaveLength(4);
     expect(within(navigation).queryByRole('button', { name: '앱 더보기' }))
       .not.toBeInTheDocument();

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Copy, Share2 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { ResponsiveDialog } from '../../components/common/ResponsiveDialog';
 import { ResponsiveDialogActionRow, ResponsiveDialogLayout } from '../../components/common/ResponsiveDialogLayout';
+import { AccountManagementContext } from '../../auth/AccountManagementContext';
 import { getBrowserClient, readSupabaseConfig } from '../../auth/auth';
 import type { AccountWorkspaceSession } from '../../workspace/infrastructure/accountWorkspaceSession';
+import { BrowserWorkspaceRepository } from '../../workspace/infrastructure/workspaceRepository';
 import { downloadResultCard, renderResultCardPng } from '../../journey/result-card/files';
 import { buildResultCardModel, type ResultCardBuild } from '../../journey/result-card/model';
 import { renderResultCardSvg } from '../../journey/result-card/renderResultCardSvg';
@@ -28,6 +30,8 @@ export function PortfolioResultCardPreview({
   returnFocusRef: RefObject<HTMLElement | null>;
   onClose(): void;
 }) {
+  const account = useContext(AccountManagementContext);
+  const guest = session === null;
   const [includeAmounts, setIncludeAmounts] = useState(initialIncludeAmounts);
   const [build, setBuild] = useState<ResultCardBuild | null>(null);
   const [png, setPng] = useState<Blob | null>(null);
@@ -41,6 +45,7 @@ export function PortfolioResultCardPreview({
   const staleRef = useRef(false);
   const requestId = useRef('');
   const shareToken = useRef('');
+  const signInAfterClose = useRef(false);
   const title = intent === 'save' ? '계획 이미지 저장' : '계획 이미지 공유';
 
   useEffect(() => {
@@ -57,8 +62,9 @@ export function PortfolioResultCardPreview({
     shareToken.current = newShareToken();
     // Keep the current image's space while regenerating so the footer cannot jump under a tap.
     setPng(null); setShareUrl(null); setExpiresAt(null); setNotice('');
-    const workspace = session?.snapshot;
-    if (!workspace || session?.status !== 'ready' || session.pending !== null) {
+    const workspace = session === null ? loadGuestWorkspace()
+      : session.status === 'ready' && session.pending === null ? session.snapshot : null;
+    if (!workspace) {
       setBuild({kind: 'blocked', reason: 'main-required'});
       return;
     }
@@ -75,7 +81,13 @@ export function PortfolioResultCardPreview({
   }, [includeAmounts, open, session]);
 
   useEffect(() => {
-    if (!open || !session || build?.kind !== 'ready') return;
+    if (!open || build?.kind !== 'ready') return;
+    if (!session) return new BrowserWorkspaceRepository().subscribe(workspace => {
+      if (workspace.revision !== build.model.revision) {
+        staleRef.current = true;
+        setStale(true);
+      }
+    });
     return session.subscribe(() => {
       if (session.snapshot?.revision !== build.model.revision || session.status !== 'ready' || session.pending !== null) {
         staleRef.current = true;
@@ -138,7 +150,10 @@ export function PortfolioResultCardPreview({
   }
 
   return <ResponsiveDialog open={open} labelledBy="result-card-preview-title" size="wide" mobileHeight="full"
-    busy={sharing} returnFocusRef={returnFocusRef} onRequestClose={() => !sharing} onClosed={onClose}>
+    busy={sharing} returnFocusRef={returnFocusRef} onRequestClose={() => !sharing} onClosed={() => {
+      onClose();
+      if (signInAfterClose.current) account?.requestSignIn?.();
+    }}>
     {({ requestClose }) => <ResponsiveDialogLayout
       title={title}
       titleId="result-card-preview-title"
@@ -148,7 +163,12 @@ export function PortfolioResultCardPreview({
       onClose={() => requestClose('button')}
       footer={<ResponsiveDialogActionRow>
         {intent === 'share' ? <Button type="button" variant="secondary" disabled={!ready || sharing} onClick={save}>이미지 저장</Button> : null}
-        {intent === 'save' ? <Button type="button" variant="primary" disabled={!ready} onClick={save}>이미지 저장</Button> : <Button type="button" variant="primary" disabled={!ready || sharing || shareUrl !== null} onClick={() => void createShare()}>{sharing ? '링크 만드는 중…' : '공유 링크 만들기'}</Button>}
+        {intent === 'save' ? <Button type="button" variant="primary" disabled={!ready} onClick={save}>이미지 저장</Button>
+          : guest ? <Button type="button" variant="primary" className="result-card-preview__sign-in" onClick={() => {
+            signInAfterClose.current = true;
+            requestClose('button');
+          }}>로그인하고 공유 링크 만들기</Button>
+          : <Button type="button" variant="primary" disabled={!ready || sharing || shareUrl !== null} onClick={() => void createShare()}>{sharing ? '링크 만드는 중…' : '공유 링크 만들기'}</Button>}
       </ResponsiveDialogActionRow>}
     >
       {previewUrl ? <img className="result-card-preview__image" src={previewUrl} alt="저장하거나 공유할 나의 자금 계획 이미지" /> : null}
@@ -158,7 +178,8 @@ export function PortfolioResultCardPreview({
         setPng(null);
         setIncludeAmounts(event.target.checked);
       }} /></label>
-      {intent === 'share' ? <p className="result-card-preview__privacy">링크를 가진 사람은 누구나 이 이미지를 볼 수 있어요.<br />공유 링크는 최대 2일 동안 열 수 있어요. 정확한 만료 시각은 생성 후 표시돼요.</p> : null}
+      {intent === 'share' && guest ? <p className="result-card-preview__privacy">이미지 저장은 로그인 없이 가능해요. 공유 링크는 로그인 후 만들 수 있어요.</p> : null}
+      {intent === 'share' && !guest ? <p className="result-card-preview__privacy">링크를 가진 사람은 누구나 이 이미지를 볼 수 있어요.<br />공유 링크는 최대 2일 동안 열 수 있어요. 정확한 만료 시각은 생성 후 표시돼요.</p> : null}
       {stale ? <p role="alert">계획이 변경됐어요. 미리보기를 닫고 다시 만들어 주세요.</p> : null}
       {notice ? <p role={notice.includes('못했') ? 'alert' : 'status'}>{notice}</p> : null}
       {shareUrl ? <section className="result-card-preview__link" aria-label="공유 링크"><strong>{expiresAt ? `${new Date(expiresAt).toLocaleString('ko-KR')}까지 볼 수 있어요.` : '공유 링크를 만들었어요.'}</strong><input aria-label="공유 링크" value={shareUrl} readOnly /><ResponsiveDialogActionRow><Button type="button" variant="secondary" onClick={() => void copyLink()}><Copy size={18} aria-hidden="true" />링크 복사</Button><Button type="button" variant="primary" onClick={() => void shareLink()}><Share2 size={18} aria-hidden="true" />링크 공유</Button></ResponsiveDialogActionRow></section> : null}
@@ -167,11 +188,16 @@ export function PortfolioResultCardPreview({
 }
 
 function blockedMessage(reason: Exclude<ResultCardBuild, {kind: 'ready'}>['reason']): string {
-  if (reason === 'main-required') return '로그인한 계정의 적용된 Main 계획이 필요해요.';
+  if (reason === 'main-required') return '적용된 Main 계획이 필요해요.';
   if (reason === 'simulation-required') return '종합 이미지를 만들려면 Simulation 조건을 먼저 적용해 주세요.';
   if (reason === 'portfolio-required') return '종합 이미지를 만들려면 Portfolio 배분을 먼저 적용해 주세요.';
   if (reason === 'source-mismatch') return 'Main이 변경됐어요. Simulation과 Portfolio에서 최신 기준을 적용한 뒤 다시 만들어 주세요.';
   return '현재 계획으로는 이미지를 만들 수 없어요. 입력값을 확인해 주세요.';
+}
+
+function loadGuestWorkspace() {
+  const loaded = new BrowserWorkspaceRepository().load();
+  return loaded.status === 'found' ? loaded.workspace : null;
 }
 
 function newShareToken(): string {

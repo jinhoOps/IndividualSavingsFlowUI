@@ -1,5 +1,5 @@
 import { animate } from 'animejs';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { MOTION_DISTANCE_PX, MOTION_DURATION, MOTION_EASE } from '../../components/motion/tokens';
 import { useAnimeScope } from '../../components/motion/useAnimeScope';
 import { appPath, type JourneyApp } from '../routes';
@@ -16,8 +16,18 @@ export interface AppLauncherProps {
 const LONG_PRESS_MS = 450;
 const TOOLTIP_CLOSE_MS = 80;
 const SUPPRESSION_TTL_MS = 1_500;
-// Keep in step with the 44px links and 4px gap used by the overflow partition and CSS.
-const APP_LINK_PITCH_PX = 48;
+// Keep in step with the 64px links and 4px gap used by the overflow partition and CSS.
+const APP_LINK_WIDTH_PX = 64;
+const APP_LINK_PITCH_PX = 68;
+const ALL_APPS_WIDTH_PX = APP_NAV_ITEMS.length * APP_LINK_PITCH_PX - 4;
+// Narrower launchers (320–375px phones) tighten the links before hiding any app.
+const COMPACT_APP_LINK_WIDTH_PX = 48;
+
+function appLinkWidth(availableWidth: number | undefined): number {
+  return availableWidth === undefined || availableWidth >= ALL_APPS_WIDTH_PX
+    ? APP_LINK_WIDTH_PX
+    : COMPACT_APP_LINK_WIDTH_PX;
+}
 
 interface TouchSuppression {
   app: JourneyApp;
@@ -45,6 +55,7 @@ export function AppLauncher({ currentApp, managementMenu }: AppLauncherProps) {
     APP_NAV_ITEMS,
     currentApp,
     availableWidth,
+    { itemWidth: appLinkWidth(availableWidth) },
   );
   const currentIndex = Math.max(0, visible.findIndex(({ id }) => id === currentApp));
   const previewIndex = visible.findIndex(({ id }) => id === activeTooltip);
@@ -118,7 +129,7 @@ export function AppLauncher({ currentApp, managementMenu }: AppLauncherProps) {
         return;
       }
       const nextWidth = navigation.clientWidth;
-      const nextPartition = partitionAppNavigation(APP_NAV_ITEMS, currentApp, nextWidth);
+      const nextPartition = partitionAppNavigation(APP_NAV_ITEMS, currentApp, nextWidth, { itemWidth: appLinkWidth(nextWidth) });
       const active = document.activeElement;
       const activeApp = active instanceof HTMLElement
         ? active.dataset.journeyApp as JourneyApp | undefined
@@ -264,7 +275,11 @@ export function AppLauncher({ currentApp, managementMenu }: AppLauncherProps) {
           ref={navigationRef}
           className="journey-launcher__navigation"
           // Reserve the full list's preferred width so overflow can expand after a resize.
-          style={{ width: APP_NAV_ITEMS.length * APP_LINK_PITCH_PX - 4 }}
+          style={{
+            width: ALL_APPS_WIDTH_PX,
+            // CSS supplies the pre-measurement width.
+            ...(availableWidth === undefined ? {} : { '--journey-link-width': `${appLinkWidth(availableWidth)}px` }),
+          } as CSSProperties}
           aria-label="ISF 앱"
           data-previewing={selectionIndex !== currentIndex || undefined}
           onKeyDown={(event) => {
@@ -287,7 +302,7 @@ export function AppLauncher({ currentApp, managementMenu }: AppLauncherProps) {
           <span
             className="journey-launcher__selection"
             aria-hidden="true"
-            style={{ transform: `translateX(${selectionIndex * APP_LINK_PITCH_PX}px)` }}
+            style={{ transform: `translateX(calc(${selectionIndex} * (var(--journey-link-width, ${APP_LINK_WIDTH_PX}px) + 4px)))` }}
           />
           <ul className="journey-launcher__list">
             {visible.map((item) => {
@@ -332,6 +347,7 @@ export function AppLauncher({ currentApp, managementMenu }: AppLauncherProps) {
                     }}
                   >
                     <AppNavigationIcon app={item.id} />
+                    <span className="journey-launcher__short-label" aria-hidden="true">{item.shortLabel}</span>
                     {item.availability === 'readiness' ? (
                       <span className="journey-launcher__readiness-dot" aria-hidden="true" />
                     ) : null}

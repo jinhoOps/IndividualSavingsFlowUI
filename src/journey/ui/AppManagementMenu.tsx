@@ -14,6 +14,7 @@ export interface ManagementConfirmation {
 
 export type AppManagementItem =
   | { kind: 'action'; id: string; label: string; tone?: 'default' | 'danger'; disabled?: boolean; onSelect(): void | boolean | Promise<void | boolean>; confirmation?: ManagementConfirmation }
+  | { kind: 'link'; id: string; label: string; href: string; external?: boolean }
   | { kind: 'separator'; id: string }
   | { kind: 'message'; id: string; text: string }
   | { kind: 'control'; id: string; content: ReactNode };
@@ -78,6 +79,16 @@ export function AppManagementMenu({ items, triggerRef: providedTriggerRef }: {
   function renderMenuItem(item: Exclude<AppManagementItem, { kind: 'control' }>, readOnly = false): ReactNode {
     if (item.kind === 'separator') return <hr key={item.id} role="separator" />;
     if (item.kind === 'message') return <p key={item.id} className="journey-management__message">{item.text}</p>;
+    if (item.kind === 'link') return (
+      <a
+        key={item.id}
+        className="journey-management__row"
+        href={item.href}
+        {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {item.label}
+      </a>
+    );
     return (
       <ManagementMenuAction
         key={item.id}

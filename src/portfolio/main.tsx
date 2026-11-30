@@ -21,6 +21,6 @@ const root = document.getElementById('root');
 if (root === null) throw new Error('Portfolio React root was not found.');
 
 createRoot(root).render(
-  <StrictMode><MainErrorBoundary><AccountWorkspaceGate>{session => <AccountPortfolio session={session} />}</AccountWorkspaceGate></MainErrorBoundary></StrictMode>,
+  <StrictMode><MainErrorBoundary><AccountWorkspaceGate renderGuest={() => <PortfolioApp />}>{session => <AccountPortfolio session={session} />}</AccountWorkspaceGate></MainErrorBoundary></StrictMode>,
 );
 registerSW({ immediate: true });

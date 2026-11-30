@@ -21,7 +21,7 @@ if (root === null) throw new Error('Simulation React root was not found.');
 createRoot(root).render(
   <StrictMode>
     <MainErrorBoundary>
-      <AccountWorkspaceGate>{session => <AccountSimulation session={session} />}</AccountWorkspaceGate>
+      <AccountWorkspaceGate renderGuest={() => <SimulationApp />}>{session => <AccountSimulation session={session} />}</AccountWorkspaceGate>
     </MainErrorBoundary>
   </StrictMode>,
 );

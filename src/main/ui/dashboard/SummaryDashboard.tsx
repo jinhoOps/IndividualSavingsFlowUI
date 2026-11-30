@@ -165,7 +165,6 @@ export function SummaryDashboard({
         className="main-dashboard__content"
         aria-hidden={editorOpen || expenseOpen || remainingOpen ? 'true' : undefined}
         data-testid="dashboard-controls"
-        data-exploration-blocked={editorOpen || expenseOpen || remainingOpen || undefined}
         inert={expenseOpen || remainingOpen || undefined}
       >
         <header className="main-dashboard__header">

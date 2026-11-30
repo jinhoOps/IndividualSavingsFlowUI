@@ -1,19 +1,15 @@
 import { ButtonLink } from '../../components/common/Button';
-import { useScrollDiscovery } from '../../journey/ui/useScrollDiscovery';
 import { appPath } from '../../journey/routes';
 import { isPortfolioSamplePreset, portfolioSampleHref } from '../../journey/portfolioSampleIntent';
 
-export function SimulationPortfolioEntry({ expectedAnnualReturnPercent, blocked }: {
+export function SimulationPortfolioEntry({ expectedAnnualReturnPercent }: {
   expectedAnnualReturnPercent: number;
-  blocked: boolean;
 }) {
-  const { root, revealed, reveal } = useScrollDiscovery(!blocked);
   const hasPreset = isPortfolioSamplePreset(expectedAnnualReturnPercent);
   return (
-    <section ref={root} className="simulation-portfolio-entry"
-      data-revealed={revealed} onFocusCapture={reveal}
+    <section className="simulation-portfolio-entry" data-revealed="true"
       aria-labelledby="simulation-portfolio-entry-title">
-      <div className={revealed ? 'simulation-portfolio-entry__content' : 'sr-only'}>
+      <div className="simulation-portfolio-entry__content">
         <h2 id="simulation-portfolio-entry-title">
           {hasPreset
             ? `연 ${expectedAnnualReturnPercent}%를 가정했다면, 이 구성부터 볼까요?`

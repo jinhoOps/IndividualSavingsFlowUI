@@ -1,11 +1,13 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {AccountWorkspaceGate} from '../../../src/auth/AccountWorkspaceGate';
+import {AccountManagementContext} from '../../../src/auth/AccountManagementContext';
+import {createEmptyWorkspace, WORKSPACE_STORAGE_KEY} from '../../../src/workspace/domain/model';
 
 const config = {url: 'https://example.supabase.co', publishableKey: 'sb_publishable_public', projectRef: 'example'};
-afterEach(() => {cleanup(); window.localStorage.clear(); vi.useRealTimers();});
+afterEach(() => {cleanup(); window.localStorage.clear(); window.history.replaceState(null, '', '/'); vi.useRealTimers();});
 function client(user: boolean, read: () => Promise<{data: unknown; error: unknown}>): SupabaseClient {
   return {auth: {
     getSession: async () => ({data: {session: user ? {user: {id: 'user-a', email: 'a@example.com'}, access_token: 'token-a'} : null}, error: null}),
@@ -89,5 +91,92 @@ describe('quiet account transition', () => {
     await act(async () => {await vi.advanceTimersByTimeAsync(500);});
     expect(screen.queryByText('계정의 계획을 불러오고 있어요.')).toBeNull();
     expect(screen.queryByTestId('brand-visual')).toBeNull();
+  });
+});
+
+describe('guest trial', () => {
+  const empty = async () => ({data: null, error: null});
+  function GuestApp() {
+    const account = useContext(AccountManagementContext);
+    return <div><p>Guest app</p><p>{account?.isGuest ? 'guest' : 'account'}</p>
+      <p>{account?.items.map(item => item.id).join(',')}</p>
+      <button onClick={account?.requestSignIn}>앱 안 로그인</button></div>;
+  }
+  const gate = (supplied: SupabaseClient, extra: Partial<React.ComponentProps<typeof AccountWorkspaceGate>> = {}) =>
+    <AccountWorkspaceGate config={config} client={supplied} renderGuest={() => <GuestApp />} {...extra}>{() => <p>Account app</p>}</AccountWorkspaceGate>;
+
+  it('opens the app on the browser workspace, and moves to sign-in and back', async () => {
+    render(gate(client(false, empty)));
+    expect(await screen.findByText('Guest app')).toBeTruthy();
+    expect(screen.getByText('guest')).toBeTruthy();
+    expect(screen.getByText('guest-mode-note,guest-signin,privacy-policy')).toBeTruthy();
+    expect(screen.getByText('이 브라우저에 임시 저장 중')).toBeTruthy();
+    expect(screen.queryByText('Account app')).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: '로그인해서 저장'}));
+    expect(screen.getByRole('heading', {name: '로그인'})).toBeTruthy();
+    expect(screen.queryByText('Guest app')).toBeNull();
+    for (const [name, href] of [['개인정보처리방침', 'https://jinhoops.github.io/privacy/'], ['이용약관', 'https://jinhoops.github.io/terms/']]) {
+      const link = screen.getByRole('link', {name});
+      expect(link.getAttribute('href')).toBe(href);
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+    fireEvent.click(screen.getByRole('button', {name: '로그인 없이 체험으로 돌아가기'}));
+    expect(screen.getByText('Guest app')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: '앱 안 로그인'}));
+    expect(screen.getByRole('button', {name: 'Google로 계속하기'})).toBeTruthy();
+  });
+
+  it('honors ?auth=signin once and preserves the rest of the URL', async () => {
+    window.history.replaceState(null, '', '/apps/main/?auth=signin&edit=investment#top');
+    render(gate(client(false, empty)));
+    fireEvent.click(await screen.findByRole('button', {name: '로그인 없이 체험으로 돌아가기'}));
+    expect(await screen.findByText('Guest app')).toBeTruthy();
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe('/apps/main/?edit=investment#top');
+  });
+
+  it('shows the intro on a login-only app and never offers the trial there', async () => {
+    render(gate(client(false, empty), {renderGuest: undefined, signInIntro: {description: '비율을 나누는 공간', highlights: ['금액 비공개']}}));
+    expect(await screen.findByRole('heading', {name: '로그인'})).toBeTruthy();
+    expect(screen.getByText('비율을 나누는 공간')).toBeTruthy();
+    expect(screen.getByText('금액 비공개')).toBeTruthy();
+    expect(screen.queryByRole('button', {name: '로그인 없이 체험으로 돌아가기'})).toBeNull();
+    expect(screen.getByRole('link', {name: '개인정보처리방침'})).toBeTruthy();
+  });
+
+  it('offers guest edits made after mount when the same tab signs in', async () => {
+    let change!: (event: string, session: unknown) => void;
+    const supplied = client(false, empty);
+    supplied.auth.onAuthStateChange = ((callback: typeof change) => {
+      change = callback;
+      return {data: {subscription: {unsubscribe() {}}}};
+    }) as unknown as typeof supplied.auth.onAuthStateChange;
+    render(gate(supplied));
+    expect(await screen.findByText('Guest app')).toBeTruthy();
+    // Nothing was stored when the gate mounted; the guest plan appears only now.
+    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify({...createEmptyWorkspace(1000), revision: 1, main: {expenseAssistant: null, applied: {
+      schemaVersion: 2, updatedAt: 1000, monthlyNetIncomeWon: 3200000, monthlyHousingWon: 800000,
+      monthlyLivingWon: 1000000, monthlySavingWon: 300000, monthlyInvestmentWon: 200000,
+    }, setupProgress: null}}));
+    fireEvent.click(screen.getByRole('button', {name: '로그인해서 저장'}));
+    supplied.auth.getSession = client(true, empty).auth.getSession;
+    act(() => change('SIGNED_IN', {user: {id: 'user-a', email: 'a@example.com'}, access_token: 'token-a'}));
+    expect(await screen.findByRole('button', {name: '이 브라우저 계획 가져오기'})).toBeTruthy();
+    expect(screen.queryByText('Guest app')).toBeNull();
+  });
+
+  it('stays on sign-in after an account session ends instead of opening the trial', async () => {
+    let change!: (event: string, session: unknown) => void;
+    const supplied = client(true, empty);
+    supplied.auth.onAuthStateChange = ((callback: typeof change) => {
+      change = callback;
+      return {data: {subscription: {unsubscribe() {}}}};
+    }) as unknown as typeof supplied.auth.onAuthStateChange;
+    render(gate(supplied));
+    expect(await screen.findByRole('button', {name: '새로 시작'})).toBeTruthy();
+    act(() => change('SIGNED_OUT', null));
+    expect(await screen.findByRole('heading', {name: '로그인'})).toBeTruthy();
+    expect(screen.queryByText('Guest app')).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: '로그인 없이 체험으로 돌아가기'}));
+    expect(screen.getByText('Guest app')).toBeTruthy();
   });
 });

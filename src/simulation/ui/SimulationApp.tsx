@@ -356,7 +356,6 @@ export function SimulationApp({
             {saveState === 'saved' ? (
               <SimulationPortfolioEntry
                 expectedAnnualReturnPercent={resultDraft.expectedAnnualReturnPercent}
-                blocked={conditionEditorOpen}
               />
             ) : null}
           </>
