@@ -15,6 +15,9 @@ import {accountCacheKeys, accountCachePrefix, accountRecoveryRecords, getAccount
 import {AccountSignIn} from './AccountSignIn';
 import {AccountManagementContext} from './AccountManagementContext';
 import type {AppManagementItem} from '../journey/ui/AppManagementMenu';
+import {Toast} from '../components/common/Toast';
+import {createVocRepository} from '../voc/infrastructure/vocRepository';
+import {VocDialog} from '../voc/ui/VocDialog';
 
 const PRIVACY_URL = 'https://jinhoops.github.io/privacy/';
 const TERMS_URL = 'https://jinhoops.github.io/terms/';
@@ -47,6 +50,10 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   const [signInOpen, setSignInOpen] = useState(signInRequested);
   const [appGeneration, setAppGeneration] = useState(0);
   const [startup, setStartup] = useState(0);
+  const [vocOpen, setVocOpen] = useState(false);
+  const [vocSubmitted, setVocSubmitted] = useState(false);
+  const [vocToast, setVocToast] = useState('');
+  const vocTriggerRef = useRef<HTMLElement | null>(null);
   const active = useRef<AccountRuntime | null>(null);
   const explicitLogout = useRef(false);
   const [entryState, setEntryState] = useState<'inactive' | 'playing'>('inactive');
@@ -62,6 +69,12 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   // Guest edits continue in this document until sign-in, so re-read instead of freezing the first load.
   const local = useMemo(() => new BrowserWorkspaceRepository().load(), [authState, runtime, signInOpen]);
   const localCandidate = local.status === 'found' ? local.workspace : null;
+  const activeUserId = runtime?.user.id;
+  const vocRepository = useMemo(() => (configured && activeUserId ? createVocRepository(configured.client) : null), [configured, activeUserId]);
+  useEffect(() => {
+    setVocOpen(false);
+    setVocSubmitted(readVocSubmittedHint(activeUserId));
+  }, [activeUserId]);
 
   useEffect(() => {
     if (!configured || !tabId) return;
@@ -210,6 +223,10 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   }
   function openSignIn() {setNotice(''); setSignInOpen(true);}
   function closeSignIn() {setNotice(''); clearSignInRequest(); setSignInOpen(false);}
+  function openVoc(trigger?: HTMLElement | null) {
+    vocTriggerRef.current = trigger ?? document.querySelector<HTMLElement>('.journey-launcher__management-trigger');
+    setVocOpen(true);
+  }
   function downloadRecovery() {
     if (!runtime || !configured) return;
     downloadText('isf-unsent-recovery.json', JSON.stringify({format: 'isf-unsent-recovery',
@@ -325,9 +342,14 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   if (workspace.pending || workspace.localEdits) accountItems.push({kind: 'message', id: 'account-unsent', text: '아직 계정에 저장되지 않은 입력이 있습니다. 필요한 입력은 복구 파일로 보관해주세요.'});
   if (localCandidate) accountItems.push({kind: 'action', id: 'account-replace', label: '브라우저 계획으로 전체 교체', disabled: status !== 'ready', onSelect: () => restoreLocal()});
   if (workspace.pending || workspace.localEdits || hasAccountRecovery(accountStorage(), accountCachePrefix(configured.config, runtime.user.id))) accountItems.push({kind: 'action', id: 'account-recovery', label: '미전송 입력 복구 파일', onSelect: downloadRecovery});
+  accountItems.push({kind: 'action', id: 'account-voc', label: '기능 의견 남기기 (VoC)', disabled: status === 'offline', onSelect: () => openVoc()});
   accountItems.push(privacyItem);
   accountItems.push({kind: 'action', id: 'account-logout', label: '이 브라우저에서 로그아웃', onSelect: () => logout()});
-  return <AccountManagementContext.Provider value={{items: accountItems, readOnly: status === 'offline'}}>
+  return <AccountManagementContext.Provider value={{
+    items: accountItems,
+    readOnly: status === 'offline',
+    voc: vocRepository ? {userId: runtime.user.id, submitted: vocSubmitted, open: openVoc} : undefined,
+  }}>
     {status === 'offline' && <div className="account-offline" role="status">오프라인 · 마지막 저장 계획</div>}
     {(status === 'uncertain' || status === 'conflict' || notice || workspace.cacheFailed) && <section className="account-panel account-feedback" role="status">
       <p>{status === 'conflict' ? '다른 기기에서 변경되었습니다. 작성 중 입력은 보존되어 있습니다.' : status === 'uncertain' ? '저장 결과를 확인하지 못했습니다. 아직 다른 기기에 반영되지 않았을 수 있습니다.' : notice || '계정 저장은 유지되지만 이 브라우저에 복구 기록을 보관하지 못했습니다.'}</p>
@@ -343,7 +365,27 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
       className="account-product">
       <AccountWriteRecoveryContext.Provider value={retry}><AccountDraftContext.Provider value={workspace}>{children(workspace)}</AccountDraftContext.Provider></AccountWriteRecoveryContext.Provider>
     </fieldset>
+    {vocRepository && vocOpen ? <VocDialog
+      open={vocOpen}
+      repository={vocRepository}
+      returnFocusRef={vocTriggerRef}
+      onClose={() => setVocOpen(false)}
+      onSaved={() => {
+        setVocSubmitted(true);
+        saveVocSubmittedHint(runtime.user.id);
+        setVocToast('소중한 의견을 저장했어요. 감사합니다.');
+      }}
+    /> : null}
+    {vocToast ? <Toast message={vocToast} onClose={() => setVocToast('')} /> : null}
   </AccountManagementContext.Provider>;
+}
+
+function readVocSubmittedHint(userId: string | undefined): boolean {
+  if (!userId) return false;
+  try {return window.localStorage.getItem(`isf-voc-submitted:${userId}`) === '1';} catch {return false;}
+}
+function saveVocSubmittedHint(userId: string): void {
+  try {window.localStorage.setItem(`isf-voc-submitted:${userId}`, '1');} catch { /* Non-fatal hint only. */ }
 }
 
 function accountStorage(): Storage | undefined {

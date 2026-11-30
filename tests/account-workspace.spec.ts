@@ -10,6 +10,7 @@ import {renderResultCardSvg} from '../src/journey/result-card/renderResultCardSv
 import {writeFile} from 'node:fs/promises';
 import {COMMUNITY_OPERATIONS,loungeCommunityFixture} from './support/loungeCommunityFixture';
 import {EMOJIS} from '../src/lounge/domain/community';
+import {parseVocNeedIds, parseVocNote} from '../src/voc/domain/voc';
 
 async function preventsLeaving(page: import('@playwright/test').Page) {
   return page.evaluate(() => {
@@ -60,6 +61,7 @@ function fakeServer() {
     serverNow: new Date(nicknameClock ?? Date.now()).toISOString()} : null;
   let failProfileRead = false;
   const rows = new Map<string, WorkspaceDocument>();
+  const vocFeedback = new Map<string, {selectedNeeds: string[]; note: string; updatedAt: string}>();
   const receipts = new Map<string, unknown>();
   const sharePolicy = {hours: 48, failures: [] as Array<{status: number; code: string}>};
   const shares = new Map<string, {png: Buffer; expiresAt: string}>();
@@ -131,6 +133,23 @@ function fakeServer() {
         const result=community.reply(operation,args,user);
         if(!read&&community.loseResponse){community.loseResponse=false;await route.abort('failed');return;}
         await route.fulfill({json:result});return;
+      }
+      if (operation === 'get_my_voc_feedback') {
+        if (failRead) {await route.abort('failed'); return;}
+        await route.fulfill({json: vocFeedback.get(user) ?? null});
+        return;
+      }
+      if (operation === 'submit_voc_feedback') {
+        const args = route.request().postDataJSON();
+        await writeBarrier;
+        if (failWrite) {await route.abort('failed'); return;}
+        const needs = parseVocNeedIds(args.p_selected_needs);
+        const note = parseVocNote(args.p_note ?? '');
+        if (!needs || note === null) {await route.fulfill({json: {status: 'invalid'}}); return;}
+        const feedback = {selectedNeeds: needs, note, updatedAt: new Date().toISOString()};
+        vocFeedback.set(user, feedback);
+        await route.fulfill({json: {status: 'saved', feedback}});
+        return;
       }
       if (operation==='get_lounge_profile') {
         if(failProfileRead) {await route.abort('failed');return;}
@@ -212,7 +231,7 @@ function fakeServer() {
       await route.fulfill({json: result});
     });
   }
-  return {rows, operations, publications, loungeWrites, profiles, profileWrites, profileVersions, profileChangeTimes, nicknameWrites, community, setNicknameTime(value: number) {nicknameClock=value;}, setFailProfileRead(value: boolean) {failProfileRead=value;}, shares, sharePolicy, attach, holdWrites() {
+  return {rows, vocFeedback, operations, publications, loungeWrites, profiles, profileWrites, profileVersions, profileChangeTimes, nicknameWrites, community, setNicknameTime(value: number) {nicknameClock=value;}, setFailProfileRead(value: boolean) {failProfileRead=value;}, shares, sharePolicy, attach, holdWrites() {
     let release!: () => void;
     writeBarrier = new Promise<void>(resolve => {release = resolve;});
     return () => {writeBarrier = null; release();};
@@ -886,11 +905,12 @@ for (const configured of [false, true]) {
       await expect(popover.getByText(/백업|앱 아이콘 안내/)).toHaveCount(0);
       await expect(popover.locator('input[type="file"]')).toHaveCount(0);
       const expectedItems: Record<string, string[]> = {
-        main: ['처음부터 다시', '이 브라우저에서 로그아웃'],
-        simulation: ['시뮬레이션 다시 설정', '이 브라우저에서 로그아웃'],
-        portfolio: ['투자 배분 처음부터 다시', '이 브라우저에서 로그아웃'],
+        main: ['처음부터 다시', '기능 의견 남기기 (VoC)', '이 브라우저에서 로그아웃'],
+        simulation: ['시뮬레이션 다시 설정', '기능 의견 남기기 (VoC)', '이 브라우저에서 로그아웃'],
+        portfolio: ['투자 배분 처음부터 다시', '기능 의견 남기기 (VoC)', '이 브라우저에서 로그아웃'],
       };
       await expect(popover.locator('.journey-management__actions > button')).toHaveText(expectedItems[app]);
+      await expect(popover.getByRole('link', {name: '개인정보처리방침'})).toBeVisible();
       if (app === 'portfolio') {
         await expect(popover.getByRole('switch', {name: '금액 보기'})).toBeVisible();
         await expect(popover.getByRole('radio')).toHaveCount(2);
@@ -910,7 +930,7 @@ for (const configured of [false, true]) {
         expect(bounds!.x + bounds!.width / 2).toBeCloseTo(width / 2, 0);
         expect(bounds!.y + bounds!.height / 2).toBeCloseTo(450, 0);
       }
-      for (const control of await popover.locator('.journey-management__actions > button').all()) {
+      for (const control of await popover.locator('.journey-management__actions > :is(button, a)').all()) {
         expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       }
       await page.screenshot({path: `test-results/account-settings-${configured ? 'configured' : 'initial'}-${app}-${width}.png`, fullPage: true});
@@ -3085,5 +3105,85 @@ for (const width of [390, 768, 1280]) {
     expect(server.rows.get(userA)?.main).toEqual(original.main);
     expect(server.rows.get(userA)?.locations).toEqual(original.locations);
     expect(server.rows.get(userA)?.accountMap).toEqual(original.accountMap);
+  });
+}
+
+test('guest users do not see VoC prompts or management actions', async ({page, context}) => {
+  const server = fakeServer();
+  await server.attach(context, null);
+  await page.addInitScript(workspace => localStorage.setItem('isf-workspace-v5', JSON.stringify(workspace)), resultCardPlan());
+  await page.emulateMedia({reducedMotion: 'reduce'});
+
+  for (const route of ['apps/main/', 'apps/portfolio/']) {
+    await page.goto(route);
+    await expect(page.getByRole('complementary', {name: '체험 모드'})).toBeVisible();
+    await expect(page.getByRole('region', {name: '다음에 가장 필요한 기능을 알려주세요'})).toHaveCount(0);
+    await page.getByRole('button', {name: '관리 메뉴', exact: true}).click();
+    const menu = page.getByRole('dialog', {name: '관리 메뉴'});
+    await expect(menu.getByRole('button', {name: 'Google / 이메일로 로그인'})).toBeVisible();
+    await expect(menu.getByRole('button', {name: '기능 의견 남기기 (VoC)'})).toHaveCount(0);
+    await menu.getByRole('button', {name: '닫기', exact: true}).click();
+  }
+});
+
+for (const width of [390, 1280]) {
+  test(`logged-in users submit, reopen, and dismiss VoC feedback without mutating workspace at ${width}px`, async ({page, context}) => {
+    const server = fakeServer();
+    const initial = resultCardPlan();
+    server.rows.set(userA, structuredClone(initial));
+    await server.attach(context, userA);
+    await page.setViewportSize({width, height: 844});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+
+    await page.goto('apps/main/');
+    const prompt = page.getByRole('region', {name: '다음에 가장 필요한 기능을 알려주세요'});
+    await expect(prompt).toBeVisible();
+    const voteButton = prompt.getByRole('button', {name: '10초 투표하기'});
+    const dismissButton = prompt.getByRole('button', {name: '닫기'});
+    for (const target of [voteButton, dismissButton]) {
+      const box = (await target.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+    await voteButton.click();
+    const dialog = page.getByRole('dialog', {name: '다음에 가장 필요한 기능'});
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('checkbox', {name: '통장 쪼개기 · 자동이체 흐름도'}).check();
+    await dialog.getByRole('checkbox', {name: '월급날 실행 체크 · 월별 자산 기록'}).check();
+    await dialog.getByRole('textbox', {name: '더 하고 싶은 말 (선택)'}).fill('월급날 이체 체크도 꼭 필요해요');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await dialog.getByRole('button', {name: '의견 보내기'}).click();
+
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText('소중한 의견을 저장했어요. 감사합니다.')).toBeVisible();
+    await expect(prompt.getByRole('button', {name: '의견 수정하기'})).toBeFocused();
+    expect(server.vocFeedback.get(userA)).toMatchObject({
+      selectedNeeds: ['cashflow_map', 'monthly_checkin'],
+      note: '월급날 이체 체크도 꼭 필요해요',
+    });
+    expect(server.rows.get(userA)).toEqual(initial);
+    expect(server.operations).toEqual([]);
+
+    await page.reload();
+    await page.getByRole('button', {name: '관리 메뉴', exact: true}).click();
+    await page.getByRole('button', {name: '기능 의견 남기기 (VoC)'}).click();
+    const reopened = page.getByRole('dialog', {name: '다음에 가장 필요한 기능'});
+    await expect(reopened.getByRole('checkbox', {name: '통장 쪼개기 · 자동이체 흐름도'})).toBeChecked();
+    await expect(reopened.getByRole('checkbox', {name: '월급날 실행 체크 · 월별 자산 기록'})).toBeChecked();
+    await expect(reopened.getByRole('textbox', {name: '더 하고 싶은 말 (선택)'})).toHaveValue('월급날 이체 체크도 꼭 필요해요');
+    await reopened.getByRole('button', {name: '닫기', exact: true}).first().click();
+    await expect(reopened).toHaveCount(0);
+    await expect(page.getByRole('button', {name: '관리 메뉴', exact: true})).toBeFocused();
+
+    await page.goto('apps/portfolio/');
+    const portfolioPrompt = page.getByRole('region', {name: '다음에 가장 필요한 기능을 알려주세요'});
+    await expect(portfolioPrompt).toBeVisible();
+    await portfolioPrompt.getByRole('button', {name: '닫기'}).click();
+    await expect(portfolioPrompt).toHaveCount(0);
+    await expect(page.getByRole('link', {name: '커뮤니티에서 포트폴리오 보기'})).toBeFocused();
+    await page.reload();
+    await expect(page.getByRole('region', {name: '다음에 가장 필요한 기능을 알려주세요'})).toHaveCount(0);
   });
 }

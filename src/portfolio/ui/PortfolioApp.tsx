@@ -28,6 +28,7 @@ import {
 import { parsePortfolioDraft, validateApplicableDraft } from '../domain/validation';
 import {AccountManagementContext} from '../../auth/AccountManagementContext';
 import {AccountDraftContext, useAccountRecovery, useInitialRecovery} from '../../auth/AccountDraftContext';
+import { VocPromptCard } from '../../voc/ui/VocPromptCard';
 import {
   BrowserPortfolioMainSourceRepository,
   type PortfolioMainSourceRepository,
@@ -425,6 +426,15 @@ export function PortfolioApp({
                   }}
                 />
                 <div className="portfolio-lounge-entry"><ButtonLink variant="quiet" href={appPath('lounge')}>커뮤니티에서 포트폴리오 보기</ButtonLink></div>
+                {account?.voc && !account.isGuest ? (
+                  <VocPromptCard
+                    userId={account.voc.userId}
+                    submitted={account.voc.submitted}
+                    disabled={account.readOnly}
+                    onOpen={trigger => account.voc?.open(trigger)}
+                    onDismiss={() => resultControlsRef.current?.querySelector<HTMLElement>('.portfolio-lounge-entry a')?.focus()}
+                  />
+                ) : null}
               </div>
               {state.view === 'edit' || closingEdit !== null ? (
                 <PortfolioEditSurface

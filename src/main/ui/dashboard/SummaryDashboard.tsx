@@ -1,6 +1,7 @@
 import { ChevronUp } from 'lucide-react';
-import { AccountProductBoundary } from '../../../auth/AccountManagementContext';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccountManagementContext, AccountProductBoundary } from '../../../auth/AccountManagementContext';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { VocPromptCard } from '../../../voc/ui/VocPromptCard';
 import { AppContentFrame } from '../../../components/common/AppContentFrame';
 import { ResponsiveDialog, type DialogCloseReason } from '../../../components/common/ResponsiveDialog';
 import { ResponsiveDialogLayout } from '../../../components/common/ResponsiveDialogLayout';
@@ -51,6 +52,7 @@ export function SummaryDashboard({
   expenseRepository,
   onExpenseApplied,
 }: SummaryDashboardProps) {
+  const account = useContext(AccountManagementContext);
   const [editorOpen, setEditorOpen] = useState(false);
   const [requestedFocusPath, setRequestedFocusPath] = useState(initialFocusPath);
   const [expenseOpen, setExpenseOpen] = useState(false);
@@ -208,6 +210,16 @@ export function SummaryDashboard({
         </section>}
 
         {journeyEntry === undefined ? null : journeyEntry}
+
+        {account?.voc && !account.isGuest ? (
+          <VocPromptCard
+            userId={account.voc.userId}
+            submitted={account.voc.submitted}
+            disabled={account.readOnly}
+            onOpen={trigger => account.voc?.open(trigger)}
+            onDismiss={() => summaryHeadingRef.current?.focus()}
+          />
+        ) : null}
       </div>
 
       {expenseOpen && expenseRepository ? <ExpenseAssistantDialog repository={expenseRepository} initialLoanOpen={initialLoanOpen} returnFocusRef={openerRef} onClose={() => setExpenseOpen(false)} onApplied={data => onExpenseApplied?.(data)} /> : null}

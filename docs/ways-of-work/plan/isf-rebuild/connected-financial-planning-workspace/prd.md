@@ -67,9 +67,13 @@ ISF는 지금의 월간 돈 흐름을 정리하고, 그 결과를 장기 전략�
 
 ## 7. Current User Experience
 
-### 계정 로그인
+### 계정 로그인과 비로그인 체험
 
-Google 로그인으로 계정의 workspace를 연다. 2026-09-10 등록한 Google 테스트 계정의 실제 연결과 기존 UID·workspace 보존을 확인했다. 로그인·재인증 화면은 Google 버튼을 먼저 제공하고, 2026-09-08 승인된 이메일·비밀번호 경로도 유지한다. 일반 Google 사용자 공개는 브랜딩 설정·앱 게시 후속 범위다. 임시 로그인의 실제 계정 사전 준비와 운영 검증은 [운영 안내](../../../../../docs/supabase-account-setup.md)를 따른다. 로그인과 workspace 조회·검증이 끝나기 전에는 금융 화면을 표시하지 않는다.
+Google 로그인과 이메일 로그인으로 계정의 workspace를 연다. 2026-11-30 `jinhoOps/jinhoOps.github.io` 공통 개인정보처리방침(`/privacy/`)과 이용약관(`/terms/`)을 배포하고, GCP OAuth(`isf-jinhoops`) 브랜딩을 `jinhoOps`로 공통화해 **`프로덕션 단계`로 게시**했다. 이제 사전 등록된 테스트 계정뿐 아니라 일반 Google 사용자도 로그인할 수 있다. 2026-09-08 승인된 이메일·비밀번호 경로도 유지한다. 앱 내 회원가입은 제공하지 않으며 운영 절차는 [운영 안내](../../../../../docs/supabase-account-setup.md)를 따른다.
+
+- **비로그인 체험 모드(2026-11-30 추가):** Main, Simulation, Portfolio는 로그인 전에도 브라우저 로컬 workspace(`isf-workspace-v5`)로 즉시 체험·계산·3:4 PNG 저장까지 완료할 수 있다([개선 설계](../../../../superpowers/specs/2026-11-30-guest-trial-discoverability-voc-design.md)). 체험 중 `로그인해서 저장` 또는 `공유하기`의 로그인 유도로 계정에 로그인하면, 같은 탭을 포함해 최신 브라우저 계획을 `이 브라우저 계획 가져오기`로 명시적으로 이전할 수 있다.
+- **로그인 필수 경계:** 커뮤니티(Lounge), 48시간 결과 이미지 공유 링크 업로드, 여러 기기 간 계정 동기화와 로그인 사용자 VoC는 인증이 필요하다. Lounge는 비로그인 상태에서 기능 안내가 포함된 로그인 화면을 먼저 표시하고 인증 전 목록/게시물을 열지 않는다.
+- 로그인 상태 확인·workspace 조회 중에는 금융 화면을 미리 노출하지 않으며, 명시적 로그아웃이나 세션 만료 뒤에는 이전 계정의 계획을 체험 모드로 자동 치환하지 않고 로그인 화면으로 전환한다.
 
 2026-09-11 후속 정정: 브랜드 장면은 새로운 실행 탭의 앱 최초 진입과 Main `처음부터 다시` 확인 후 진입에서만 재생한다. 최초 인증·계획 조회는 장면과 병렬로 진행하고, 장면은 로딩 애니메이션으로 사용하지 않고 조회 완료와 무관하게 종료한다. 조회가 남으면 로고 없이 기다리며 상태 문구는 400ms 후에만 표시한다. 같은 실행 중 앱 이동·새로고침·로그인 완료·설정 재개에서는 큰 로고를 표시하지 않는다. reduced motion은 장면을 건너뛴다. [브랜드 진입 설계](../../../../superpowers/specs/2026-09-11-account-loading-brand-motion-design.md)를 따른다.
 
@@ -96,16 +100,22 @@ Google 로그인으로 계정의 workspace를 연다. 2026-09-10 등록한 Googl
 - 현재 다섯 값 수정. 월 저축·월 투자 금액을 누르면 같은 편집기를 열고 해당 입력란에 초점을 둔다. 열기만으로 draft를 변경하거나 저장하지 않는다.
 - `처음부터 다시` 확인 모달에서 값 유지 재시작 또는 카운트다운 표시 없이 2.5초 후 활성화되는 `초기화` 선택. 초기화는 다섯 금액이 0인 Main 재시작 초안을 저장하고 첫 설정으로 돌아간다. 기존 적용 계획은 마지막 적용까지 유지하며 취소로 돌아갈 수 있다. 지출 도우미의 중간 답변·진행·이전 반영 내역은 전부 지우며 다른 앱 데이터는 보존한다. 설정 취소는 기존 월 계획으로 돌아가지만 지운 도우미 내역을 복원하지 않는다. 전용 v5 `reset_main_setup` RPC로 초안 초기화와 내역 삭제를 원자적으로 수행하며, 실패·충돌에서는 확인 모달을 유지한다. [추가 migration](../../../../../supabase/migrations/202609110001_main_setup_reset.sql)은 배포 전에 적용해야 한다. 일반 `save_main`의 내역 보존 계약은 유지한다.
 - Supabase 계정에 월간 계획 저장과 저장 실패 안내
-- Simulation 진입점은 기본 화면에서 숨기고, 페이지 끝에서 새로 시작한 추가 스크롤·스와이프 또는 키보드 focus로 드러낸다. `미래 성장 보기` 버튼 활성화로만 이동하며 런처 이동은 유지한다.
+- Simulation 진입점(`미래 성장 보기`)은 적용된 Main 대시보드 하단에 기본으로 노출하며 버튼 활성화로 URL 이동한다. 런처 이동도 유지한다.
 
 ### Simulation과 Portfolio journey
 
-- 런처는 Main, Simulation, Portfolio, Lounge를 아이콘으로 표시하고 현재 앱을 선택선과 접근성 상태로 구분한다.
+- 런처는 Main, Simulation, Portfolio, Lounge를 아이콘과 짧은 이름 라벨(`자금 흐름`, `미래 성장`, `투자 배분`, `커뮤니티`)로 표시하고 현재 앱을 선택선과 접근성 상태로 구분한다. 320px~desktop 범위에서 네 앱이 직접 노출되도록 폭을 맞춘다.
 - 런처와 CTA는 URL 탐색만 수행하고 별도 전달 데이터를 저장하지 않는다.
 - Simulation은 단일 workspace의 최신 Main 월 저축·투자를 읽어 장기 복리 성장과 전부 저축 기준선을 비교하고 자체 Simulation slice만 갱신한다.
 - Portfolio는 같은 workspace의 최신 Main 투자금을 읽고 하나의 aggregate-only 적용 배분과 편집 초안을 소유한다.
 - Portfolio 결과는 비율 우선 요약과 비례 목록으로 시작하며 원화 금액은 기본으로 숨긴다.
-- Simulation 결과의 연 기대수익률 5%·9%·13% 선택은 Portfolio 샘플 탐색으로 이어지는 URL CTA를 제공한다. CTA는 Main처럼 기본 화면과 일반 스크롤 중에는 숨기고 페이지 끝에서 새로 시작한 추가 스크롤·스와이프 또는 키보드 focus로 드러낸다. 조건 편집·메뉴 내부의 스크롤은 무시하며 활성화로만 이동한다. CTA는 백테스트나 수익률 보장 없이 기존 샘플의 편집 가능한 시작 구성을 연다.
+- Simulation 결과의 연 기대수익률 5%·9%·13% 선택은 Portfolio 샘플 탐색으로 이어지는 URL CTA를 제공한다. 결과 아래에 `포트폴리오 샘플 보기`를 기본으로 노출하며 활성화로만 이동한다. CTA는 백테스트나 수익률 보장 없이 기존 샘플의 편집 가능한 시작 구성을 연다.
+- 결과 이미지 공유 수신 화면(`apps/share/`)은 유효한 이미지 아래에 `나도 내 자금 흐름 정리하기` 진입 CTA를 제공한다.
+
+### 로그인 사용자 수요 조사 (VoC) — 2026-11-30 추가
+
+- 로그인한 사용자에게만 Main 대시보드, 적용된 Portfolio 화면 하단 프롬프트 카드와 공통 관리 메뉴(`기능 의견 남기기 (VoC)`)를 제공한다. 비로그인 체험 사용자에게는 표시하지 않는다.
+- 네 가지 후보 기능(`통장 쪼개기 · 자동이체 흐름도`, `월급날 실행 체크 · 월별 자산 기록`, `실제 보유 자산과 목표 비중 비교`, `대출 상환 · 목돈 마련 목표별 계획`) 중 1~4개 선택과 선택적 짧은 메모(300자 이내)를 `individualsavingflow.voc_feedback`에 계정당 1건으로 저장·수정한다. workspace 저장과 분리되며 금액·계좌 정보는 수집하지 않는다.
 - Portfolio의 Simulation 샘플 진입은 5%에 SCHD 50·금 50, 9%에 QQQM 70·SCHD 30, 13%에 QLD 50·SCHD 30·금 20을 초기 상세로 선택한다. 다른 유효 수익률은 전체 샘플 목록을 연다.
 - Portfolio의 배분 편집은 투자 대상별 전체 기준 금액과 비율만 다루며 계좌·기관·보관처 관리 UI를 표시하지 않는다. 기존 workspace locations는 호환성 데이터로 보존하고, retired location-scoped Portfolio data는 현재 상태로 이관하지 않는다.
 - Account Map은 런처·앱 목록·인증 후 목적지에서 제거한다. 기존 `apps/account-map/`과 `apps/account-map/index.html`은 Main으로 이동하며 별도 금융 UI를 mount하지 않는다.
@@ -248,7 +258,7 @@ Google 로그인으로 계정의 workspace를 연다. 2026-09-10 등록한 Googl
 
 개인 재무 계획의 저장 boundary는 Supabase 공유 프로젝트 `github-jinhoOps`의 `individualsavingflow.user_workspaces` 계정당 한 행이며([ADR 0004](../../../../adr/0004-shared-supabase-project-schema.md)) workspace schema v5를 사용한다. 여기에는 Main applied/setup progress/expenseAssistant, Simulation draft, aggregate-only Portfolio plans/draft, 보존된 공유 금융 위치와 Account Map applied/draft(목적 link와 account transfer 포함)가 들어간다. 호환성 데이터인 Account Map state에는 `legacyPhaseA`나 `layout`이 없다. RLS가 본인 행 조회를 제한하고 소유 slice별 RPC만 서버 revision 검사 후 저장한다. 전체 복원만 검증된 다섯 slice를 원자적으로 교체한다.
 
-기존 브라우저 데이터는 사용자 선택에 따른 read-only 이전 후보다. v5 → v4 → v3 → 유효한 retired v1/v2 순으로 읽고 invalid 최신 원본에서 fallback하지 않는다. 이전 성공 후에도 원본·foreign record를 보존한다. 계정 캐시는 `isf-account-workspace-v3`/cache version 3이며 구 v2/v1의 미전송 요청을 자동 재생하지 않고 복구 원문으로 격리한다. 로그인 전 제품을 mount하지 않고 오프라인은 같은 계정 캐시의 읽기 전용 재방문만 허용한다. 기존 [계정 저장 설계](../../../../superpowers/specs/2026-09-07-supabase-account-workspace-design.md)와 [v5 확장 계약](../../../../superpowers/specs/2026-09-10-main-expense-assistant-design.md)을 따른다.
+기존 브라우저 데이터는 사용자 선택에 따른 read-only 이전 후보다. v5 → v4 → v3 → 유효한 retired v1/v2 순으로 읽고 invalid 최신 원본에서 fallback하지 않는다. 이전 성공 후에도 원본·foreign record를 보존한다. 계정 캐시는 `isf-account-workspace-v3`/cache version 3이며 구 v2/v1의 미전송 요청을 자동 재생하지 않고 복구 원문으로 격리한다. Main·Simulation·Portfolio는 비로그인 체험 모드에서 브라우저 workspace로 동작하고, 인증 후에는 로그인 상태·workspace 조회가 끝난 뒤 계정 화면을 열며 오프라인은 같은 계정 캐시의 읽기 전용 재방문만 허용한다. Lounge는 인증 완료 전 열지 않는다. 기존 [계정 저장 설계](../../../../superpowers/specs/2026-09-07-supabase-account-workspace-design.md), [v5 확장 계약](../../../../superpowers/specs/2026-09-10-main-expense-assistant-design.md)과 [비로그인 체험·탐색·VoC 설계](../../../../superpowers/specs/2026-11-30-guest-trial-discoverability-voc-design.md)를 따른다.
 
 `MainData`의 제품 필드는 다음과 같다.
 
@@ -357,8 +367,9 @@ Simulation과 Portfolio는 workspace 안의 최신 Main을 읽기 전용으로 �
 - [ ] 실제 운영 세션 만료 후 재인증 확인(mock E2E와 구분)
 - [x] Google provider, 정확한 callback allowlist와 공개 build 환경변수 등록
 - [x] 등록한 Google 테스트 계정의 실제 왕복과 이메일 로그인 전후 동일 UID·workspace 유지 확인
-- [ ] 일반 Google 사용자 공개를 위한 브랜딩 설정·앱 게시와 임시 비밀번호 교체
+- [x] 일반 Google 사용자 공개를 위한 브랜딩 설정(`jinhoOps`, `https://jinhoops.github.io/privacy/`)과 GCP `앱 게시`(`프로덕션 단계`) 완료 (2026-11-30; 임시 비밀번호 교체는 별도 운영 관리)
 - [ ] 사용할 인증 경로의 실제 로그인, 운영 base 직접 진입·새로고침, 두 기기와 다중 탭 검증 후 배포
+- [x] 비로그인 체험 모드, 런처 짧은 라벨·기본 CTA 노출, 공유 페이지 CTA, 로그인 VoC UI·DB 계약 및 mock E2E·Docker DB 검증 완료 (2026-11-30; 운영 DB `202611300001_isf_voc_feedback.sql` 적용은 [운영 안내](../../../../../docs/supabase-account-setup.md) 참조)
 
 2026-09-10 지출 도우미와 workspace v5를 운영에 적용했다. v4 before-image를 보관하고 답변을 null로 추가하며 기존 다섯 금액·다른 slice·revision·시각·receipt의 정확한 보존을 확인했다. 모든 RPC는 protocol 5를 요구한다. Pages 배포와 실제 계정의 중간 답변 저장·두 브라우저 재개·합계 덮어쓰기·직접 금액 수정 후 답변 재사용을 검증했다. [v5 운영 기록](../../../../superpowers/evidence/2026-09-10-expense-assistant-production-rollout.md)을 따르며 앞의 v4 증거와 구분한다.
 

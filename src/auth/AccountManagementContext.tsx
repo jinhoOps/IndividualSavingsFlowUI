@@ -1,12 +1,19 @@
 import {createContext, useContext, type ReactNode} from 'react';
 import type {AppManagementItem} from '../journey/ui/AppManagementMenu';
 
+export interface AccountVocControls {
+  userId: string;
+  submitted: boolean;
+  open(trigger?: HTMLElement | null): void;
+}
+
 export const AccountManagementContext = createContext<{
   items: readonly AppManagementItem[];
   readOnly: boolean;
   /** Browser-only trial: financial slices live in the local workspace, not in an account. */
   isGuest?: boolean;
   requestSignIn?: () => void;
+  voc?: AccountVocControls;
 } | null>(null);
 
 /** Keep navigation/account actions available while offline financial inputs are locked. */

@@ -9,12 +9,13 @@ function browserStorage(): Storage | undefined {
   try {return window.localStorage;} catch {return undefined;}
 }
 
-export function VocPromptCard({userId, submitted, disabled = false, onOpen}: {
+export function VocPromptCard({userId, submitted, disabled = false, onOpen, onDismiss}: {
   userId: string;
   submitted: boolean;
   disabled?: boolean;
   /** Receives the pressed button, so the caller can return focus to it when the dialog closes. */
   onOpen(trigger: HTMLButtonElement): void;
+  onDismiss?(): void;
 }) {
   const titleId = useId();
   // Dismissal holds for this visit even when storage is blocked, but only for the same account.
@@ -30,7 +31,11 @@ export function VocPromptCard({userId, submitted, disabled = false, onOpen}: {
       <Button type="button" variant={submitted ? 'quiet' : 'primary'} disabled={disabled} onClick={event => onOpen(event.currentTarget)}>
         {submitted ? '의견 수정하기' : '10초 투표하기'}
       </Button>
-      <Button type="button" variant="quiet" onClick={() => {dismissVocPrompt(browserStorage(), userId); setDismissedUser(userId);}}>닫기</Button>
+      <Button type="button" variant="quiet" onClick={() => {
+        dismissVocPrompt(browserStorage(), userId);
+        setDismissedUser(userId);
+        onDismiss?.();
+      }}>닫기</Button>
     </div>
   </Surface>;
 }

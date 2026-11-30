@@ -270,3 +270,21 @@ migration 007~009와 알림 정리·15분 집계 job을 운영에 적용했다. 
 migration 010·011과 [대상 계정 등록 SQL](../supabase/operations/grant-lounge-developer.sql)을 운영에 적용했다. 확인된 기존 `okho04@gmail.com` 계정만 private 개발자 목록에 등록했으며 Auth 계정·workspace·공개 커뮤니티 데이터는 보존했다. 기존 v1 알림 RPC는 유지하고 새 프런트의 v2 RPC에서 본인 테스트를 합쳐 조회한다.
 
 같은 migration을 재실행하지 않는다. 등록 SQL만 재실행할 때는 기존 테스트 상태를 보존한다. 본인 테스트는 개발자별 한 건 교체·10초 간격이며 다른 수신자나 공개 게시물을 생성하지 않는다. 전후 보존·권한 확인·프런트 배포·실제 계정 검증은 [후속 운영 기록](superpowers/evidence/2026-09-28-developer-notifications-portfolio-highlight.md)을 따른다.
+
+## 2026-11-30 Google OAuth 공통화·공개 및 VoC migration
+
+### 1. `jinhoOps` 공통 사이트 배포 및 GCP OAuth 프로덕션 게시
+
+공유 Supabase 프로젝트(`olqdftjssrzqvcindekh.supabase.co`)의 Auth를 다른 정적 웹들과 함께 쓰기 위해 루트 허브·법적 고지 사이트를 배포하고 GCP `isf-jinhoops` 설정을 정리했다.
+
+- **공통 정적 사이트(`jinhoOps/jinhoOps.github.io`):** `https://jinhoops.github.io/`(허브), `https://jinhoops.github.io/privacy/`(개인정보처리방침), `https://jinhoops.github.io/terms/`(이용약관)를 배포해 HTTP 200 응답을 확인했다. 기존 `https://jinhoops.github.io/IndividualSavingsFlowUI/`도 HTTP 200으로 정상 유지됨을 확인했다.
+- **GCP 클라이언트:** 표시 이름을 `jinhoOps Web — Shared Supabase`로 바꾸고 일시정지된 구 프로젝트 리디렉션 URI(`https://fqongmuyfmxjqmefekbg.supabase.co/auth/v1/callback`)를 제거해 `https://olqdftjssrzqvcindekh.supabase.co/auth/v1/callback`만 유지했다. OAuth Client ID/Secret은 변경하지 않았다.
+- **GCP 브랜딩:** 앱 이름을 `jinhoOps`로 바꾸고 홈페이지(`https://jinhoops.github.io/`), 개인정보처리방침(`/privacy/`), 서비스 약관(`/terms/`)을 등록했다. 구 승인 도메인(`fqongmuyfmxjqmefekbg.supabase.co`)을 제거했으며 앱 로고는 등록하지 않았다.
+- **GCP 대상·인증 상태:** `앱 게시`를 실행해 게시 상태를 **`프로덕션 단계`**로 전환했고, 인증 센터에서 민감/제한 범위가 없어 별도 앱 인증이 불필요함을 확인했다.
+
+### 2. 로그인 사용자 VoC migration (`202611300001_isf_voc_feedback.sql`)
+
+- [202611300001_isf_voc_feedback.sql](../supabase/migrations/202611300001_isf_voc_feedback.sql)은 `individualsavingflow.voc_feedback` 테이블, 본인 행 전용 RLS 역할 `isf_voc_rpc_owner`, 전역 5,000행 상한 확인 전용 `created_at` 읽기 역할 `isf_voc_count_owner`, 그리고 `get_my_voc_feedback()` / `submit_voc_feedback(text[], text)` RPC를 추가한다.
+- **로컬 Docker 검증:** `node scripts/test-workspace-db.mjs`에서 `verify-voc-db.mjs`로 기존 `user_workspaces` 무변경, `valid_voc_needs` TS/SQL 일치, 두 계정 격리, `anon`/직접 테이블 접근 차단, cascade 삭제, 전역 5,000행 상한과 advisory lock을 검증했다.
+- **운영 DB 적용 상태:** 2026-11-30 기준 Supabase Dashboard가 로그인되지 않은 상태이므로 `olqdftjssrzqvcindekh` 운영 DB에는 아직 실행하지 않았다. 프런트엔드는 RPC 부재 시 오류 안내로 안전하게 격리되며 기존 기능에 영향을 주지 않는다.
+- **운영 적용 방법:** `supabase db push`를 절대 사용하지 말고, 공유 프로젝트(`olqdftjssrzqvcindekh`) SQL Editor에서 `supabase/migrations/202611300001_isf_voc_feedback.sql` 전체를 한 번 실행한다. 실행 전 `individualsavingflow.voc_feedback` 부재를 확인하고, 실행 후 `to_regprocedure('individualsavingflow.get_my_voc_feedback()')`, `to_regprocedure('individualsavingflow.submit_voc_feedback(text[], text)')`, 그리고 `isf_voc_rpc_owner`·`isf_voc_count_owner` 두 역할의 `rolcanlogin = false`·`rolbypassrls = false`와 `anon` 실행 거부를 확인한다.

@@ -164,14 +164,16 @@ describe('VocPromptCard', () => {
     expect(screen.getByRole('region')).toHaveTextContent('보내주신 의견이 반영되었어요. 언제든 수정할 수 있어요.');
     expect(button('의견 수정하기')).toBeEnabled();
   });
-  it('stays dismissed for that account only', () => {
-    const {rerender, unmount} = render(<VocPromptCard userId="A" submitted={false} onOpen={() => {}} />);
+  it('stays dismissed for that account only and invokes onDismiss', () => {
+    const onDismiss = vi.fn();
+    const {rerender, unmount} = render(<VocPromptCard userId="A" submitted={false} onOpen={() => {}} onDismiss={onDismiss} />);
     fireEvent.click(button('닫기'));
+    expect(onDismiss).toHaveBeenCalledOnce();
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
-    rerender(<VocPromptCard userId="B" submitted={false} onOpen={() => {}} />);
+    rerender(<VocPromptCard userId="B" submitted={false} onOpen={() => {}} onDismiss={onDismiss} />);
     expect(screen.getByRole('region')).toBeInTheDocument();
     unmount();
-    render(<VocPromptCard userId="A" submitted={false} onOpen={() => {}} />);
+    render(<VocPromptCard userId="A" submitted={false} onOpen={() => {}} onDismiss={onDismiss} />);
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
   it('hides for the visit when storage is blocked', () => {
