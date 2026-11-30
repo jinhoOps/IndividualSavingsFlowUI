@@ -123,6 +123,20 @@ describe('AppManagementMenu', () => {
     expect(logout).toHaveBeenCalledOnce();
   });
 
+  it('renders internal and external links as menu rows', () => {
+    render(<AppManagementMenu items={[
+      { kind: 'link', id: 'privacy', label: '개인정보처리방침', href: 'https://example.com/privacy/', external: true },
+      { kind: 'link', id: 'inside', label: '안내', href: '/apps/main/' },
+    ]} />);
+    fireEvent.click(screen.getByRole('button', { name: '관리 메뉴' }));
+    const external = screen.getByRole('link', { name: '개인정보처리방침' });
+    expect(external).toHaveClass('journey-management__row');
+    expect(external).toHaveAttribute('href', 'https://example.com/privacy/');
+    expect(external).toHaveAttribute('target', '_blank');
+    expect(external).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByRole('link', { name: '안내' })).not.toHaveAttribute('target');
+  });
+
   it('omits the gear when there are no settings or account actions', () => {
     render(<AppManagementMenu items={[]} />);
     expect(screen.queryByRole('button', { name: '관리 메뉴' })).not.toBeInTheDocument();

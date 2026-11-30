@@ -348,6 +348,7 @@ function HousingStep({ draft, issues, onChange }: Pick<SetupFlowProps, 'draft' |
     <>
       <StepHeading>주거비로 매달 얼마가 나가나요?</StepHeading>
       <p className="m-0 text-slate-600">월세 또는 전세대출 이자, 관리비, 공과금을 합친 금액</p>
+      <p className="m-0 text-sm text-slate-600">대략적인 금액이어도 괜찮아요. 주거 대출 계산과 세부 내역은 계획을 적용한 뒤 바로 이용할 수 있어요.</p>
       <MoneyField
         id="monthly-housing"
         label="월 주거 고정비"
@@ -365,6 +366,7 @@ function LivingStep({ draft, issues, onChange }: Pick<SetupFlowProps, 'draft' | 
     <>
       <StepHeading>그 밖의 생활비는 보통 얼마인가요?</StepHeading>
       <p className="m-0 text-slate-600">식비, 교통비, 경조사비 등 최근 몇 달의 평균</p>
+      <p className="m-0 text-sm text-slate-600">어림잡은 금액으로 시작해도 괜찮아요. 항목별 지출 계산은 계획을 적용한 뒤 바로 이용할 수 있어요.</p>
       <MoneyField
         id="monthly-living"
         label="월평균 생활비"

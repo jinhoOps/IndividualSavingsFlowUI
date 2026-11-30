@@ -1,4 +1,4 @@
-import { ButtonLink } from '../../components/common/Button';
+import { Button, ButtonLink } from '../../components/common/Button';
 import '../../lounge/ui/lounge.css';
 import {publicationQuery} from '../../lounge/domain/publication';
 import type {LoungeRepository} from '../../lounge/infrastructure/loungeRepository';
@@ -26,6 +26,7 @@ import {
   type PortfolioViewPreferences,
 } from '../domain/model';
 import { parsePortfolioDraft, validateApplicableDraft } from '../domain/validation';
+import {AccountManagementContext} from '../../auth/AccountManagementContext';
 import {AccountDraftContext, useAccountRecovery, useInitialRecovery} from '../../auth/AccountDraftContext';
 import {
   BrowserPortfolioMainSourceRepository,
@@ -62,6 +63,7 @@ export function PortfolioApp({
   loungeRepository?: LoungeRepository;
 }) {
   const [publication, setPublication] = useState(() => publicationQuery(typeof window === 'undefined' ? '' : window.location.search, 'publication'));
+  const account = useContext(AccountManagementContext);
   const accountSession = useContext(AccountDraftContext);
   const autosaveDebounceMs = accountSession === null ? 0 : 500;
   const mainRepository = useMemo(
@@ -350,6 +352,12 @@ export function PortfolioApp({
           onPreferencesChange={updatePreferences}
         />
       )}
+      statusRegion={publication && !loungeRepository && account?.isGuest ? (
+        <aside className="account-guest-prompt" aria-label="커뮤니티 포트폴리오">
+          <p>커뮤니티에서 공유한 비율은 로그인 후 가져올 수 있어요.</p>
+          <Button type="button" variant="secondary" onClick={account.requestSignIn}>로그인하고 가져오기</Button>
+        </aside>
+      ) : undefined}
     >
       <main className="portfolio-shell">
         {initial.kind === 'main-required' ? (

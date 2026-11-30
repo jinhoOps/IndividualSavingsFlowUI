@@ -314,9 +314,20 @@ test('groups icon navigation and management in a compact dock across viewports',
         return { width: rect.width, height: rect.height, top: rect.top };
       }));
     expect(appTargets).toHaveLength(4);
+    await expect(launcher.getByRole('button', { name: '앱 더보기' })).toHaveCount(0);
+    const labels = launcher.locator('.journey-launcher__short-label');
+    await expect(labels).toHaveText(['자금 흐름', '미래 성장', '투자 배분', '커뮤니티']);
+    for (const label of await labels.all()) {
+      await expect(label).toBeVisible();
+      expect(await label.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const parent = element.parentElement!.getBoundingClientRect();
+        return rect.left >= parent.left && rect.right <= parent.right && rect.bottom <= parent.bottom;
+      })).toBe(true);
+    }
     for (const target of appTargets) {
-      expect(target.width).toBe(44);
-      expect(target.height).toBe(44);
+      expect(target.width).toBe(viewport.width === 320 ? 48 : 64);
+      expect(target.height).toBe(48);
       expect(target.top).toBe(appTargets[0].top);
     }
 
@@ -335,11 +346,11 @@ test('groups icon navigation and management in a compact dock across viewports',
         borderColor: style.borderLeftColor,
       };
     }, [await launcherRoot.elementHandle(), await tools.elementHandle(), await management.elementHandle()] as const);
-    expect(geometry.trigger).toEqual({ width: 44, height: 44, top: appTargets[0].top });
+    expect(geometry.trigger).toEqual({ width: 44, height: 44, top: appTargets[0].top + 2 });
     // The management tool sits inside the dock's 6px padding and 1px border.
     expect(geometry.rightDelta).toBe(7);
     const dockBox = await launcherRoot.boundingBox();
-    expect(dockBox!.width).toBeLessThanOrEqual(280);
+    expect(dockBox!.width).toBeLessThanOrEqual(Math.min(343, viewport.width - 40));
     expect(dockBox!.x + dockBox!.width / 2).toBeCloseTo(viewport.width / 2, 0);
     expect(geometry.borderWidth).toBe(1);
     expect(geometry.borderColor).not.toBe('rgba(0, 0, 0, 0)');
@@ -377,7 +388,7 @@ test('keeps all app icons visible while launcher geometry is unresolved', async 
   await unresolvedGeometry.evaluate((style) => style.remove());
   await expect(links).toHaveCount(4);
   await expect.poll(async () => links.first().evaluate((link) => link.getBoundingClientRect().width))
-    .toBe(44);
+    .toBe(64);
 });
 
 test('dock preview follows pointer and keyboard without changing the current app or target geometry', async ({ page }) => {

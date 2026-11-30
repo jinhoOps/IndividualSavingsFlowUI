@@ -16,10 +16,23 @@ import {AccountSignIn} from './AccountSignIn';
 import {AccountManagementContext} from './AccountManagementContext';
 import type {AppManagementItem} from '../journey/ui/AppManagementMenu';
 
+const PRIVACY_URL = 'https://jinhoops.github.io/privacy/';
+const TERMS_URL = 'https://jinhoops.github.io/terms/';
+const privacyItem: AppManagementItem = {kind: 'link', id: 'privacy-policy', label: '개인정보처리방침', href: PRIVACY_URL, external: true};
+
+export interface SignInIntro {
+  eyebrow?: string;
+  title?: string;
+  description: string;
+  highlights?: readonly string[];
+}
 interface AccountRuntime {user: Session['user']; workspace: AccountWorkspaceSession; generation: number}
-export function AccountWorkspaceGate({children, client: suppliedClient, config: suppliedConfig, allowEmptyWorkspace = false}: {
+export function AccountWorkspaceGate({children, client: suppliedClient, config: suppliedConfig, allowEmptyWorkspace = false, renderGuest, signInIntro}: {
   children: (workspace: AccountWorkspaceSession) => ReactNode;
   client?: SupabaseClient; config?: SupabaseConfig; allowEmptyWorkspace?: boolean;
+  /** Opens the app on the browser workspace before sign-in. Omit it to keep the app login-only. */
+  renderGuest?: () => ReactNode;
+  signInIntro?: SignInIntro;
 }) {
   const configured = useMemo(() => {
     try {
@@ -31,6 +44,7 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   const [runtime, setRuntime] = useState<AccountRuntime | null>(null);
   const [, render] = useState(0);
   const [notice, setNotice] = useState('');
+  const [signInOpen, setSignInOpen] = useState(signInRequested);
   const [appGeneration, setAppGeneration] = useState(0);
   const [startup, setStartup] = useState(0);
   const active = useRef<AccountRuntime | null>(null);
@@ -45,7 +59,8 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
       .catch(() => {if (!disposed) setAuthState('error');});
     return () => {disposed = true;};
   }, []);
-  const [local] = useState(() => new BrowserWorkspaceRepository().load());
+  // Guest edits continue in this document until sign-in, so re-read instead of freezing the first load.
+  const local = useMemo(() => new BrowserWorkspaceRepository().load(), [authState, runtime, signInOpen]);
   const localCandidate = local.status === 'found' ? local.workspace : null;
 
   useEffect(() => {
@@ -64,10 +79,16 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
       }
       generation++;
       const token = generation;
+      const hadAccount = active.current !== null;
       unsubscribeWorkspace?.();
       active.current?.workspace.dispose();
       active.current = null; setRuntime(null);
-      if (!session) {setAuthState('signed-out'); return;}
+      if (!session) {
+        // Losing an account session must not silently swap its plan for the browser trial.
+        if (hadAccount) setSignInOpen(true);
+        setAuthState('signed-out'); return;
+      }
+      clearSignInRequest(); setSignInOpen(false);
       setAuthState('loading');
       const workspace = new AccountWorkspaceSession(createWorkspaceRemote(configured!.client, session.user.id),
         `${configured!.config.projectRef}:${session.user.id}:${tabId}`, {userId: session.user.id, storage: accountStorage()});
@@ -113,7 +134,7 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
     const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('isf-account-workspace') : null;
     const clearSignedOut = () => {
       explicitLogout.current = true;
-      workspace.dispose(true); active.current = null; setRuntime(null); setAuthState('signed-out');
+      workspace.dispose(true); active.current = null; setRuntime(null); setSignInOpen(true); setAuthState('signed-out');
     };
     if (channel) channel.onmessage = event => {
       if (event.data?.userId !== runtime.user.id) return;
@@ -185,8 +206,10 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
       const channel = new BroadcastChannel('isf-account-workspace');
       channel.postMessage({userId: runtime.user.id, logout: true}); channel.close();
     }
-    runtime.workspace.dispose(true); active.current = null; setRuntime(null); setAuthState('signed-out');
+    runtime.workspace.dispose(true); active.current = null; setRuntime(null); setSignInOpen(true); setAuthState('signed-out');
   }
+  function openSignIn() {setNotice(''); setSignInOpen(true);}
+  function closeSignIn() {setNotice(''); clearSignInRequest(); setSignInOpen(false);}
   function downloadRecovery() {
     if (!runtime || !configured) return;
     downloadText('isf-unsent-recovery.json', JSON.stringify({format: 'isf-unsent-recovery',
@@ -224,11 +247,36 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   if (entryState !== 'inactive' && authState !== 'error') return <BrandWelcome onComplete={() => setEntryState('inactive')} message="한 달 돈의 흐름을 한눈에." />;
   if (authState === 'loading') return <AccountPending />;
   if (authState === 'error') return <GatePage title="로그인 상태를 확인하지 못했습니다."><button onClick={() => setStartup(value => value + 1)}>다시 시도</button></GatePage>;
-  if (authState === 'signed-out' || !runtime) return <GatePage title="로그인">
+  if ((authState === 'signed-out' || !runtime) && renderGuest && !signInOpen) {
+    const guestItems: AppManagementItem[] = [
+      {kind: 'message', id: 'guest-mode-note', text: '현재 이 브라우저에만 임시 저장되고 있어요.'},
+      {kind: 'action', id: 'guest-signin', label: 'Google / 이메일로 로그인', onSelect: openSignIn},
+      privacyItem,
+    ];
+    return <AccountManagementContext.Provider value={{items: guestItems, readOnly: false, isGuest: true, requestSignIn: openSignIn}}>
+      <aside className="account-guest-bar" aria-label="체험 모드">
+        <p>이 브라우저에 임시 저장 중</p>
+        <button type="button" onClick={openSignIn}>로그인해서 저장</button>
+      </aside>
+      {renderGuest()}
+    </AccountManagementContext.Provider>;
+  }
+  if (authState === 'signed-out' || !runtime) return <GatePage title={signInIntro?.title ?? '로그인'} eyebrow={signInIntro?.eyebrow}>
+    {signInIntro && <div className="account-intro">
+      <p>{signInIntro.description}</p>
+      {signInIntro.highlights && signInIntro.highlights.length > 0 && <ul>{signInIntro.highlights.map(text => <li key={text}>{text}</li>)}</ul>}
+    </div>}
     <p>Google 계정 또는 이메일로 로그인하세요.</p>
     <AccountSignIn client={configured.client} onStart={() => {explicitLogout.current = false; setNotice('');}} onGoogleLogin={login} />
     <p>로그인 후 기존 브라우저 데이터를 가져올 수 있습니다.</p>
     {notice && <p role="alert">{notice}</p>}
+    <div className="account-footer">
+      {renderGuest && <button type="button" className="account-guest-return" onClick={closeSignIn}>로그인 없이 체험으로 돌아가기</button>}
+      <p className="account-legal">
+        <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">개인정보처리방침</a>
+        <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">이용약관</a>
+      </p>
+    </div>
   </GatePage>;
   const workspace = runtime.workspace;
   const status = workspace.status;
@@ -277,6 +325,7 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   if (workspace.pending || workspace.localEdits) accountItems.push({kind: 'message', id: 'account-unsent', text: '아직 계정에 저장되지 않은 입력이 있습니다. 필요한 입력은 복구 파일로 보관해주세요.'});
   if (localCandidate) accountItems.push({kind: 'action', id: 'account-replace', label: '브라우저 계획으로 전체 교체', disabled: status !== 'ready', onSelect: () => restoreLocal()});
   if (workspace.pending || workspace.localEdits || hasAccountRecovery(accountStorage(), accountCachePrefix(configured.config, runtime.user.id))) accountItems.push({kind: 'action', id: 'account-recovery', label: '미전송 입력 복구 파일', onSelect: downloadRecovery});
+  accountItems.push(privacyItem);
   accountItems.push({kind: 'action', id: 'account-logout', label: '이 브라우저에서 로그아웃', onSelect: () => logout()});
   return <AccountManagementContext.Provider value={{items: accountItems, readOnly: status === 'offline'}}>
     {status === 'offline' && <div className="account-offline" role="status">오프라인 · 마지막 저장 계획</div>}
@@ -300,11 +349,20 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
 function accountStorage(): Storage | undefined {
   try {return window.localStorage;} catch {return undefined;}
 }
-function GatePage({title, busy = false, children}: {title: string; busy?: boolean; children?: ReactNode}) {
+function signInRequested(): boolean {
+  return typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('auth') === 'signin';
+}
+function clearSignInRequest(): void {
+  if (!signInRequested()) return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete('auth');
+  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+}
+function GatePage({title, eyebrow = 'Individual Savings Flow', busy = false, children}: {title: string; eyebrow?: string; busy?: boolean; children?: ReactNode}) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {heading.current?.focus();}, [title]);
   return <main className="account-gate" data-testid="account-workspace-gate" aria-busy={busy}>
-    <section className="account-panel"><p className="account-brand">Individual Savings Flow</p><h1 ref={heading} tabIndex={-1}>{title}</h1>{children}</section>
+    <section className="account-panel"><p className="account-brand">{eyebrow}</p><h1 ref={heading} tabIndex={-1}>{title}</h1>{children}</section>
   </main>;
 }
 

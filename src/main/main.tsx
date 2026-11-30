@@ -23,7 +23,7 @@ if (root === null) {
 createRoot(root).render(
   <StrictMode>
     <MainErrorBoundary>
-      <AccountWorkspaceGate>{session => <AccountMain session={session} />}</AccountWorkspaceGate>
+      <AccountWorkspaceGate renderGuest={() => <MainApp />}>{session => <AccountMain session={session} />}</AccountWorkspaceGate>
     </MainErrorBoundary>
   </StrictMode>,
 );

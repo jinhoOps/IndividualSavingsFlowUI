@@ -237,9 +237,8 @@
   .remaining-allocation__input > span { color: var(--muted); }
   .remaining-allocation__preview { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; margin: .5rem 0 0; color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; }
   .remaining-allocation__preview strong { color: var(--ink); }
-  .main-journey-entry { min-width: 0; position: relative; scroll-margin-bottom: 2rem; }
-  .main-journey-entry[data-revealed="false"] { height: 0; }
-  .main-journey-entry__content { padding: 1.5rem 0 .5rem; text-align: center; animation: editor-in 240ms ease-out; }
+  .main-journey-entry { min-width: 0; scroll-margin-bottom: 2rem; }
+  .main-journey-entry__content { padding: 1rem 0 .5rem; text-align: center; }
   .main-journey-entry h2 { margin: 0; font-size: 1.25rem; word-break: keep-all; }
   .main-journey-entry p { margin: .5rem 0 .75rem; color: var(--muted); font-size: .875rem; word-break: keep-all; }
   .main-journey-entry .journey-action { gap: .5rem; }
@@ -559,5 +558,4 @@
   }
 
   .cashflow-allocation__segment { transition: none; transition-duration: 0s !important; }
-  .main-journey-entry__content { animation: none; }
 }

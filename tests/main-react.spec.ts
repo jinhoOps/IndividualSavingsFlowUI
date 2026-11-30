@@ -257,7 +257,7 @@ async function expectResponsiveDashboardFlow(page: Page, viewport: { width: numb
 
   const summary = page.getByRole('region', { name: '월 자금 구성 요약' });
   await expect(summary.getByRole('img')).toBeVisible();
-  await expect(page.locator('.main-journey-entry')).toHaveAttribute('data-revealed', 'false');
+  await expect(page.locator('.main-journey-entry__content')).toBeVisible();
   await expect(page.getByText('자세히 보기', { exact: true })).toHaveCount(0);
   const layout = await summary.evaluate(element => {
     const chart = element.querySelector('.cashflow-allocation__chart')!.getBoundingClientRect();
@@ -1817,12 +1817,13 @@ for (const width of [390, 767, 768, 1280]) {
 }
 
 for (const width of [390, 768, 1280]) {
-  test(`Main allocation and bottom discovery at ${width}px`, async ({ page }, testInfo) => {
+  test(`Main allocation and visible next step at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript(fixture => localStorage.setItem('isf-workspace-v5', JSON.stringify(fixture)), appliedWorkspaceV5);
     await page.goto('apps/main/');
     const entry = page.locator('.main-journey-entry');
-    await expect(entry).toHaveAttribute('data-revealed', 'false');
+    await expect(entry).toHaveAttribute('data-revealed', 'true');
+    await expect(entry.getByRole('heading', { name: '이 계획을 계속하면?' })).toBeVisible();
     await expect(page.locator('[data-visual-ratio]')).toHaveText('15.6%');
     await expect(page.locator('[data-visual-split]')).toHaveText('60 : 40');
     await expect(page.getByRole('region', { name: '월 자금 구성 요약' })).not.toContainText('320만 원');
@@ -1830,18 +1831,14 @@ for (const width of [390, 768, 1280]) {
     await page.screenshot({ fullPage: true, path: testInfo.outputPath(`main-allocation-${width}.png`) });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 4)).toBe(true);
-    // Arriving at the end alone does not expose the next app.
-    await expect(entry).toHaveAttribute('data-revealed', 'false');
-    await page.mouse.move(width / 2, 400);
-    await page.mouse.wheel(0, 90);
-    await expect(entry).toHaveAttribute('data-revealed', 'true');
     await expect(page).toHaveURL(/apps\/main\/$/);
     const next = page.getByRole('button', { name: '미래 성장 보기' });
     await expect(next).toBeInViewport();
     await expect.poll(() => next.evaluate(element => {
       const bounds = element.getBoundingClientRect();
       const dock = document.querySelector('.main-dashboard__edit-dock')!.getBoundingClientRect();
-      return bounds.height >= 44 && (innerWidth >= 768 || bounds.bottom <= dock.top) && document.documentElement.scrollWidth <= innerWidth;
+      const summary = document.querySelector('.main-dashboard__summary')!.getBoundingClientRect();
+      return bounds.height >= 44 && bounds.top >= summary.bottom && (innerWidth >= 768 || bounds.bottom <= dock.top) && document.documentElement.scrollWidth <= innerWidth;
     })).toBe(true);
     await expect.poll(() => entry.evaluate(element => getComputedStyle(element.firstElementChild!).opacity)).toBe('1');
     await page.mouse.move(0, 0);
@@ -1860,20 +1857,4 @@ test('Main bottom entry is reachable by Tab with reduced motion', async ({ page 
   await expect(page.getByRole('button', { name: '미래 성장 보기' })).toBeFocused();
   await expect(page.locator('.main-journey-entry')).toHaveAttribute('data-revealed', 'true');
   await expect(page.getByRole('button', { name: '미래 성장 보기' })).toBeInViewport();
-});
-
-test.describe('Main bottom touch discovery', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  test('upward swipe at the bottom reveals without navigating', async ({ page }) => {
-    await page.addInitScript(fixture => localStorage.setItem('isf-workspace-v5', JSON.stringify(fixture)), appliedWorkspaceV5);
-    await page.goto('apps/main/');
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const session = await page.context().newCDPSession(page);
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 180, y: 680 }] });
-    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 180, y: 590 }] });
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await expect(page.locator('.main-journey-entry')).toHaveAttribute('data-revealed', 'true');
-    await expect(page).toHaveURL(/apps\/main\/$/);
-    await expect(page.getByRole('button', { name: '미래 성장 보기' })).toBeInViewport();
-  });
 });
