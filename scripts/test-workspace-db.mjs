@@ -230,6 +230,8 @@ try {
   await verifyLoungeRanking({sql,asUser,userA,vite,parallelSql});
   const {verifyLoungeDeveloper}=await import('./verify-lounge-developer-db.mjs');
   await verifyLoungeDeveloper({sql,asUser,userA,userC,vite,parallelSql});
+  const {verifyVocDatabase} = await import('./verify-voc-db.mjs');
+  await verifyVocDatabase({sql, asUser, userA, userC, vite, parallelSql});
   console.log(`PASS: ${fixtures.length} shared TS/SQL fixtures; v3 upgrade/before-images/rollback; required v4 protocol; PostgreSQL RLS, narrow RPCs, revisions, receipts, concurrent writes/retries/initialization.`);
 } finally {
   await vite?.close();
