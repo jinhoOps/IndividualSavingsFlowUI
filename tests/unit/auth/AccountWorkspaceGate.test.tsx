@@ -172,10 +172,10 @@ describe('guest trial', () => {
     await act(async () => {
       await new BrowserWorkspaceRepository().update(0, current => ({...current, main: JSON.parse(guestPlan()).main}));
     });
-    expect(await screen.findByText('이 브라우저에만 있는 계획이에요. 계정에 저장해 두세요.')).toBeTruthy();
+    expect(await screen.findByText('계획이 이 브라우저에만 있어요')).toBeTruthy();
     first.unmount();
     render(gate(client(false, empty)));
-    expect(await screen.findByText('이 브라우저에만 있는 계획이에요. 계정에 저장해 두세요.')).toBeTruthy();
+    expect(await screen.findByText('계획이 이 브라우저에만 있어요')).toBeTruthy();
   });
 
   it('asks before sign-in discards input the trial could not store', async () => {

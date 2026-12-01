@@ -21,7 +21,7 @@
 .account-browser-notice h2 { margin-block: .75rem .5rem; }
 .account-browser-actions { display: flex; justify-content: flex-end; align-items: stretch; flex-wrap: wrap; gap: .5rem; margin-block: .85rem; }
 .account-panel .account-browser-actions > * { box-sizing: border-box; margin: 0; }
-.account-google-sign-in { width: 100%; }
+.account-google-sign-in { width: 100%; margin-top: 1rem; }
 .account-panel a:not(.ui-button):focus-visible { outline: 3px solid #0f766e; outline-offset: 3px; }
 .account-browser-help, .account-browser-address span { font-size: .875rem; }
 .account-browser-address { display: grid; gap: .5rem; }

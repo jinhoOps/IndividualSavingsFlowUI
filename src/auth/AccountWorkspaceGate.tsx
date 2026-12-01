@@ -285,7 +285,7 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
     return <AccountManagementContext.Provider value={{items: guestItems, readOnly: false, isGuest: true, requestSignIn: openSignIn,
       reportUnsaved: unsaved => {guestUnsaved.current = unsaved;}}}>
       <aside className="account-guest-bar" aria-label="체험 모드">
-        <p>{guestHasPlan ? '이 브라우저에만 있는 계획이에요. 계정에 저장해 두세요.' : '이 브라우저에 임시 저장 중'}</p>
+        <p>{guestHasPlan ? '계획이 이 브라우저에만 있어요' : '이 브라우저에 임시 저장 중'}</p>
         <Button type="button" variant="secondary" onClick={openSignIn}>로그인해서 저장</Button>
       </aside>
       {renderGuest()}

@@ -515,7 +515,7 @@ for (const width of [320, 390, 768, 1280]) {
       if (link) await navigation.getByRole('link', {name: link}).click();
       await expect(page).toHaveURL(new RegExp(`/apps/${app}/$`));
       await expect(ready).toBeVisible();
-      await expect(bar).toContainText('이 브라우저에만 있는 계획이에요. 계정에 저장해 두세요.');
+      await expect(bar).toContainText('계획이 이 브라우저에만 있어요');
       const signIn = bar.getByRole('button', {name: '로그인해서 저장'});
       expect((await signIn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await expect(navigation.getByRole('link')).toHaveCount(4);
