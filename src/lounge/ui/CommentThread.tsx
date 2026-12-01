@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {MoreHorizontal} from 'lucide-react';
+import {Button} from '../../components/common/Button';
+import {IconButton} from '../../components/common/IconButton';
 import type {CommentContext,ConversationComment,ConversationCursor,ConversationPage} from '../domain/conversation';
 import type {ConversationRepository} from '../infrastructure/conversationRepository';
 import {loungeErrorMessage} from '../infrastructure/loungeErrors';
@@ -20,13 +22,13 @@ function CommentRow({comment,disabled,onReply,onRemove,highlight,replyLabel}: {
     {comment.deleted?<p className="lounge-muted">삭제된 댓글이에요.</p>:<>
       <div className="community-comment-meta"><strong>{comment.author?.nickname}</strong>
         <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</time>
-        <button type="button" className="community-text-action" disabled={disabled} onClick={()=>onReply(comment)}>답글</button>
-        {comment.isMine?<div className="community-comment-more"><button type="button" className="responsive-dialog__icon-button" aria-label={`${comment.author?.nickname} 댓글 더보기`}
-          aria-expanded={menu} disabled={disabled} onClick={()=>{setMenu(!menu);setConfirm(false);}}><MoreHorizontal size={16}/></button>
+        <Button type="button" variant="quiet" className="community-text-action" disabled={disabled} onClick={()=>onReply(comment)}>답글</Button>
+        {comment.isMine?<div className="community-comment-more"><IconButton label={`${comment.author?.nickname} 댓글 더보기`}
+          aria-expanded={menu} disabled={disabled} onClick={()=>{setMenu(!menu);setConfirm(false);}}><MoreHorizontal size={16} aria-hidden="true"/></IconButton>
           {menu?<div className="community-comment-menu">{confirm?<><span>댓글을 삭제할까요?</span>
-            <button type="button" className="community-text-action" disabled={disabled} onClick={()=>setMenu(false)}>유지</button>
-            <button type="button" className="community-text-action" disabled={disabled} onClick={()=>void onRemove(comment.id).then(()=>setMenu(false)).catch(()=>{})}>삭제하기</button>
-          </>:<button type="button" className="community-text-action" disabled={disabled} onClick={()=>setConfirm(true)}>댓글 삭제</button>}</div>:null}</div>:null}
+            <Button type="button" variant="quiet" className="community-text-action" disabled={disabled} onClick={()=>setMenu(false)}>유지</Button>
+            <Button type="button" variant="danger" className="community-text-action" disabled={disabled} onClick={()=>void onRemove(comment.id).then(()=>setMenu(false)).catch(()=>{})}>삭제하기</Button>
+          </>:<Button type="button" variant="danger" className="community-text-action" disabled={disabled} onClick={()=>setConfirm(true)}>댓글 삭제</Button>}</div>:null}</div>:null}
       </div>
       {replyLabel?<span className="community-reply-name">{replyLabel}</span>:null}
       <CommentBody comment={comment}/>
@@ -65,15 +67,15 @@ export function CommentThread({repository,postId,root,context,disabled,onReply,o
   function toggle(){const next=!expanded;setExpanded(next);if(next && !page)void load();}
   return <li ref={node} className="community-thread">
     <CommentRow comment={root} disabled={disabled} onReply={onReply} onRemove={remove} highlight={context?.targetId===root.id}/>
-    {root.replyCount>0 || expanded?<button type="button" className="community-text-action community-thread-toggle" aria-expanded={expanded} onClick={toggle}>
-      {expanded?'답글 접기':`답글 ${root.replyCount}개 보기`}</button>:null}
+    {root.replyCount>0 || expanded?<Button type="button" variant="quiet" className="community-text-action community-thread-toggle" aria-expanded={expanded} onClick={toggle}>
+      {expanded?'답글 접기':`답글 ${root.replyCount}개 보기`}</Button>:null}
     {expanded?<div className="community-replies" aria-label="답글 목록" aria-busy={loading}>
       {loading?<p className="lounge-muted" role="status">답글을 불러오는 중…</p>:null}
-      {error?<div role="alert">{error}<button type="button" className="community-text-action" onClick={()=>void load()}>다시 불러오기</button></div>:null}
-      {previous?<button type="button" className="community-text-action" disabled={loading} onClick={()=>void load(previous,'older')}>이전 답글</button>:null}
+      {error?<div role="alert">{error}<Button type="button" variant="quiet" className="community-text-action" onClick={()=>void load()}>다시 불러오기</Button></div>:null}
+      {previous?<Button type="button" variant="quiet" className="community-text-action" disabled={loading} onClick={()=>void load(previous,'older')}>이전 답글</Button>:null}
       {page?.comments.map(comment=><CommentRow key={comment.id} comment={comment} disabled={disabled} onReply={onReply} onRemove={remove} highlight={context?.targetId===comment.id}
         replyLabel={comment.replyToId!==root.id?(comment.replyToAuthor?`${comment.replyToAuthor.nickname}님에게 답글`:'삭제된 댓글에 답글'):undefined}/>)}
-      {page?.nextCursor?<button type="button" className="community-text-action" disabled={loading} onClick={()=>void load(page.nextCursor!)}>다음 답글</button>:null}
+      {page?.nextCursor?<Button type="button" variant="quiet" className="community-text-action" disabled={loading} onClick={()=>void load(page.nextCursor!)}>다음 답글</Button>:null}
     </div>:null}
   </li>;
 }

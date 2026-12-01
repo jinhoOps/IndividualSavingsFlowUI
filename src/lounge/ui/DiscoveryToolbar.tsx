@@ -2,6 +2,7 @@ import { Button } from '../../components/common/Button';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Search,SlidersHorizontal,X} from 'lucide-react';
 import {SegmentedControl} from '../../components/common/SegmentedControl';
+import {IconButton} from '../../components/common/IconButton';
 import {ResponsiveDialog} from '../../components/common/ResponsiveDialog';
 import {ResponsiveDialogLayout,ResponsiveDialogActionRow} from '../../components/common/ResponsiveDialogLayout';
 import {ASSET_BANDS,assetBandLabel} from '../domain/assetBand';
@@ -38,17 +39,17 @@ export function DiscoveryToolbar({query,loading,rankedAt,onApply}:{query:FeedQue
     <div className="lounge-search"><Search size={18} aria-hidden="true"/><input ref={input} type="search" aria-label="포트폴리오 검색" placeholder="제목 · 종목 · 닉네임 검색" value={text} maxLength={160}
       aria-invalid={!valid} onChange={event=>setText(event.target.value)} onCompositionStart={()=>{cancelSearch();setComposing(true);}} onCompositionEnd={()=>setComposing(false)}
       onKeyDown={event=>{if(event.key==='Enter' && !event.nativeEvent.isComposing){event.preventDefault();search();}}}/>
-      {text?<button className="responsive-dialog__icon-button" aria-label="검색 지우기" onClick={()=>{cancelSearch();setText('');onApply({...query,q:''});input.current?.focus();}}><X size={18}/></button>:null}
+      {text?<IconButton label="검색 지우기" onClick={()=>{cancelSearch();setText('');onApply({...query,q:''});input.current?.focus();}}><X size={18} aria-hidden="true"/></IconButton>:null}
       {loading?<span className="lounge-search-status" role="status">검색 중</span>:null}</div>
     {!valid?<p className="lounge-muted" role="alert">검색어는 80자 이내로 입력해 주세요.</p>:null}
     <div className="lounge-toolbar"><SegmentedControl label="게시물 범위" value={query.scope} options={[{value:'all',label:'전체'},{value:'mine',label:'내 공유'}]}
       onChange={scope=>onApply({...query,scope})}/>
       <div className="lounge-discovery-actions"><select aria-label="정렬" value={query.sort} onChange={event=>onApply({...query,sort:event.target.value as FeedQuery['sort']})}>
           <option value="updated">최근 수정순</option><option value="reactions">공감 많은 순</option><option value="comments">댓글 많은 순</option></select>
-        <button ref={filter} className="responsive-dialog__icon-button" aria-label="필터" onClick={()=>{setDraft({...query,assetBands:[...query.assetBands]});setOpen(true);}}><SlidersHorizontal size={19}/></button></div></div>
+        <IconButton ref={filter} label="필터" onClick={()=>{setDraft({...query,assetBands:[...query.assetBands]});setOpen(true);}}><SlidersHorizontal size={19} aria-hidden="true"/></IconButton></div></div>
     {query.sort!=='updated' && rankedAt?<p className="lounge-ranking-time">15분 단위 집계 · {new Date(rankedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 기준</p>:null}
-    {chips.length?<div className="lounge-filter-chips" aria-label="적용된 필터">{chips.map(chip=><button key={chip.label} aria-label={`${chip.label} 필터 해제`} onClick={chip.clear}>{chip.label}<X size={12} aria-hidden="true"/></button>)}
-      <button onClick={()=>onApply({...query,period:'all',hasCash:false,assetBands:[]})}>조건 초기화</button></div>:null}
+    {chips.length?<div className="lounge-filter-chips" aria-label="적용된 필터">{chips.map(chip=><Button key={chip.label} type="button" variant="quiet" aria-label={`${chip.label} 필터 해제`} onClick={chip.clear}>{chip.label}<X size={12} aria-hidden="true"/></Button>)}
+      <Button type="button" variant="quiet" onClick={()=>onApply({...query,period:'all',hasCash:false,assetBands:[]})}>조건 초기화</Button></div>:null}
     {open?<ResponsiveDialog open labelledBy="lounge-filter-title" returnFocusRef={filter} onRequestClose={()=>true} onClosed={()=>setOpen(false)}>
       {({requestClose})=><ResponsiveDialogLayout title="필터" titleId="lounge-filter-title" onClose={()=>setOpen(false)}
         footer={<ResponsiveDialogActionRow><Button variant="quiet" onClick={()=>setDraft({...draft,period:'all',hasCash:false,assetBands:[]})}>초기화</Button>

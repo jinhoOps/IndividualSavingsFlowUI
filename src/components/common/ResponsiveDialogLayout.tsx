@@ -51,14 +51,14 @@ export function ResponsiveDialogLayout({
       <header className="responsive-dialog__header" data-surface-header="">
         <div className="responsive-dialog__drag-handle" data-sheet-drag-handle aria-hidden="true" />
         <div className="responsive-dialog__header-row">
-          {onBack ? <button className="responsive-dialog__icon-button" type="button" aria-label="뒤로" onClick={onBack}>
+          {onBack ? <button className="ui-icon-button" type="button" aria-label="뒤로" onClick={onBack}>
             <ArrowLeft size={20} aria-hidden="true" />
           </button> : <span className="responsive-dialog__header-spacer" aria-hidden="true" />}
           <div className="responsive-dialog__heading">
             {eyebrow ? <p className="responsive-dialog__eyebrow">{eyebrow}</p> : null}
             <h2 id={titleId}>{title}</h2>
           </div>
-          {showClose ? <button className="responsive-dialog__icon-button" type="button" aria-label="닫기"
+          {showClose ? <button className="ui-icon-button" type="button" aria-label="닫기"
             data-dialog-initial-focus={closeInitialFocus ? '' : undefined} onClick={() => {
             if (requestDialogClose) requestDialogClose('button');
             else onClose();

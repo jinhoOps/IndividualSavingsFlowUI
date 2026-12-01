@@ -56,13 +56,17 @@ describe('design tokens', () => {
     expect(found.map(({ path, value }) => `${path}: ${value}`)).toEqual([]);
   });
 
+  it('implements switches only in the shared component', () => {
+    expect(tsx.filter(({ path, text }) => /<input[^>]*role="switch"/.test(text) && !path.endsWith('Switch.tsx')).map(({ path }) => path)).toEqual([]);
+  });
+
   it('does not add type sizes or radii outside the scale', () => {
     const rem = (value: string) => value.endsWith('px') ? Number.parseFloat(value) / 16 : Number.parseFloat(value);
     const literals = (pattern: RegExp, scale: number[]) => matches(css, pattern)
       .filter(({ value }) => /^\d*\.?\d+(?:px|rem)$/.test(value) && rem(value) !== 0 && !scale.includes(rem(value))).length;
 
     const typeBudget = 72;
-    const radiusBudget = 29;
+    const radiusBudget = 26;
     expect(literals(/font-size:\s*([^;}]+)/g, [0.75, 0.875, 1, 1.125, 1.25, 1.5, 2])).toBeLessThanOrEqual(typeBudget);
     expect(literals(/border-radius:\s*([^;}]+)/g, [0.5, 0.75, 1, 1.5, 999 / 16])).toBeLessThanOrEqual(radiusBudget);
   });

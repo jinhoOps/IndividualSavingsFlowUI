@@ -41,7 +41,6 @@
 }
 
 .simulation-prompt__actions,
-.simulation-preset-row,
 .simulation-custom-return,
 .simulation-toolbar {
   display: flex;
@@ -582,12 +581,7 @@
   color: var(--muted);
 }
 
-.simulation-controls button[aria-pressed="true"],
-.simulation-onboarding-step .simulation-preset-row button[aria-pressed="true"] {
-  border-color: var(--tone-action);
-  background: var(--tone-action);
-  color: white;
-}
+.simulation-return-presets { display: grid; }
 
 .simulation-custom-return {
   margin-top: .25rem;

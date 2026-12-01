@@ -1,6 +1,7 @@
 import { Button } from '../../components/common/Button';
 import {useContext, useRef, useState, type RefObject} from 'react';
 import {ResponsiveDialog} from '../../components/common/ResponsiveDialog';
+import { Switch } from '../../components/common/Switch';
 import {ResponsiveDialogLayout, ResponsiveDialogActionRow} from '../../components/common/ResponsiveDialogLayout';
 import {AccountManagementContext} from '../../auth/AccountManagementContext';
 import {useUncommittedInput} from '../../auth/useUncommittedInput';
@@ -39,13 +40,13 @@ export function PublicationEditor({repository, nickname, existing, allocation, s
       status={error ? <p role="alert">{error}</p> : undefined}
       footer={<ResponsiveDialogActionRow>{discard ? <>
         <Button variant="secondary" onClick={() => setDiscard(false)}>계속 작성</Button>
-        <Button variant="primary" onClick={() => {discardApproved.current = true; requestClose('button');}}>그만두기</Button>
-      </> : <Button variant="primary" disabled={pending || !input || account?.readOnly} onClick={async () => {
+        <Button variant="danger" onClick={() => {discardApproved.current = true; requestClose('button');}}>그만두기</Button>
+      </> : <Button variant="primary" pending={pending} pendingLabel="공유 중…" disabled={!pending && (!input || account?.readOnly)} onClick={async () => {
         if (lock.current || !input) return;
         lock.current = true; setPending(true); setError('');
         try {saved.current = await repository.publish(input, existing?.version ?? null); lock.current = false; setPending(false); requestClose('button');}
         catch(error) {setError(loungeErrorMessage(error)); lock.current = false; setPending(false);}
-      }}>{pending ? '공유 중…' : existing ? '이 내용으로 갱신' : '커뮤니티에 공유'}</Button>}</ResponsiveDialogActionRow>}>
+      }}>{existing ? '이 내용으로 갱신' : '커뮤니티에 공유'}</Button>}</ResponsiveDialogActionRow>}>
       {discard ? <p>아직 공유하지 않은 입력 내용이 사라져요.</p> : <div className="lounge-editor">
         <p className="lounge-audience">로그인한 모든 사용자에게 공개 · 정확한 금액 제외</p>
         <label>제목<input value={title} maxLength={40} onChange={e => setTitle(e.target.value)} disabled={pending} /></label>
@@ -53,7 +54,7 @@ export function PublicationEditor({repository, nickname, existing, allocation, s
         <label>짧은 메모 <span className="lounge-muted">선택</span><input value={note} maxLength={160} onChange={e => setNote(e.target.value)} disabled={pending} /></label>
         <section className="lounge-asset-option" aria-label="자산 규모 공유 설정">
           <label className="lounge-asset-toggle"><span>자산 규모 표시 <span className="lounge-muted">선택</span></span>
-            <input type="checkbox" role="switch" aria-label="자산 규모 표시" checked={showAssetBand} disabled={pending} onChange={e => setShowAssetBand(e.target.checked)} />
+            <Switch aria-label="자산 규모 표시" checked={showAssetBand} disabled={pending} onCheckedChange={setShowAssetBand} />
           </label>
           {showAssetBand ? <>
             <label>공유할 자산 규모<select value={selectedAssetBand ?? ''} disabled={pending} onChange={e => setSelectedAssetBand(isAssetBand(e.target.value) ? e.target.value : null)}>

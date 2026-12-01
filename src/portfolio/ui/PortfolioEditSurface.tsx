@@ -235,7 +235,7 @@ function PortfolioDiscardActions({ onContinue, onDiscard }: { onContinue(): void
         if (requestDialogClose) requestDialogClose('button');
         else onContinue();
       }}>계속 수정</Button>
-      <Button type="button" variant="primary" onClick={onDiscard}>변경 버리기</Button>
+      <Button type="button" variant="danger" onClick={onDiscard}>변경 버리기</Button>
     </ResponsiveDialogActionRow>
   );
 }

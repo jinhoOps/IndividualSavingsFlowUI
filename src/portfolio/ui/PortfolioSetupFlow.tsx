@@ -186,7 +186,7 @@ function PortfolioExampleDiscardActions({ onContinue, onDiscard }: { onContinue(
       onContinue();
       requestDialogClose?.('button');
     }}>계속 살펴보기</Button>
-    <Button type="button" variant="primary" onClick={onDiscard}>구성 버리기</Button>
+    <Button type="button" variant="danger" onClick={onDiscard}>구성 버리기</Button>
   </ResponsiveDialogActionRow>;
 }
 

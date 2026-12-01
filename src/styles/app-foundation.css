@@ -116,7 +116,8 @@ body,
   }
 
   input,
-  select {
+  select,
+  textarea {
     @apply min-h-11 w-full rounded-xl border border-line-strong bg-panel px-3 py-2 text-ink outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15;
   }
 
@@ -195,6 +196,90 @@ body,
   .ui-button--quiet {
     @apply border-transparent bg-transparent text-accent hover:bg-accent/10;
   }
+
+  .ui-button--danger {
+    border-color: color-mix(in srgb, var(--status-error) 35%, transparent);
+    background: var(--panel);
+    color: var(--status-error);
+  }
+
+  .ui-button--danger:hover { background: var(--status-error-soft); }
+
+  .ui-button[data-reserve] { display: inline-grid; justify-items: center; row-gap: 0; }
+  .ui-button[data-reserve]::after {
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    content: attr(data-reserve);
+  }
+
+  .ui-icon-button {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--ui-control-min-height);
+    height: var(--ui-control-min-height);
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .ui-icon-button--danger { color: var(--status-error); }
+  .ui-icon-button:enabled:hover { background: var(--sunken); }
+  .ui-icon-button--danger:enabled:hover { background: var(--status-error-soft); }
+  .ui-icon-button:disabled { cursor: not-allowed; opacity: var(--ui-disabled-opacity); }
+  .ui-icon-button:focus-visible { outline: 3px solid var(--tone-accent); outline-offset: 2px; }
+
+  /* The 44px input is the hit area; ::before draws the track. */
+  .ui-switch {
+    position: relative;
+    flex: none;
+    appearance: none;
+    width: var(--ui-control-min-height);
+    min-width: var(--ui-control-min-height);
+    height: var(--ui-control-min-height);
+    min-height: var(--ui-control-min-height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-control-radius);
+    background: none;
+    cursor: pointer;
+  }
+
+  .ui-switch::before,
+  .ui-switch::after {
+    position: absolute;
+    left: 0;
+    border-radius: var(--ui-radius-pill);
+    content: '';
+  }
+
+  .ui-switch::before {
+    top: 9px;
+    width: 100%;
+    height: 26px;
+    background: var(--line-strong);
+    transition: background-color 160ms ease;
+  }
+
+  .ui-switch::after {
+    top: 13px;
+    left: 4px;
+    width: 18px;
+    height: 18px;
+    background: var(--panel);
+    box-shadow: 0 1px 2px rgb(16 34 32 / 25%);
+    transition: transform 160ms ease;
+  }
+
+  .ui-switch:checked::before { background: var(--tone-accent); }
+  .ui-switch:checked::after { transform: translateX(18px); }
+  .ui-switch:focus { box-shadow: none; }
+  .ui-switch:focus-visible::before { box-shadow: var(--ui-focus-ring); }
+  .ui-switch:disabled { cursor: not-allowed; opacity: var(--ui-disabled-opacity); }
 
   .ui-button--bare,
   .ui-button--bare:hover {

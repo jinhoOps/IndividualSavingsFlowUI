@@ -167,7 +167,11 @@ export function ResponsiveDialog({
   }, []);
 
   useLayoutEffect(() => {
-    if (busy && dialogRef.current?.open) dialogRef.current.focus();
+    const dialog = dialogRef.current;
+    if (!busy || !dialog?.open) return;
+    // Disabling the focused control drops focus; a pending Button keeps it.
+    const active = document.activeElement;
+    if (active === null || !dialog.contains(active) || active.matches(':disabled')) dialog.focus();
   }, [busy]);
 
   function requestClose(reason: DialogCloseReason, closeImmediately = true): boolean | Promise<boolean> {

@@ -101,8 +101,12 @@ describe('VocDialog', () => {
     let finish!: (value: VocFeedback) => void;
     repository.submit.mockReturnValueOnce(new Promise(resolve => {finish = resolve;}));
     await openDialog(repository);
+    button('의견 수정하기').focus();
     fireEvent.click(button('의견 수정하기'));
-    expect(button('보내는 중…')).toBeDisabled(); expect(box(cashflow)).toBeDisabled();
+    expect(button('보내는 중…')).toHaveAttribute('aria-disabled', 'true'); expect(box(cashflow)).toBeDisabled();
+    expect(button('보내는 중…')).toHaveFocus();
+    fireEvent.click(button('보내는 중…'));
+    expect(repository.submit).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(screen.getByRole('dialog'), {key: 'Escape'});
     expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy', 'true');
     await act(async () => finish(existing));

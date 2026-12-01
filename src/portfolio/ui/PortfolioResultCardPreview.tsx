@@ -1,3 +1,4 @@
+import { Switch } from '../../components/common/Switch';
 import { useContext, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Copy, Share2 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
@@ -168,15 +169,15 @@ export function PortfolioResultCardPreview({
             signInAfterClose.current = true;
             requestClose('button');
           }}>로그인하고 공유 링크 만들기</Button>
-          : <Button type="button" variant="primary" disabled={!ready || sharing || shareUrl !== null} onClick={() => void createShare()}>{sharing ? '링크 만드는 중…' : '공유 링크 만들기'}</Button>}
+          : <Button type="button" variant="primary" pending={sharing} pendingLabel="링크 만드는 중…" disabled={!sharing && (!ready || shareUrl !== null)} onClick={() => void createShare()}>공유 링크 만들기</Button>}
       </ResponsiveDialogActionRow>}
     >
       {previewUrl ? <img className="result-card-preview__image" src={previewUrl} alt="저장하거나 공유할 나의 자금 계획 이미지" /> : null}
       {build?.kind === 'blocked' ? <p role="alert">{blockedCopy}</p> : null}
       {!previewUrl && build?.kind === 'ready' && !notice ? <p role="status">이미지를 준비하고 있어요.</p> : null}
-      <label className="result-card-preview__amounts"><span><strong>금액 포함</strong><small>이미지에 원화 금액 표시</small></span><input type="checkbox" role="switch" checked={includeAmounts} disabled={sharing} onChange={event => {
+      <label className="result-card-preview__amounts"><span><strong>금액 포함</strong><small>이미지에 원화 금액 표시</small></span><Switch checked={includeAmounts} disabled={sharing} onCheckedChange={checked => {
         setPng(null);
-        setIncludeAmounts(event.target.checked);
+        setIncludeAmounts(checked);
       }} /></label>
       {intent === 'share' && guest ? <p className="result-card-preview__privacy">이미지는 바로 저장하고, 링크는 로그인 후 만들 수 있어요.</p> : null}
       {intent === 'share' && !guest ? <p className="result-card-preview__privacy">링크가 있으면 누구나 볼 수 있어요.<br />최대 2일간 볼 수 있어요. 만료 시각은 생성 후 표시돼요.</p> : null}

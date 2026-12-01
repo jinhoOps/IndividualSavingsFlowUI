@@ -54,7 +54,7 @@ export function AccountSignIn({client, onStart, onGoogleLogin, email: initialEma
         required value={email} disabled={busy} onChange={event => setEmail(event.target.value)} /></label>
       <label>비밀번호<input type="password" name="password" autoComplete="current-password"
         required value={password} disabled={busy} onChange={event => setPassword(event.target.value)} /></label>
-      <Button variant="secondary" type="submit" disabled={busy}>{busy ? '로그인 중…' : '이메일로 로그인'}</Button>
+      <Button variant="secondary" type="submit" pending={busy} pendingLabel="로그인 중…">이메일로 로그인</Button>
       {error && <p role="alert">{error}</p>}
     </form>
   </>;

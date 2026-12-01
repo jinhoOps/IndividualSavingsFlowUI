@@ -63,10 +63,10 @@ export function NicknameChangeDialog({repository, returnFocusRef, onCurrentNickn
       status={error && !discard ? <p role="alert">{error}</p> : undefined}
       footer={<ResponsiveDialogActionRow>{discard ? <>
         <Button variant="secondary" onClick={() => setDiscard(false)}>계속 입력</Button>
-        <Button variant="primary" onClick={() => {discardApproved.current = true; requestClose('button');}}>입력 버리기</Button>
+        <Button variant="danger" onClick={() => {discardApproved.current = true; requestClose('button');}}>입력 버리기</Button>
       </> : <>
         <Button variant="secondary" disabled={pending} onClick={() => requestClose('button')}>닫기</Button>
-        <Button variant="primary" type="submit" form="nickname-change-form" disabled={!canSave}>{pending ? '변경 중…' : '변경하기'}</Button>
+        <Button variant="primary" type="submit" form="nickname-change-form" pending={pending} pendingLabel="변경 중…" disabled={!pending && !canSave}>변경하기</Button>
       </>}</ResponsiveDialogActionRow>}>
       {discard ? <p>아직 저장하지 않은 새 닉네임이 사라져요.</p> : <form id="nickname-change-form" className="lounge-nickname-edit" onSubmit={async event => {
         event.preventDefault(); if (!canSave || locked.current || composing.current) return;

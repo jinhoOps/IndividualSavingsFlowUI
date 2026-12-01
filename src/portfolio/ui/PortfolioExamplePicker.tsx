@@ -210,14 +210,9 @@ export function PortfolioExamplePicker({
         <div className="portfolio-example-picker__catalog"
           hidden={mode !== 'examples' || (!wide && detailPage)}>
           <p className="portfolio-example-picker__notice">위험 구간은 비교용이며 투자 권유가 아니에요.</p>
-          <div className="portfolio-example-picker__filters" role="group" aria-label="샘플 위험 구간">
-            <Button type="button" variant="quiet" aria-pressed={riskFilter === 'all'} onClick={() => setRiskFilter('all')}>전체</Button>
-            {riskBands.map((band) => (
-              <Button key={band} type="button" variant="quiet" aria-pressed={riskFilter === band} onClick={() => setRiskFilter(band)}>
-                {riskBandCopy[band].title.replace(' 지향', '')}
-              </Button>
-            ))}
-          </div>
+          <SegmentedControl<PortfolioRiskBand | 'all'> label="샘플 위험 구간" value={riskFilter} className="portfolio-example-picker__filters"
+            options={[{ value: 'all', label: '전체' }, ...riskBands.map(band => ({ value: band, label: riskBandCopy[band].title.replace(' 지향', '') }))]}
+            onChange={setRiskFilter} />
           <div className="portfolio-example-picker__groups">
             {riskBands.filter((band) => riskFilter === 'all' || riskFilter === band).map((band) => (
               <section key={band} className="portfolio-example-picker__group" aria-labelledby={`portfolio-risk-${band}`}>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {useUncommittedInput} from '../../auth/useUncommittedInput';
 import { Button } from '../../components/common/Button';
+import { SegmentedControl } from '../../components/common/SegmentedControl';
 import { Surface } from '../../components/common/Surface';
 import type { CompoundSimulationDraft } from '../domain/model';
 
@@ -91,34 +92,21 @@ export function SimulationControls({
 
       <fieldset className="simulation-control-group">
         <legend>연 기대수익률 <span className="simulation-control-context">(투자)</span></legend>
-        <div className="simulation-preset-row">
-          {RETURN_PRESETS.map((rate) => (
-            <Button
-              type="button"
-              variant="secondary"
-              key={rate}
-              aria-label={`연 기대수익률 ${rate}%`}
-              aria-pressed={!customReturn && draft.expectedAnnualReturnPercent === rate}
-              onClick={() => {
-                setCustomReturn(false);
-                updateReturn(rate);
-              }}
-            >
-              {rate}%
-            </Button>
-          ))}
-          <Button
-            type="button"
-            variant="secondary"
-            aria-pressed={customReturn}
-            onClick={() => {
-              setCustomReturn(true);
-              setReturnError(false);
-            }}
-          >
-            직접 입력
-          </Button>
-        </div>
+        <SegmentedControl label="연 기대수익률 선택" className="simulation-return-presets"
+          value={customReturn ? 'custom' : String(draft.expectedAnnualReturnPercent)}
+          options={[
+            ...RETURN_PRESETS.map(rate => ({ value: String(rate), label: `${rate}%`, ariaLabel: `연 기대수익률 ${rate}%` })),
+            { value: 'custom', label: '직접 입력' },
+          ]}
+          onChange={(value) => {
+            if (value !== 'custom') {
+              setCustomReturn(false);
+              updateReturn(Number(value));
+              return;
+            }
+            setCustomReturn(true);
+            setReturnError(false);
+          }} />
         {customReturn ? (
           <div className="simulation-custom-return">
             <Button

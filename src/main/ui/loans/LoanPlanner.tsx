@@ -1,5 +1,6 @@
 import {useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react';
 import {Plus, ChevronRight, Trash2} from 'lucide-react';
+import {IconButton} from '../../../components/common/IconButton';
 import {ResponsiveDialogActionRow, ResponsiveDialogLayout} from '../../../components/common/ResponsiveDialogLayout';
 import {useUncommittedInput} from '../../../auth/useUncommittedInput';
 import {Button} from '../common/Button';
@@ -68,7 +69,7 @@ export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChan
         {totals.maturityWon > 0 && <div className="loan-maturity"><span>이달 만기 원금 · 정기 지출 외 별도 필요</span><strong>{won(totals.maturityWon)}</strong></div>}
         <div className="loan-list">{value.loans.map(loan => <div className="loan-list__row" key={loan.id}>
           <button type="button" disabled={busy} onClick={() => edit(loan)}><span><strong>{loan.name}</strong><small>{LOAN_METHOD_LABELS[loan.method]} · 연 {loan.annualRateBps / 100}%</small></span><ChevronRight size={18} aria-hidden="true" /></button>
-          <button type="button" aria-label={`${loan.name} 삭제`} disabled={busy} onClick={() => void onChange({...value, loans: value.loans.filter(item => item.id !== loan.id), paymentOverrideWon: null})}><Trash2 size={18} aria-hidden="true" /></button>
+          <IconButton label={`${loan.name} 삭제`} tone="danger" disabled={busy} onClick={() => void onChange({...value, loans: value.loans.filter(item => item.id !== loan.id), paymentOverrideWon: null})}><Trash2 size={18} aria-hidden="true" /></IconButton>
         </div>)}</div>
         <Button variant="secondary" type="button" disabled={busy || value.loans.length >= 10} onClick={() => edit()}><Plus size={18} aria-hidden="true" /> 대출 추가</Button>
         {value.loans.length > 0 && <details className="loan-detail"><summary>은행 납입액과 다를 때</summary>

@@ -88,7 +88,7 @@ function ManagementConfirmationActions({
   return (
     <ResponsiveDialogActionRow className={confirmation.alternateAction ? 'responsive-dialog__actions--danger-leading' : ''}>
       {confirmation.alternateAction && onAlternate ? (
-        <Button variant="bare" className={`journey-management__danger journey-management__dialog-alternate${alternateDisabled ? ' journey-management__dialog-alternate--disabled' : ''}`}
+        <Button variant="danger" className={`journey-management__dialog-alternate${alternateDisabled ? ' journey-management__dialog-alternate--disabled' : ''}`}
           type="button" disabled={alternateDisabled}
           onClick={() => { if (!pending && delayElapsed) onAlternate(); }}>
           {confirmation.alternateAction.label}
@@ -96,7 +96,7 @@ function ManagementConfirmationActions({
       ) : null}
       <Button variant="secondary" type="button" data-dialog-initial-focus disabled={pending}
         onClick={() => requestDialogClose ? requestDialogClose('button') : onCancel()}>취소</Button>
-      <Button variant="bare" className="journey-management__danger" type="button" disabled={pending} onClick={onConfirm}>{confirmation.confirmLabel}</Button>
+      <Button variant="danger" type="button" disabled={pending} onClick={onConfirm}>{confirmation.confirmLabel}</Button>
     </ResponsiveDialogActionRow>
   );
 }

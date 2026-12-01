@@ -419,8 +419,7 @@ describe('shared Journey overlays', () => {
     expect(dialog).not.toHaveAttribute('data-mobile-entrance');
     expect(dialog.querySelector('[data-surface-layout="confirm"]')).toBeTruthy();
     const confirm = within(dialog).getByRole('button', { name: '초기화' });
-    expect(confirm).toHaveClass('ui-button--bare', 'journey-management__danger');
-    expect(confirm).not.toHaveClass('ui-button--secondary');
+    expect(confirm).toHaveClass('ui-button--danger');
 
     fireEvent.keyDown(dialog, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

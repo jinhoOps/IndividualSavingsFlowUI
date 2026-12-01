@@ -4,6 +4,7 @@ import { AccountDraftContext, useAccountRecovery, useInitialRecovery } from '../
 import { AccountProductBoundary } from '../../auth/AccountManagementContext';
 import { Button } from '../../components/common/Button';
 import { FieldError } from '../../components/common/FieldError';
+import { IconButton } from '../../components/common/IconButton';
 import { MoneyAdjustments } from '../../components/common/MoneyAdjustments';
 import { ResponsiveDialog, useResponsiveDialogClose } from '../../components/common/ResponsiveDialog';
 import { ResponsiveDialogActionRow, ResponsiveDialogLayout } from '../../components/common/ResponsiveDialogLayout';
@@ -256,12 +257,12 @@ export function PortfolioItemSheet({
           {mode === 'add' ? (
             <div className="portfolio-item-sheet__quick-targets" role="group" aria-label="대표 투자 대상">
               {QUICK_TARGET_NAMES.map((quickName) => (
-                <button
+                <Button
                   key={quickName}
                   type="button"
                   className="portfolio-item-sheet__quick-target"
                   onClick={() => quickFillName(quickName)}
-                >{quickName}</button>
+                >{quickName}</Button>
               ))}
             </div>
           ) : null}
@@ -352,13 +353,13 @@ export function PortfolioItemSheet({
           }}>
           {inlineStage ? null : <header className="portfolio-item-sheet__header">
             <h2 id="portfolio-item-sheet-title">{title}</h2>
-            {mode === 'edit' && onRemove ? <button type="button" className="portfolio-item-sheet__remove" aria-label="투자 대상 삭제" onClick={removeItem}>
+            {mode === 'edit' && onRemove ? <IconButton label="투자 대상 삭제" tone="danger" onClick={removeItem}>
               <Trash2 aria-hidden="true" size={20} strokeWidth={2} />
-            </button> : null}
+            </IconButton> : null}
           </header>}
-          {inlineStage && mode === 'edit' && onRemove ? <button type="button" className="portfolio-item-sheet__remove" aria-label="투자 대상 삭제" onClick={removeItem}>
+          {inlineStage && mode === 'edit' && onRemove ? <IconButton label="투자 대상 삭제" tone="danger" onClick={removeItem}>
             <Trash2 aria-hidden="true" size={20} strokeWidth={2} />
-          </button> : null}
+          </IconButton> : null}
           {fields}
           {actions(true)}
         </section>
@@ -377,9 +378,9 @@ export function PortfolioItemSheet({
             layout="edit"
             onClose={onClose}
             closeInitialFocus={false}
-            context={mode === 'edit' && onRemove ? <button type="button" className="portfolio-item-sheet__remove" aria-label="투자 대상 삭제" onClick={removeItem}>
+            context={mode === 'edit' && onRemove ? <IconButton label="투자 대상 삭제" tone="danger" onClick={removeItem}>
               <Trash2 aria-hidden="true" size={20} strokeWidth={2} />
-            </button> : undefined}
+            </IconButton> : undefined}
             footer={actions(false)}
           >
             {fields}
@@ -445,7 +446,7 @@ function PortfolioItemDiscardActions({ onContinue, onDiscard }: { onContinue(): 
         if (requestDialogClose) requestDialogClose('button');
         else onContinue();
       }}>계속 입력</Button>
-      <Button type="button" variant="primary" onClick={onDiscard}>버리기</Button>
+      <Button type="button" variant="danger" onClick={onDiscard}>버리기</Button>
     </ResponsiveDialogActionRow>
   );
 }

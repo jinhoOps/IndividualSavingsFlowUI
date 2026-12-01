@@ -106,8 +106,8 @@ export function VocDialog({open, repository, returnFocusRef, onClose, onSaved}: 
         <Button type="button" variant="secondary" disabled={saving} onClick={() => requestClose('button')}>닫기</Button>
         {loadState === 'failed'
           ? <Button type="button" variant="primary" onClick={() => void load()}>다시 불러오기</Button>
-          : <Button type="submit" variant="primary" form={formId} disabled={saving || loadState !== 'ready' || needs.length === 0}>
-            {saving ? '보내는 중…' : submitted ? '의견 수정하기' : '의견 보내기'}
+          : <Button type="submit" variant="primary" form={formId} pending={saving} pendingLabel="보내는 중…" disabled={!saving && (loadState !== 'ready' || needs.length === 0)}>
+            {submitted ? '의견 수정하기' : '의견 보내기'}
           </Button>}
       </ResponsiveDialogActionRow>}>
       {loadState === 'failed' ? <p className="voc-hint">이전 의견을 먼저 불러와야 해요.</p>

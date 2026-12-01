@@ -703,9 +703,9 @@ for (const viewport of [
         color: style.color,
       };
     })).toEqual({
-      backgroundColor: 'rgb(194, 65, 22)',
-      borderColor: 'rgb(194, 65, 22)',
-      color: 'rgb(255, 255, 255)',
+      backgroundColor: 'rgb(255, 255, 255)',
+      borderColor: 'rgba(16, 34, 32, 0.12)',
+      color: 'rgb(15, 118, 110)',
     });
     await page.getByRole('button', { name: '결과 보기' }).click();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));

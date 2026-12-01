@@ -237,7 +237,7 @@ describe('SummaryDashboard', () => {
     const opener = screen.getByRole('button', { name: '월 금액 편집' });
     expect(opener).toHaveClass('ui-button--quiet');
     fireEvent.click(opener);
-    expect(screen.getByRole('button', { name: '닫기' })).toHaveClass('responsive-dialog__icon-button');
+    expect(screen.getByRole('button', { name: '닫기' })).toHaveClass('ui-icon-button');
     expect(screen.getByRole('button', { name: '적용' })).toHaveClass('ui-button--primary');
     expect(screen.getByRole('button', { name: '취소' })).toHaveClass('ui-button--secondary');
   });

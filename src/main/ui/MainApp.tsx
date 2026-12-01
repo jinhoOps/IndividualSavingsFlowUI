@@ -299,7 +299,7 @@ function RecoveryView({
                 저장 다시 시도
               </Button>
               <Button
-                className="border-danger text-danger"
+                variant="danger"
                 type="button"
                 disabled={saving}
                 onClick={onDiscard}

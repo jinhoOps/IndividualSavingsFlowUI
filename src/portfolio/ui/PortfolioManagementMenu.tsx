@@ -1,3 +1,4 @@
+import { Switch } from '../../components/common/Switch';
 import { AppManagementMenu, type AppManagementItem } from '../../journey/ui/AppManagementMenu';
 import {
   DEFAULT_PORTFOLIO_VIEW_PREFERENCES,
@@ -21,12 +22,9 @@ export function PortfolioManagementMenu({
         <legend className="portfolio-view-preferences__legend">보기 설정</legend>
         <label className="portfolio-view-preferences__choice">
           <span>금액 보기</span>
-          <input
-            className="portfolio-view-preferences__choice-input"
-            type="checkbox"
-            role="switch"
+          <Switch
             checked={preferences.showAmounts}
-            onChange={(event) => onPreferencesChange({ ...preferences, showAmounts: event.currentTarget.checked })}
+            onCheckedChange={showAmounts => onPreferencesChange({ ...preferences, showAmounts })}
           />
         </label>
         <fieldset className="portfolio-view-preferences__sort">

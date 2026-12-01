@@ -1,6 +1,7 @@
 import { animate } from 'animejs';
 import { Download, Share2 } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { Button } from '../../components/common/Button';
 import { Surface } from '../../components/common/Surface';
 import {
   animateVisualNumber,
@@ -274,12 +275,12 @@ export function PortfolioSummary({
       {onSave !== undefined && onShare !== undefined ? (
         <footer className="portfolio-result-actions" aria-label="계획 이미지">
           <div>
-            <button type="button" className="portfolio-result-actions__button" onClick={onSave}>
+            <Button type="button" variant="quiet" onClick={onSave}>
               <Download aria-hidden="true" size={18} />저장하기
-            </button>
-            <button type="button" className="portfolio-result-actions__button" onClick={onShare}>
+            </Button>
+            <Button type="button" variant="quiet" onClick={onShare}>
               <Share2 aria-hidden="true" size={18} />공유하기
-            </button>
+            </Button>
           </div>
           <p>공유 링크는 최대 2일간 볼 수 있어요.</p>
         </footer>

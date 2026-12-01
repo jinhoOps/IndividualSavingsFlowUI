@@ -88,7 +88,9 @@ export function GoalAmountStep({
         <Button
           type="submit"
           variant="primary"
-          disabled={!validAmount || submissionState === 'saving'}
+          pending={submissionState === 'saving'}
+          pendingLabel={completesOnSubmit ? '저장 중' : undefined}
+          disabled={submissionState !== 'saving' && !validAmount}
         >
           {goalSubmitLabel(completesOnSubmit, submissionState)}
         </Button>
@@ -103,6 +105,5 @@ function goalSubmitLabel(
 ): string {
   if (!completesOnSubmit) return '다음';
   if (submissionState === 'error') return '다시 시도';
-  if (submissionState === 'saving') return '저장 중';
   return '결과 보기';
 }

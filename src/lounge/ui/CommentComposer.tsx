@@ -1,3 +1,4 @@
+import { IconButton } from '../../components/common/IconButton';
 import { Notice } from '../../components/common/Notice';
 import { Button } from '../../components/common/Button';
 import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react';
@@ -85,7 +86,7 @@ export function CommentComposer({repository,postId,disabled,onDirtyChange,onBusy
   }
   return <form className="community-compose" onSubmit={event=>{event.preventDefault();void submit();}}>
     {target?<div className="community-reply-target"><div><strong>{target.author?.nickname??'탈퇴한 사용자'}님에게 답글</strong><p>{target.body}</p></div>
-      <button type="button" className="responsive-dialog__icon-button" aria-label="답글 취소" disabled={pending} onClick={()=>setTarget(null)}><X size={16}/></button></div>:null}
+      <IconButton label="답글 취소" disabled={pending} onClick={()=>setTarget(null)}><X size={16} aria-hidden="true"/></IconButton></div>:null}
     {picker?<div className="community-mention-picker">
       <div><input ref={search} role="combobox" aria-label="멘션할 닉네임 검색" placeholder="닉네임 검색" aria-autocomplete="list" aria-controls="mention-options" aria-expanded="true"
         aria-activedescendant={candidates[active]?`mention-option-${active}`:undefined} value={query} maxLength={40}
@@ -95,7 +96,7 @@ export function CommentComposer({repository,postId,disabled,onDirtyChange,onBusy
           if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setPicker(false);input.current?.focus();}
           if(event.key==='ArrowDown' || event.key==='ArrowUp'){event.preventDefault();setActive(i=>Math.max(0,Math.min(candidates.length-1,i+(event.key==='ArrowDown'?1:-1))));}
           if(event.key==='Enter'){event.preventDefault();if(candidates[active])select(candidates[active]);}
-        }}/><button type="button" className="responsive-dialog__icon-button" aria-label="멘션 검색 닫기" onClick={()=>{setPicker(false);input.current?.focus();}}><X size={16}/></button></div>
+        }}/><IconButton label="멘션 검색 닫기" onClick={()=>{setPicker(false);input.current?.focus();}}><X size={16} aria-hidden="true"/></IconButton></div>
       <ul id="mention-options" role="listbox" aria-label="멘션 후보">{candidates.map((candidate,i)=><li role="option" aria-selected={active===i} id={`mention-option-${i}`} key={candidate.publicId}
         onPointerDown={event=>event.preventDefault()} onClick={()=>select(candidate)}>{candidate.nickname}</li>)}</ul>
       {searchError?<p role="alert">{searchError}</p>:searching?<p role="status">찾는 중…</p>:!candidates.length?<p>{query && [...query].length<2?'두 글자부터 검색해요.':'일치하는 사용자가 없어요.'}</p>:null}
@@ -109,9 +110,9 @@ export function CommentComposer({repository,postId,disabled,onDirtyChange,onBusy
         if(!textComposing.current && value.length===draft.body.length+1 && value[caret-1]==='@' && (caret===1 || /\s/.test(value[caret-2])))openPicker(caret-1,caret);
       }} />
     {error?<Notice tone="error">{error}</Notice>:null}
-    <div className="community-compose-actions"><button type="button" className="responsive-dialog__icon-button" aria-label="사용자 멘션"
-      disabled={pending || disabled || draft.mentions.length>=3} onClick={()=>openPicker()}>@</button>
+    <div className="community-compose-actions"><IconButton label="사용자 멘션"
+      disabled={pending || disabled || draft.mentions.length>=3} onClick={()=>openPicker()}>@</IconButton>
       <span id="lounge-comment-length" className="lounge-muted">{[...draft.body].length} / 500</span>
-      <Button type="submit" variant="primary" disabled={pending || disabled || !parseCommentBody(draft.body)}>{pending?'저장 중…':'등록'}</Button></div>
+      <Button type="submit" variant="primary" pending={pending} pendingLabel="저장 중…" disabled={!pending && (disabled || !parseCommentBody(draft.body))}>등록</Button></div>
   </form>;
 }

@@ -46,12 +46,12 @@ export function LoungeOnboarding({repository, onRegistered}: {repository: Lounge
       {({requestClose}) => <ResponsiveDialogLayout title="이 닉네임으로 시작할까요?" titleId="nickname-confirm-title" layout="confirm" onClose={() => setConfirm(false)}
         status={error ? <p role="alert">{error}</p> : undefined}
         footer={<ResponsiveDialogActionRow><Button variant="secondary" disabled={pending} onClick={() => requestClose('button')}>다시 입력</Button>
-          <Button variant="primary" disabled={pending || account?.readOnly} onClick={async () => {
+          <Button variant="primary" pending={pending} pendingLabel="설정 중…" disabled={!pending && account?.readOnly} onClick={async () => {
             if (locked.current) return;
             locked.current = true; setPending(true); setError('');
             try {const profile = await repository.registerNickname(nickname); savedRef.current = profile; setSaved(profile); locked.current = false; setPending(false); requestClose('button');}
             catch (error) {setError(loungeErrorMessage(error)); locked.current = false; setPending(false);}
-          }}>{pending ? '설정 중…' : '이 닉네임으로 시작'}</Button></ResponsiveDialogActionRow>}>
+          }}>이 닉네임으로 시작</Button></ResponsiveDialogActionRow>}>
         <div className="lounge-nickname-confirm"><strong>{nickname}</strong><p>닉네임을 변경하면 48시간 동안 다시 바꿀 수 없어요.</p>
           <p className="lounge-muted">기존 공유에도 적용돼요. 다른 기기에서 먼저 정했다면 그 닉네임을 써요.</p></div>
       </ResponsiveDialogLayout>}

@@ -85,7 +85,7 @@ export function PublicationComments({repository,post,onSummary,onBack,onClose,re
         const token=sequence.current;void repository.listThreads(post.id).then(next=>{if(mounted.current && token===sequence.current)setPage(next);}).catch(()=>{});
       }}/></div>{discard?<ResponsiveDialogActionRow>
         <Button variant="secondary" onClick={()=>{setDiscard(null);requestAnimationFrame(()=>composer.current?.focus());}}>계속 작성</Button>
-        <Button variant="primary" onClick={()=>{approved.current=true;if(discard==='back')onBack();else requestClose();}}>그만두기</Button>
+        <Button variant="danger" onClick={()=>{approved.current=true;if(discard==='back')onBack();else requestClose();}}>그만두기</Button>
       </ResponsiveDialogActionRow>:null}</>}>
     {discard?<p>아직 등록하지 않은 댓글이 사라져요.</p>:null}
     {/* Preserve reply pages and avoid replaying notification-target focus on resume. */}

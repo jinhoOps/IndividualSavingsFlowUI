@@ -30,9 +30,9 @@ describe('SimulationControls', () => {
 
     expect(screen.getByRole('region', { name: '시뮬레이션 조건' })).toHaveClass('ui-surface');
     expect(screen.getByRole('button', { name: '연 기대수익률 9%' }))
-      .toHaveClass('ui-button', 'ui-button--secondary');
+      .toHaveAttribute('aria-pressed');
     expect(screen.getByRole('button', { name: '직접 입력' }))
-      .toHaveClass('ui-button', 'ui-button--secondary');
+      .toHaveAttribute('aria-pressed');
     expect(screen.queryByRole('link', { name: '9% 샘플 포트폴리오 보기' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '연 기대수익률 13%' }));

@@ -1,4 +1,5 @@
 import { Button, ButtonLink } from '../../components/common/Button';
+import {IconButton} from '../../components/common/IconButton';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {ArrowUpRight, Bell, Check, Link, Plus} from 'lucide-react';
 import {AppShell} from '../../components/common/AppShell';
@@ -157,8 +158,8 @@ export function LoungeApp({repository, nickname, plan, suggestedAssetBand = null
     <AppContentFrame className="lounge-page">
       <h1 className="lounge-heading" ref={headingRef} tabIndex={-1}>커뮤니티 (Lounge)</h1>
       <header className="lounge-header"><p className="lounge-muted" aria-label="내 커뮤니티 닉네임">{currentNickname}</p>
-        <div className="lounge-header-actions"><button type="button" className="responsive-dialog__icon-button community-notification-bell" aria-label={notifications.unreadCount?`알림함 · 읽지 않은 알림 ${notifications.unreadCount}개`:'알림함'} onClick={event=>openInbox(event.currentTarget)}><Bell size={20} aria-hidden="true"/>{notifications.unreadCount?<span aria-hidden="true">{notifications.unreadCount}</span>:null}</button>
-        {allocation ? <Button ref={publishTrigger} variant="primary" onClick={openEditor} disabled={openingEditor} aria-label="내 포트폴리오 공유"><Plus size={18} aria-hidden="true" /><span className="lounge-share-label">{openingEditor ? '불러오는 중' : '내 포트폴리오 공유'}</span><span className="lounge-share-short" aria-hidden="true">공유</span></Button>
+        <div className="lounge-header-actions"><IconButton className="community-notification-bell" label={notifications.unreadCount?`알림함 · 읽지 않은 알림 ${notifications.unreadCount}개`:'알림함'} onClick={event=>openInbox(event.currentTarget)}><Bell size={20} aria-hidden="true"/>{notifications.unreadCount?<span aria-hidden="true">{notifications.unreadCount}</span>:null}</IconButton>
+        {allocation ? <Button ref={publishTrigger} variant="primary" onClick={openEditor} pending={openingEditor} aria-label="내 포트폴리오 공유"><Plus size={18} aria-hidden="true" /><span className="lounge-share-label">{openingEditor ? '불러오는 중' : '내 포트폴리오 공유'}</span><span className="lounge-share-short" aria-hidden="true">공유</span></Button>
           : <ButtonLink variant="secondary" href={appPath('portfolio')}>{plan ? '투자 대상 이름 확인' : '내 포트폴리오 만들기'}</ButtonLink>}</div>
       </header>
       {plan && !allocation ? <p role="status" className="lounge-muted">공유하려면 투자 대상 이름을 40자 이내로 정리해 주세요.</p> : null}
@@ -190,18 +191,18 @@ export function LoungeApp({repository, nickname, plan, suggestedAssetBand = null
         status={detailError ? <p role="alert">{detailError}</p> : copied && !deleteConfirm ? <p role="status">링크를 복사했어요.</p> : undefined}
         footer={detail ? <ResponsiveDialogActionRow>{deleteConfirm ? <>
           <Button variant="secondary" disabled={deleting} onClick={() => setDeleteConfirm(false)}>유지하기</Button>
-          <Button variant="primary" disabled={deleting} onClick={async () => {
+          <Button variant="danger" pending={deleting} pendingLabel="삭제 중…" onClick={async () => {
             if (deletingRef.current) return; deletingRef.current=true; setDeleting(true); setDetailError('');
             try {await repository.remove(detail); if (!mounted.current) return; setPosts(p => p.filter(item => item.id !== detail.id)); setNotice('공유를 삭제했어요.'); deletingRef.current=false; setDeleting(false); requestClose('button');}
             catch(error) {if (mounted.current) {setDetailError(loungeErrorMessage(error)); deletingRef.current=false; setDeleting(false);}}
-          }}>{deleting ? '삭제 중…' : '공유 삭제'}</Button>
+          }}>공유 삭제</Button>
         </> : <>
           {detail.isMine ? <Button variant="quiet" onClick={() => setDeleteConfirm(true)}>공유 삭제</Button> : null}
           <ButtonLink variant="primary" href={`${appPath('portfolio')}?publication=${detail.id}`}>이 비율로 시작하기</ButtonLink>
-          <Button type="button" variant="quiet" className="lounge-share-link" aria-label="게시물 링크 복사" title={copied ? '링크 복사 완료' : '게시물 링크 복사'} onClick={async () => {
+          <IconButton className="lounge-share-link" label="게시물 링크 복사" title={copied ? '링크 복사 완료' : '게시물 링크 복사'} onClick={async () => {
             try {await navigator.clipboard.writeText(`${window.location.origin}${appPath('lounge')}?post=${detail.id}`); setCopied(true); setDetailError('');}
             catch {setCopied(false); setDetailError('링크를 복사하지 못했어요. 주소창의 링크를 복사해 주세요.');}
-          }}>{copied ? <Check size={20} aria-hidden="true" /> : <Link size={20} aria-hidden="true" />}</Button>
+          }}>{copied ? <Check size={20} aria-hidden="true" /> : <Link size={20} aria-hidden="true" />}</IconButton>
         </>}</ResponsiveDialogActionRow> : undefined}>
         {detailLoading ? <p role="status">불러오는 중…</p> : null}
         {detail ? deleteConfirm ? <p>게시물과 링크가 사라져요. 내 투자 배분은 그대로예요.</p> : <div className="lounge-detail">
