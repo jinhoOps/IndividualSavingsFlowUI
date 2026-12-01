@@ -21,6 +21,15 @@ body,
   --color-muted-text: #5f6f6c;
   --color-line: rgba(16, 34, 32, 0.12);
   --color-line-strong: rgba(16, 34, 32, 0.28);
+  --color-sunken: #f0f2f1;
+  --color-success: #18794e;
+  --color-success-soft: #edf7f1;
+  --color-warning: #8a4b08;
+  --color-warning-soft: #fdf5e6;
+  --color-danger: #be123c;
+  --color-danger-soft: #fdf0f2;
+  --color-info: #0f766e;
+  --color-info-soft: #eef4f1;
   --font-display: "Gowun Batang", serif;
   --font-body: "Gowun Dodum", "Nanum Gothic", sans-serif;
   --shadow-float: 0 18px 60px rgba(16, 34, 32, 0.08);
@@ -30,7 +39,13 @@ body,
   color-scheme: light;
   --ui-control-min-height: 44px;
   --ui-control-radius: 12px;
+  --ui-radius-small: 8px;
   --ui-surface-radius: 24px;
+  --ui-radius-pill: 999px;
+  --ui-z-raised: 1;
+  --ui-z-sticky: 20;
+  --ui-z-popover: 30;
+  --ui-z-toast: 1000;
   --ui-content-max-width: 48rem;
   --ui-content-gutter: 1rem;
   --ui-page-space: clamp(1.5rem, 3vw, 2rem);
@@ -49,8 +64,24 @@ body,
   --tone-action: var(--color-action);
   --tone-action-hover: #a93612;
   --tone-accent: var(--color-accent);
-  --status-success: #18794e;
-  --status-error: #be123c;
+  --sunken: var(--color-sunken);
+  --status-success: var(--color-success);
+  --status-success-soft: var(--color-success-soft);
+  --status-warning: var(--color-warning);
+  --status-warning-soft: var(--color-warning-soft);
+  --status-error: var(--color-danger);
+  --status-error-soft: var(--color-danger-soft);
+  --status-info: var(--color-info);
+  --status-info-soft: var(--color-info-soft);
+  --tooltip-surface: #f4fbf9;
+  /* One meaning, one color: setup and dashboard share the cashflow series. */
+  --data-consumption: #de7f45;
+  --data-saving: #498f85;
+  --data-investment: #4c719e;
+  --data-remaining: #e1e5eb;
+  --data-remaining-swatch: #a5adb7;
+  --data-reference: #8a9693;
+  --data-reference-strong: #74817e;
 }
 
 @layer base {
@@ -75,7 +106,8 @@ body,
 
   button,
   input,
-  select {
+  select,
+  textarea {
     font: inherit;
   }
 
@@ -85,7 +117,7 @@ body,
 
   input,
   select {
-    @apply min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-950 outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15;
+    @apply min-h-11 w-full rounded-xl border border-line-strong bg-panel px-3 py-2 text-ink outline-none transition focus:border-accent focus:ring-3 focus:ring-accent/15;
   }
 
   fieldset {
@@ -157,7 +189,7 @@ body,
   }
 
   .ui-button--secondary {
-    @apply border-line bg-panel text-ink hover:bg-slate-50;
+    @apply border-line bg-panel text-ink hover:bg-sunken;
   }
 
   .ui-button--quiet {
@@ -180,15 +212,83 @@ body,
     word-break: keep-all;
   }
 
-  .money-input-notice {
+  .ui-field-error {
     display: block;
     margin: 0.25rem 0 0;
-    color: #b91c1c;
+    color: var(--status-error);
     font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1.5;
     word-break: keep-all;
   }
+
+  /* Persistent status inside the page flow. Meaning never depends on color alone. */
+  .ui-notice {
+    --notice-tone: var(--status-info);
+    --notice-soft: var(--status-info-soft);
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    min-width: 0;
+    margin: 0;
+    padding: .75rem 1rem;
+    border-radius: var(--ui-control-radius);
+    background: var(--notice-soft);
+    color: var(--notice-tone);
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+
+  .ui-notice--success { --notice-tone: var(--status-success); --notice-soft: var(--status-success-soft); }
+  .ui-notice--warning { --notice-tone: var(--status-warning); --notice-soft: var(--status-warning-soft); }
+  .ui-notice--error { --notice-tone: var(--status-error); --notice-soft: var(--status-error-soft); }
+  .ui-notice > svg { flex: none; margin-top: .125rem; }
+  .ui-notice__body { min-width: 0; }
+  .ui-notice__body > p { margin: 0; }
+
+  .ui-toast-region {
+    position: fixed;
+    z-index: var(--ui-z-toast);
+    inset-inline: 1rem;
+    bottom: calc(6rem + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .ui-toast {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .25rem .25rem .25rem 1.25rem;
+    border-radius: var(--ui-control-radius);
+    background: var(--ink);
+    color: var(--panel);
+    box-shadow: var(--shadow-float);
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.5;
+    pointer-events: auto;
+    word-break: keep-all;
+  }
+
+  .ui-toast > svg { flex: none; }
+  .ui-toast__close {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--ui-radius-small);
+    background: transparent;
+    color: inherit;
+  }
+  .ui-toast__close:hover { background: rgb(255 255 255 / 12%); }
+  .ui-toast__close:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
 
   /* Utility adjustments and persistent choices have distinct shared surfaces. */
   .ui-money-adjustments,
@@ -213,9 +313,9 @@ body,
     min-height: var(--ui-control-min-height);
     padding: .375rem .5rem;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-small);
     font-size: .875rem;
-    font-weight: 600;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     box-shadow: none;
@@ -246,7 +346,7 @@ body,
   .ui-money-adjustments > .ui-button:focus-visible,
   .ui-segmented-control > .ui-button:focus-visible {
     position: relative;
-    z-index: 1;
+    z-index: var(--ui-z-raised);
     box-shadow: var(--ui-focus-ring);
     outline: 0;
   }
@@ -255,6 +355,10 @@ body,
     @apply border border-line bg-panel;
     border-radius: var(--ui-surface-radius);
   }
+}
+
+@media (min-width: 768px) {
+  .ui-toast-region { bottom: 2rem; }
 }
 
 @media (min-width: 640px) {

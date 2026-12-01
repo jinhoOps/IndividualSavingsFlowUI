@@ -257,7 +257,7 @@
 
 .journey-launcher__tooltip {
   position: absolute;
-  z-index: 20;
+  z-index: var(--ui-z-sticky);
   top: calc(100% + 7px);
   left: 50%;
   width: max-content;
@@ -311,7 +311,7 @@
 
 .journey-launcher__overflow-menu {
   position: absolute;
-  z-index: 30;
+  z-index: var(--ui-z-popover);
   top: calc(100% + 7px);
   right: 0;
   display: grid;

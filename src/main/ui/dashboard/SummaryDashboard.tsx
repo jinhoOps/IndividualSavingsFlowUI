@@ -3,6 +3,7 @@ import { AccountManagementContext, AccountProductBoundary } from '../../../auth/
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { VocPromptCard } from '../../../voc/ui/VocPromptCard';
 import { AppContentFrame } from '../../../components/common/AppContentFrame';
+import { Notice } from '../../../components/common/Notice';
 import { ResponsiveDialog, type DialogCloseReason } from '../../../components/common/ResponsiveDialog';
 import { ResponsiveDialogLayout } from '../../../components/common/ResponsiveDialogLayout';
 import type { MainState } from '../../application/mainReducer';
@@ -177,12 +178,7 @@ export function SummaryDashboard({
         </header>
 
         {backupStatus === null ? null : (
-          <p
-            className={`m-0 rounded-xl px-4 py-3 text-sm font-bold ${backupStatus.kind === 'error' ? 'bg-rose-50 text-rose-700' : 'bg-teal-50 text-teal-800'}`}
-            role={backupStatus.kind === 'error' ? 'alert' : 'status'}
-          >
-            {backupStatus.message}
-          </p>
+          <Notice tone={backupStatus.kind === 'error' ? 'error' : 'success'}>{backupStatus.message}</Notice>
         )}
 
         <Surface as="section" className="main-dashboard__summary" aria-label="월 자금 구성 요약">

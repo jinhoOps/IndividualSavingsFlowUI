@@ -3,6 +3,7 @@ import { AppContentFrame } from '../../components/common/AppContentFrame';
 import { AppShell } from '../../components/common/AppShell';
 import { AccountProductBoundary } from '../../auth/AccountManagementContext';
 import { Button, ButtonLink } from '../../components/common/Button';
+import { Notice } from '../../components/common/Notice';
 import { ResponsiveDialog } from '../../components/common/ResponsiveDialog';
 import { ResponsiveDialogLayout } from '../../components/common/ResponsiveDialogLayout';
 import { Surface } from '../../components/common/Surface';
@@ -315,9 +316,9 @@ export function SimulationApp({
                 </div>
               </header>
               {resultIsFinite ? <GrowthChart result={result} amountMode={resultDraft.amountMode} embedded /> : (
-                <p role="alert" className="simulation-calculation-error">
+                <Notice tone="error">
                   계산 결과를 표시할 수 없어요. 목표와 가정에서 입력값을 조정해주세요.
-                </p>
+                </Notice>
               )}
               {resultIsFinite ? <SimulationComparison result={result} /> : null}
               <div className="simulation-projection__edit-dock">

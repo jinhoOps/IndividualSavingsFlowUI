@@ -1,6 +1,7 @@
 import { Button } from '../../components/common/Button';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Search,SlidersHorizontal,X} from 'lucide-react';
+import {SegmentedControl} from '../../components/common/SegmentedControl';
 import {ResponsiveDialog} from '../../components/common/ResponsiveDialog';
 import {ResponsiveDialogLayout,ResponsiveDialogActionRow} from '../../components/common/ResponsiveDialogLayout';
 import {ASSET_BANDS,assetBandLabel} from '../domain/assetBand';
@@ -40,8 +41,8 @@ export function DiscoveryToolbar({query,loading,rankedAt,onApply}:{query:FeedQue
       {text?<button className="responsive-dialog__icon-button" aria-label="검색 지우기" onClick={()=>{cancelSearch();setText('');onApply({...query,q:''});input.current?.focus();}}><X size={18}/></button>:null}
       {loading?<span className="lounge-search-status" role="status">검색 중</span>:null}</div>
     {!valid?<p className="lounge-muted" role="alert">검색어는 80자 이내로 입력해 주세요.</p>:null}
-    <div className="lounge-toolbar"><div className="lounge-tabs" aria-label="게시물 범위">{['all','mine'].map(scope=><button key={scope} aria-pressed={query.scope===scope}
-      onClick={()=>onApply({...query,scope:scope as FeedQuery['scope']})}>{scope==='mine'?'내 공유':'전체'}</button>)}</div>
+    <div className="lounge-toolbar"><SegmentedControl label="게시물 범위" value={query.scope} options={[{value:'all',label:'전체'},{value:'mine',label:'내 공유'}]}
+      onChange={scope=>onApply({...query,scope})}/>
       <div className="lounge-discovery-actions"><select aria-label="정렬" value={query.sort} onChange={event=>onApply({...query,sort:event.target.value as FeedQuery['sort']})}>
           <option value="updated">최근 수정순</option><option value="reactions">공감 많은 순</option><option value="comments">댓글 많은 순</option></select>
         <button ref={filter} className="responsive-dialog__icon-button" aria-label="필터" onClick={()=>{setDraft({...query,assetBands:[...query.assetBands]});setOpen(true);}}><SlidersHorizontal size={19}/></button></div></div>

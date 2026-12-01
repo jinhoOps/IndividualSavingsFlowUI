@@ -1,3 +1,4 @@
+import { Notice } from '../../components/common/Notice';
 import { Button } from '../../components/common/Button';
 import {useEffect,useImperativeHandle,useRef,useState,type Ref} from 'react';
 import {X} from 'lucide-react';
@@ -107,7 +108,7 @@ export function CommentComposer({repository,postId,disabled,onDirtyChange,onBusy
         setDraft(current=>editMentionDraft(current,value));onDirtyChange(value.trim().length>0);setError('');
         if(!textComposing.current && value.length===draft.body.length+1 && value[caret-1]==='@' && (caret===1 || /\s/.test(value[caret-2])))openPicker(caret-1,caret);
       }} />
-    {error?<p role="alert" className="community-write-error">{error}</p>:null}
+    {error?<Notice tone="error">{error}</Notice>:null}
     <div className="community-compose-actions"><button type="button" className="responsive-dialog__icon-button" aria-label="사용자 멘션"
       disabled={pending || disabled || draft.mentions.length>=3} onClick={()=>openPicker()}>@</button>
       <span id="lounge-comment-length" className="lounge-muted">{[...draft.body].length} / 500</span>

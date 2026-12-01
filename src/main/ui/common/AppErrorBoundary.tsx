@@ -32,10 +32,10 @@ export function MainErrorBoundary({ children }: { children: ReactNode }) {
     <AppErrorBoundary
       fallback={(
         <main className="grid min-h-dvh place-items-center px-5 py-10">
-          <Surface as="section" className="w-full max-w-lg border-rose-200 p-8 shadow-xl" aria-labelledby="main-error-title">
-            <p className="m-0 text-sm font-black text-rose-700">안전한 화면 복구</p>
-            <h1 className="mt-3 text-3xl font-black text-slate-950" id="main-error-title">화면을 표시하지 못했습니다</h1>
-            <p className="leading-7 text-slate-600">저장된 계획은 그대로입니다. 페이지를 다시 불러와 주세요.</p>
+          <Surface as="section" className="w-full max-w-lg border-danger p-8 shadow-xl" aria-labelledby="main-error-title">
+            <p className="m-0 text-sm font-bold text-danger">안전한 화면 복구</p>
+            <h1 className="mt-3 text-3xl font-bold text-ink" id="main-error-title">화면을 표시하지 못했습니다</h1>
+            <p className="leading-7 text-muted-text">저장된 계획은 그대로입니다. 페이지를 다시 불러와 주세요.</p>
             <Button
               className="mt-4"
               variant="primary"

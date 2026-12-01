@@ -225,16 +225,16 @@ export function SetupFlow({
 
   return (
     <Surface as="section" className={setupSurfaceClassName} aria-labelledby="setup-flow-title">
-      <div className="mx-6 mt-6 h-1.5 overflow-hidden rounded-full bg-slate-100 sm:mx-10">
+      <div className="mx-6 mt-6 h-1.5 overflow-hidden rounded-full bg-sunken sm:mx-10">
         <div ref={progressRef} className="h-full bg-accent" style={{ width: `${progress}%` }} />
       </div>
       <div className="mx-6 mt-5 flex items-center justify-between gap-4 sm:mx-10">
-        <p className="m-0 text-sm font-black tracking-wide text-accent" id="setup-flow-title" role="status">
+        <p className="m-0 text-sm font-bold tracking-wide text-accent" id="setup-flow-title" role="status">
           {stepIndex + 1} / {steps.length} · {stepLabels[step]}
         </p>
         {onCancel ? (
           <Button
-            className="rounded-full bg-white text-sm text-slate-700 shadow-sm"
+            className="rounded-full bg-white text-sm text-ink shadow-sm"
             type="button"
             variant="secondary"
             aria-label="설정 취소"
@@ -314,7 +314,7 @@ function WelcomeStep() {
       >
         한 달 돈의 흐름, 2분이면 확인할 수 있어요.
       </h1>
-      <p className="m-0 max-w-xl text-lg leading-8 text-slate-600" data-welcome-motion>
+      <p className="m-0 max-w-xl text-lg leading-8 text-muted-text" data-welcome-motion>
         대략적인 금액이면 충분해요.
       </p>
     </>
@@ -347,8 +347,8 @@ function HousingStep({ draft, issues, onChange }: Pick<SetupFlowProps, 'draft' |
   return (
     <>
       <StepHeading>주거비로 매달 얼마가 나가나요?</StepHeading>
-      <p className="m-0 text-slate-600">월세·대출 이자·관리비·공과금</p>
-      <p className="m-0 text-sm text-slate-600">대략 적고 나중에 자세히 계산해도 돼요.</p>
+      <p className="m-0 text-muted-text">월세·대출 이자·관리비·공과금</p>
+      <p className="m-0 text-sm text-muted-text">대략 적고 나중에 자세히 계산해도 돼요.</p>
       <MoneyField
         id="monthly-housing"
         label="월 주거 고정비"
@@ -365,8 +365,8 @@ function LivingStep({ draft, issues, onChange }: Pick<SetupFlowProps, 'draft' | 
   return (
     <>
       <StepHeading>그 밖의 생활비는 보통 얼마인가요?</StepHeading>
-      <p className="m-0 text-slate-600">식비·교통비·경조사비 등 월평균</p>
-      <p className="m-0 text-sm text-slate-600">대략 적고 나중에 자세히 계산해도 돼요.</p>
+      <p className="m-0 text-muted-text">식비·교통비·경조사비 등 월평균</p>
+      <p className="m-0 text-sm text-muted-text">대략 적고 나중에 자세히 계산해도 돼요.</p>
       <MoneyField
         id="monthly-living"
         label="월평균 생활비"
@@ -387,7 +387,7 @@ function SavingInvestmentStep({
   return (
     <>
       <StepHeading>매달 저축과 투자는 얼마나 하나요?</StepHeading>
-      <p className="m-0 text-slate-600">없으면 비워두세요.</p>
+      <p className="m-0 text-muted-text">없으면 비워두세요.</p>
       <MoneyField
         id="monthly-saving"
         label="월 저축액"
@@ -500,7 +500,7 @@ function setAssemblyInitialStyles(
 
 function StepHeading({ children }: { children: string }) {
   return (
-    <h1 className="m-0 text-3xl font-bold tracking-tight text-slate-950 break-keep" data-setup-heading tabIndex={-1}>
+    <h1 className="m-0 text-3xl font-bold tracking-tight text-ink break-keep" data-setup-heading tabIndex={-1}>
       {children}
     </h1>
   );

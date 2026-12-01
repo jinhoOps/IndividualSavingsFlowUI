@@ -4,6 +4,7 @@ import {
   useAccountRecovery,
   useInitialRecovery,
 } from '../../auth/AccountDraftContext';
+import { FieldError } from '../../components/common/FieldError';
 import { MoneyAdjustments } from '../../components/common/MoneyAdjustments';
 import { Button } from '../../components/common/Button';
 import { MoneyReading } from '../../components/common/MoneyReading';
@@ -128,7 +129,7 @@ export function StartingPrincipalStep({
             })}
           />
           <MoneyReading id="principal-reading" valueWon={amount} />
-          {notice ? <p className="money-input-notice" id={guard.noticeId('principal')} role="alert">{notice}</p> : null}
+          {notice ? <FieldError id={guard.noticeId('principal')}>{notice}</FieldError> : null}
           <MoneyAdjustments className="simulation-principal-adjustments" label="현재 모아둔 투자금 빠른 조정"
             adjustments={principalAdjustments} onAdjust={(deltaWon) => {
               setRawAmount((value) => adjustPrincipal(value, deltaWon));

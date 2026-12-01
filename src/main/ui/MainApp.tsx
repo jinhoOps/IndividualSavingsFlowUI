@@ -21,6 +21,7 @@ import {
 } from '../../workspace/infrastructure/workspaceRepository';
 import { Button } from './common/Button';
 import { SavingOverlay } from './common/SavingOverlay';
+import { Notice } from '../../components/common/Notice';
 import { Surface } from './common/Surface';
 import { formatDashboardWon } from './dashboard/CashflowSummary';
 import { SummaryDashboard } from './dashboard/SummaryDashboard';
@@ -98,12 +99,7 @@ export function MainApp({
       data-testid="workspace-backup-status"
     >
       {showBackupStatus && backup.backupStatus !== null ? (
-        <p
-          className={`m-0 rounded-xl px-4 py-3 text-sm font-bold ${backup.backupStatus.kind === 'error' ? 'bg-rose-50 text-rose-700' : 'bg-teal-50 text-teal-800'}`}
-          role={backup.backupStatus.kind === 'error' ? 'alert' : 'status'}
-        >
-          {backup.backupStatus.message}
-        </p>
+        <Notice tone={backup.backupStatus.kind === 'error' ? 'error' : 'success'}>{backup.backupStatus.message}</Notice>
       ) : null}
     </div>
   );
@@ -124,7 +120,7 @@ export function MainApp({
         className="grid min-h-dvh place-items-center py-8"
         data-testid="main-page-frame"
       >
-        <p className="text-sm font-bold text-slate-600" role="status">자금 계획을 불러오는 중입니다.</p>
+        <p className="text-sm font-bold text-muted-text" role="status">자금 계획을 불러오는 중입니다.</p>
       </AppContentFrame>
     );
   }
@@ -156,12 +152,10 @@ export function MainApp({
     const setupNotice = (
       <>
         {plan.progressWarning === null ? null : (
-          <p className="m-0 rounded-xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900" role="status">
-            {plan.progressWarning}
-          </p>
+          <Notice tone="warning">{plan.progressWarning}</Notice>
         )}
         {view.showSetupSaveError ? (
-          <Surface className="mt-3 rounded-xl border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-800" role="alert">
+          <Notice tone="error" className="mt-3">
             <p className="m-0">저장하지 못했습니다. 입력한 내용은 그대로 보존되어 있습니다.</p>
             <Button
               className="mt-3 rounded-full"
@@ -171,7 +165,7 @@ export function MainApp({
             >
               저장 다시 시도
             </Button>
-          </Surface>
+          </Notice>
         ) : null}
       </>
     );
@@ -273,19 +267,19 @@ function RecoveryView({
       className="grid min-h-dvh place-items-center py-10"
       data-testid="main-page-frame"
     >
-      <Surface as="section" className="w-full max-w-xl border-amber-200 p-6 shadow-xl shadow-amber-950/5 sm:p-10" aria-labelledby="recovery-title">
-        <p className="mb-3 text-sm font-black tracking-wide text-amber-700">안전한 데이터 복구</p>
-        <h1 className="text-3xl font-black tracking-tight text-slate-950" id="recovery-title">저장 복구가 필요합니다</h1>
-        <p className="mt-4 leading-7 text-slate-600">
+      <Surface as="section" className="w-full max-w-xl border-warning p-6 shadow-xl sm:p-10" aria-labelledby="recovery-title">
+        <p className="mb-3 text-sm font-bold tracking-wide text-warning">안전한 데이터 복구</p>
+        <h1 className="text-3xl font-bold tracking-tight text-ink" id="recovery-title">저장 복구가 필요합니다</h1>
+        <p className="mt-4 leading-7 text-muted-text">
           {state.loadError?.message ?? '마지막 저장이 완전히 끝나지 않아 적용 중인 계획과 저장 대기 중인 초안을 함께 보존했습니다.'}
         </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {currentIncome === null ? null : (
-            <p className="rounded-2xl bg-slate-100 p-4 font-bold text-slate-700">
+            <p className="rounded-2xl bg-sunken p-4 font-bold text-ink">
               현재 적용 중 · {formatDashboardWon(currentIncome)}
             </p>
           )}
-          <p className="rounded-2xl bg-amber-50 p-4 font-bold text-amber-900">
+          <p className="rounded-2xl bg-warning-soft p-4 font-bold text-warning">
             저장 대기 중 · {formatDashboardWon(pendingIncome)}
           </p>
         </div>
@@ -305,7 +299,7 @@ function RecoveryView({
                 저장 다시 시도
               </Button>
               <Button
-                className="border-rose-200 text-rose-700"
+                className="border-danger text-danger"
                 type="button"
                 disabled={saving}
                 onClick={onDiscard}
@@ -329,7 +323,7 @@ function RecoveryView({
           )}
         </div>
         {state.saveStatus === 'error' ? (
-          <p className="mt-4 text-sm font-bold text-rose-700" role="alert">
+          <p className="mt-4 text-sm font-bold text-danger" role="alert">
             저장하지 못했습니다. 초안은 그대로 보존되어 있습니다. 다시 시도해 주세요.
           </p>
         ) : null}

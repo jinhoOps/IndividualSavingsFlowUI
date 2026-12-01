@@ -1,5 +1,6 @@
 import { animate } from 'animejs';
-import React, { useEffect } from 'react';
+import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import { MOTION_DISTANCE_PX, MOTION_DURATION, MOTION_EASE } from '../motion/tokens';
 import { setMotionFinalState } from '../motion/setMotionFinalState';
 import { useAnimeScope } from '../motion/useAnimeScope';
@@ -29,26 +30,31 @@ export const Toast: React.FC<Props> = ({ message, type = 'success', onClose, dur
     }
   }, []);
 
+  // Reading or reaching the close button must not race the timer; errors wait for the user.
+  const [held, setHeld] = useState(false);
+
   useEffect(() => {
+    if (held || type === 'error') return;
     const timer = setTimeout(onClose, duration);
     return () => clearTimeout(timer);
-  }, [onClose, duration]);
+  }, [onClose, duration, held, type]);
 
-  const bgColors = {
-    success: 'bg-teal-800',
-    error: 'bg-red-700',
-    info: 'bg-blue-700',
-  };
+  const Icon = { success: CircleCheck, error: CircleAlert, info: Info }[type];
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[1000] flex justify-center md:bottom-8">
+    <div className="ui-toast-region">
       <div
         ref={motionRef}
         data-toast-motion
-        className={`pointer-events-auto flex items-center gap-2 rounded-2xl py-1 pl-5 pr-1 text-white shadow-2xl ${bgColors[type]}`}
+        className="ui-toast"
+        onPointerEnter={() => setHeld(true)}
+        onPointerLeave={event => setHeld(event.currentTarget.contains(document.activeElement))}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
       >
-        <span className="text-sm font-bold [word-break:keep-all]" role={type === 'error' ? 'alert' : 'status'}>{message}</span>
-        <button type="button" aria-label="알림 닫기" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full text-lg hover:opacity-70">×</button>
+        <Icon size={18} aria-hidden="true" />
+        <span role={type === 'error' ? 'alert' : 'status'}>{message}</span>
+        <button type="button" aria-label="알림 닫기" onClick={onClose} className="ui-toast__close"><X size={18} aria-hidden="true" /></button>
       </div>
     </div>
   );

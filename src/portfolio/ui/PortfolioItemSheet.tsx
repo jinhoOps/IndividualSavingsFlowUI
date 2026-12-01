@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { AccountDraftContext, useAccountRecovery, useInitialRecovery } from '../../auth/AccountDraftContext';
 import { AccountProductBoundary } from '../../auth/AccountManagementContext';
 import { Button } from '../../components/common/Button';
+import { FieldError } from '../../components/common/FieldError';
 import { MoneyAdjustments } from '../../components/common/MoneyAdjustments';
 import { ResponsiveDialog, useResponsiveDialogClose } from '../../components/common/ResponsiveDialog';
 import { ResponsiveDialogActionRow, ResponsiveDialogLayout } from '../../components/common/ResponsiveDialogLayout';
@@ -225,7 +226,7 @@ export function PortfolioItemSheet({
                 value={name}
                 onChange={(event) => updateName(event.target.value)}
               />
-              {nameTouched && nameError ? <span className="portfolio-editor__field-error" id="portfolio-item-name-error">{nameError}</span> : null}
+              {nameTouched && nameError ? <FieldError id="portfolio-item-name-error">{nameError}</FieldError> : null}
             </label>
             <div className="portfolio-item-sheet__classification">
               <SegmentedControl
@@ -287,9 +288,9 @@ export function PortfolioItemSheet({
                 : amountInput)}
             />
             <span aria-hidden="true">{inputMode === 'percentage' ? '%' : '원'}</span></span>
-            {amountNotice ? <span className="money-input-notice" id={guard.noticeId('amount')} role="alert">{amountNotice}</span> : null}
+            {amountNotice ? <FieldError id={guard.noticeId('amount')}>{amountNotice}</FieldError> : null}
             {amountTouched && amountError ? (
-              <span className="portfolio-editor__field-error" id="portfolio-item-amount-error">{amountError}</span>
+              <FieldError id="portfolio-item-amount-error">{amountError}</FieldError>
             ) : amountError === null ? (
               <span className="portfolio-item-sheet__calculated" id="portfolio-item-calculated-percentage">
                 {inputMode === 'percentage'

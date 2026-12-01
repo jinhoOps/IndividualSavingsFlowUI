@@ -6,6 +6,7 @@ import {
 } from '../../auth/AccountDraftContext';
 import { Button } from '../../components/common/Button';
 import { parseWonText } from '../../core/domain/moneyInput';
+import { Notice } from '../../components/common/Notice';
 import { Surface } from '../../components/common/Surface';
 
 interface GoalRecoveryDraft {
@@ -80,9 +81,9 @@ export function GoalAmountStep({
           </p>
         ) : null}
         {submissionState === 'error' ? (
-          <p className="simulation-goal-save-error" role="alert">
+          <Notice tone="error">
             목표를 저장하지 못했어요. 다시 시도해주세요.
-          </p>
+          </Notice>
         ) : null}
         <Button
           type="submit"

@@ -662,7 +662,7 @@ describe('MainApp', () => {
 
     const saveFailure = await screen.findByRole('alert');
     expect(saveFailure).toHaveTextContent('저장하지 못했습니다');
-    expect(saveFailure).toHaveClass('ui-surface');
+    expect(saveFailure).toHaveClass('ui-notice--error');
     expect(screen.getByText('4000000')).toBeVisible();
     const retry = screen.getByRole('button', { name: '저장 다시 시도' });
     expect(retry).toHaveClass('ui-button', 'ui-button--primary');

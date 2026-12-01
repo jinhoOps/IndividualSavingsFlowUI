@@ -27,12 +27,12 @@
     .main-dashboard { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
     .main-dashboard__edit-dock {
       position: fixed;
-      z-index: 20;
+      z-index: var(--ui-z-sticky);
       inset-inline: 0;
       bottom: 0;
       margin: 0;
       padding: .25rem 1rem calc(.25rem + env(safe-area-inset-bottom));
-      background: var(--paper, #faf8f4);
+      background: var(--bg);
       box-shadow: 0 -4px 20px rgb(25 40 37 / 4%);
     }
     .main-dashboard__edit-dock[data-editor-open="true"] { display: none; }
@@ -85,13 +85,13 @@
     align-items: center;
     min-width: 0;
     border-top: 1px solid var(--line);
-    --metric-swatch: var(--allocation-remaining);
+    --metric-swatch: var(--data-remaining);
   }
 
-  .cashflow-metric.cashflow-allocation--consumption { --metric-swatch: var(--allocation-consumption); }
-  .cashflow-metric.cashflow-allocation--saving { --metric-swatch: var(--allocation-saving); }
-  .cashflow-metric.cashflow-allocation--investment { --metric-swatch: var(--allocation-investment); }
-  .cashflow-metric.cashflow-allocation--remaining { --metric-swatch: #a5adb7; }
+  .cashflow-metric.cashflow-allocation--consumption { --metric-swatch: var(--data-consumption); }
+  .cashflow-metric.cashflow-allocation--saving { --metric-swatch: var(--data-saving); }
+  .cashflow-metric.cashflow-allocation--investment { --metric-swatch: var(--data-investment); }
+  .cashflow-metric.cashflow-allocation--remaining { --metric-swatch: var(--data-remaining-swatch); }
 
   .cashflow-metric__inspect {
     display: grid;
@@ -279,7 +279,7 @@
     position: absolute;
     right: 1rem;
     bottom: calc(100% + .5rem);
-    z-index: 1;
+    z-index: var(--ui-z-raised);
     max-width: calc(100% - 2rem);
     margin: 0;
     border: 1px solid var(--line);
@@ -297,7 +297,7 @@
   .main-apply-bar {
     position: sticky;
     bottom: 0;
-    z-index: 20;
+    z-index: var(--ui-z-sticky);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     gap: .75rem;
@@ -346,20 +346,20 @@
 
   .money-field__input--invalid,
   .money-field__input[aria-invalid="true"] {
-    @apply border-rose-500 bg-rose-50 text-rose-950;
-    box-shadow: 0 0 0 3px rgb(225 29 72 / 18%);
+    @apply border-danger bg-danger-soft text-ink;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-error) 18%, transparent);
   }
 
   .money-field__input--invalid:focus,
   .money-field__input[aria-invalid="true"]:focus {
-    @apply border-rose-600;
-    box-shadow: 0 0 0 3px rgb(225 29 72 / 24%);
+    @apply border-danger;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-error) 24%, transparent);
   }
 
   .money-field__input--disabled,
   .money-field__input:disabled {
-    @apply cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500;
-    -webkit-text-fill-color: var(--color-slate-500);
+    @apply cursor-not-allowed border-line bg-sunken text-muted-text;
+    -webkit-text-fill-color: var(--muted);
     box-shadow: none;
     opacity: 1;
   }
@@ -396,7 +396,7 @@
   }
 
   .flow-bar::before {
-    @apply absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-slate-200;
+    @apply absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-line;
     content: "";
   }
 
@@ -436,17 +436,17 @@
   }
 
   .allocation-bar__visual-track {
-    @apply absolute inset-x-0 top-1/2 flex h-1.5 -translate-y-1/2 overflow-hidden rounded-full bg-slate-200;
+    @apply absolute inset-x-0 top-1/2 flex h-1.5 -translate-y-1/2 overflow-hidden rounded-full bg-line;
   }
 
   .allocation-bar__visual-segment {
     @apply h-full shrink-0;
   }
 
-  .allocation-bar__visual-segment--consumption { @apply bg-primary; }
-  .allocation-bar__visual-segment--saving { @apply bg-accent; }
-  .allocation-bar__visual-segment--investment { @apply bg-slate-700; }
-  .allocation-bar__visual-segment--remaining { @apply bg-slate-300; }
+  .allocation-bar__visual-segment--consumption { background-color: var(--data-consumption); }
+  .allocation-bar__visual-segment--saving { background-color: var(--data-saving); }
+  .allocation-bar__visual-segment--investment { background-color: var(--data-investment); }
+  .allocation-bar__visual-segment--remaining { background-color: var(--data-remaining-swatch); }
 
   .allocation-bar__segment-target {
     @apply absolute top-0 h-11 rounded-xl border-0 bg-transparent p-0 outline-none transition-colors hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-accent/35;
@@ -474,7 +474,7 @@
   }
 
   .allocation-table__label-target {
-    @apply -ml-2 inline-flex items-center rounded-xl border-0 bg-transparent px-2 py-1 text-left text-inherit outline-none hover:bg-slate-100 focus-visible:ring-3 focus-visible:ring-accent/35;
+    @apply -ml-2 inline-flex items-center rounded-xl border-0 bg-transparent px-2 py-1 text-left text-inherit outline-none hover:bg-sunken focus-visible:ring-3 focus-visible:ring-accent/35;
     font: inherit;
     min-height: var(--ui-control-min-height);
     min-width: var(--ui-control-min-height);
@@ -482,11 +482,11 @@
 
   .allocation-table__overflow-row th,
   .allocation-table__overflow-row td,
-  .allocation-bar__deficit { @apply text-red-700; }
+  .allocation-bar__deficit { @apply text-danger; }
 
   .flow-tooltip {
     @apply box-border w-fit max-w-full overflow-hidden text-ellipsis whitespace-nowrap rounded-md border px-2 py-1 text-xs font-bold text-ink;
-    background-color: #f4fbf9;
+    background-color: var(--tooltip-surface);
     border-color: rgb(15 118 110 / 0.28);
     box-shadow: 0 6px 18px rgb(15 118 110 / 0.14);
   }
@@ -495,10 +495,6 @@
     display: grid;
     gap: 1.5rem;
     min-width: 0;
-    --allocation-consumption: #de7f45;
-    --allocation-saving: #498f85;
-    --allocation-investment: #4c719e;
-    --allocation-remaining: #e1e5eb;
   }
   .cashflow-allocation__overview { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
   .cashflow-allocation__overview > div { display: grid; gap: .375rem; min-width: 0; }
@@ -509,14 +505,14 @@
   .cashflow-allocation__split strong { font-size: clamp(1.5rem, 5.5vw, 2rem); }
   .cashflow-allocation__overview small { color: var(--muted); font-size: .75rem; word-break: keep-all; }
   .cashflow-allocation__chart { position: relative; height: 32px; }
-  .cashflow-allocation__track { display: flex; height: 100%; overflow: hidden; border-radius: 8px; background: var(--allocation-remaining); }
+  .cashflow-allocation__track { display: flex; height: 100%; overflow: hidden; border-radius: 8px; background: var(--data-remaining); }
   .cashflow-allocation__segment { flex: none; min-width: 0; transition: filter 160ms ease-out; }
   .cashflow-allocation__segment + .cashflow-allocation__segment { box-shadow: inset 1px 0 rgb(255 255 255 / 75%); }
   .cashflow-allocation__segment[data-active="true"] { filter: brightness(.8); box-shadow: inset 0 0 0 2px var(--ink); }
-  .cashflow-allocation--consumption { background-color: var(--allocation-consumption); }
-  .cashflow-allocation--saving { background-color: var(--allocation-saving); }
-  .cashflow-allocation--investment { background-color: var(--allocation-investment); }
-  .cashflow-allocation--remaining { background-color: var(--allocation-remaining); }
+  .cashflow-allocation--consumption { background-color: var(--data-consumption); }
+  .cashflow-allocation--saving { background-color: var(--data-saving); }
+  .cashflow-allocation--investment { background-color: var(--data-investment); }
+  .cashflow-allocation--remaining { background-color: var(--data-remaining); }
   .cashflow-metric { background: transparent; }
   .cashflow-allocation__income-marker { position: absolute; left: var(--income-position); top: -5px; bottom: -5px; border-left: 2px solid var(--ink); transform: translateX(-1px); }
   .cashflow-allocation__excess { position: absolute; inset: 0 0 0 var(--income-position); border: 2px solid var(--status-error); border-left: 0; border-radius: 0 8px 8px 0; pointer-events: none; }

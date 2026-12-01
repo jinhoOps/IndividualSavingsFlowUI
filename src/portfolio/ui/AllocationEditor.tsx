@@ -3,6 +3,7 @@ import { useAnimeScope } from '../../components/motion/useAnimeScope';
 import { createProductSpring, MOTION_DURATION } from '../../components/motion/tokens';
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { Button } from '../../components/common/Button';
+import { FieldError } from '../../components/common/FieldError';
 import { Surface } from '../../components/common/Surface';
 import { useMoneyInputGuard } from '../../components/common/useMoneyInputGuard';
 import { formatWonInput, parseWonInput } from '../../core/domain/moneyInput';
@@ -167,7 +168,7 @@ export function AllocationEditor({
   function renderAmountNotice(id: string, valueWon: number) {
     const notice = amountNotice(id, valueWon);
     return notice === null ? null : (
-      <span className="money-input-notice" id={guard.noticeId(id)} role="alert">{notice}</span>
+      <FieldError id={guard.noticeId(id)}>{notice}</FieldError>
     );
   }
 
@@ -346,7 +347,7 @@ export function AllocationEditor({
                   value={item.name}
                   onChange={(event) => onAction({ type: 'draft-name-changed', id: item.id, name: event.target.value, now: now() })}
                 />
-                {nameError ? <span className="portfolio-editor__field-error" id={nameErrorId}>{nameError}</span> : null}
+                {nameError ? <FieldError id={nameErrorId}>{nameError}</FieldError> : null}
               </label>
               <ClassificationEditor
                 id={item.id}

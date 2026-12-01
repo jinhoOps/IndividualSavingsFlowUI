@@ -183,6 +183,17 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 
 일반 텍스트와 버튼 레이블은 배경 대비 4.5:1 이상을 유지하고 hover·focus 상태도 확인합니다. 밝은 브랜드 색상을 작은 글자의 색이나 흰색 버튼 레이블의 배경으로 직접 사용하지 않습니다.
 
+### Status and Data
+
+| 의미 | 글자 | 옅은 배경 | 사용 |
+|---|---|---|---|
+| 안내 | `--status-info` | `--status-info-soft` | 지속되는 일반 상태 |
+| 완료 | `--status-success` | `--status-success-soft` | 사용자가 실행한 결과 |
+| 주의 | `--status-warning` | `--status-warning-soft` | 확인이 필요한 상태 |
+| 오류·위험 | `--status-error` | `--status-error-soft` | 실패, 되돌리기 어려운 행동 |
+
+눌린 면과 비활성 면은 `--sunken`을 사용합니다. 자금 구성은 화면과 무관하게 `--data-consumption`, `--data-saving`, `--data-investment`, `--data-remaining`을 사용합니다. 결과 카드 이미지는 기존 색을 유지하며 후속 계획에서 다룹니다.
+
 상태 색상은 텍스트, 아이콘 또는 레이블과 함께 사용합니다. 색상만으로 오류·경고·성공을 전달하지 않습니다.
 
 ## Typography
@@ -202,8 +213,11 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 | Title Medium | 18px | Bold | modal 및 하위 섹션 제목 |
 | Body | 16px | Regular | 기본 본문과 입력 |
 | Caption | 14px | Regular | 보조 설명, 단위와 상태 |
+| Micro | 12px | Regular | 축, 시각과 개수 같은 부가 정보. 본문·오류·행동 문구에는 쓰지 않음 |
 
 제목 크기는 공통 `--ui-title-size`, 핵심 결과 문장은 `--ui-result-size`를 사용합니다. 설정·복구 제목도 명시적인 크기·굵기·줄 높이를 가지며 브라우저 기본 스타일에 의존하지 않습니다. 한글 제목은 어절을 유지하고 균형 있게 줄바꿈합니다.
+
+글자 크기 눈금은 12·14·16·18·20·24·32px이며 반응형 제목만 `clamp()`를 사용합니다. 굵기는 400과 700만 사용합니다.
 
 임의의 글꼴 조합을 추가하지 않습니다. 숫자 강조에서도 의미 계층을 유지합니다.
 
@@ -263,10 +277,32 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 - `취소`와 `적용` 같은 결과 중심 문구를 사용합니다.
 - 모바일 safe area와 편집 내용을 가리지 않습니다.
 
+### Choosing a Component
+
+[UI Pattern Atlas](https://ui-pattern-atlas.pages.dev/)의 사용 조건을 ISF 컴포넌트에 맞춘 선택 기준입니다. 새 모양을 만들기 전에 이 표를 먼저 확인합니다.
+
+| 상황 | 사용 | 사용하지 않음 |
+|---|---|---|
+| 방금 실행한 가벼운 결과 | `Toast` | 놓치면 안 되는 오류, 결정이 필요한 상태 |
+| 원인이 사라질 때까지 유지되는 상태·실패 | `Notice` | 한 칸에만 해당하는 오류 |
+| 한 칸의 입력 오류 | `FieldError` + `aria-describedby` | 서버 장애 |
+| 같은 데이터의 기준 전환(2~5개, 짧은 이름) | `SegmentedControl` | 화면 이동, 다중 선택, 긴 이름 |
+| 즉시 적용되는 켜기·끄기 | switch | 제출해야 반영되는 선택 |
+| 편집·설정·미리보기 | `ResponsiveDialog` | 짧은 안내 |
+| 되돌릴 수 없는 행동의 확인 | confirmation dialog, 초기 focus는 취소 | 되돌릴 수 있거나 자주 반복하는 행동 |
+| 일부 사용자에게만 필요한 설명 | `InfoTip` | 작업에 꼭 필요한 정보 |
+| 금액을 정해진 단위로 조정 | `MoneyAdjustments` + 직접 입력 | 현재 선택 표시 |
+
+### Notice and Field Error
+
+- `Notice`는 아이콘과 문장으로 의미를 전달합니다. 오류만 `role="alert"`이고 나머지는 `role="status"`입니다.
+- `FieldError`는 해당 칸 바로 아래에서 고치는 방법을 알리고 control과 연결합니다.
+
 ### Toast Message
 
 - 최초 계획을 적용했을 때 한 번만 핵심 결과를 알립니다. 저축·투자 비중, 저축·투자가 없으면 남는 돈, 적자면 초과 금액을 말합니다. 이후 적용·재설정·복원에서는 표시하지 않으며 축하 애니메이션·배지를 쓰지 않습니다.
-- 모바일 고정 편집 바 위에 놓고 좌우 16px 여백 안에 표시합니다. 닫기 버튼은 44px 이상입니다.
+- 모바일 고정 편집 바 위에 놓고 좌우 16px 여백 안에 표시합니다.
+- `status` live region에서 알리고 닫기 버튼은 44px입니다. 읽거나 닫기 버튼에 focus가 있는 동안 사라지지 않으며 오류는 사용자가 닫을 때까지 유지합니다.
 - 사용자가 명시적으로 실행한 적용·백업·복원·import 결과와 오류를 비차단 방식으로 알립니다. 정상 자동 저장 성공은 상시 toast나 상태 문구로 반복하지 않습니다.
 - 해결을 위한 사용자 행동이 필요하면 구체적인 다음 단계를 포함합니다.
 
@@ -310,7 +346,8 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 ### Spacing
 
 - 기본 단위: 4px
-- 권장 간격: 4px, 8px, 14px, 24px, 32px
+- 간격 눈금: 4, 8, 12, 16, 20, 24, 32, 48px
+- 모서리 눈금: 8px(작은 요소), 12px(control), 16px(내부 묶음), 24px(surface), pill. 새 값을 추가하지 않습니다.
 - 주요 카드 내부 여백: 기본 24px, 모바일에서는 정보 밀도에 맞게 축소
 
 ### Reading Width
@@ -340,6 +377,35 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 | Floating | 제한된 shadow와 높은 z-index | modal, contextual Pending Bar, toast |
 
 gradient와 반투명 card를 기본 스타일로 사용하지 않습니다. 일반 요약 카드에는 floating shadow를 사용하지 않고, 하나의 시각화를 겹친 카드 테두리로 감싸지 않습니다. Main 수치 편집에는 눈에 보이는 편집 단서를 제공합니다.
+
+### Design Tokens
+
+- 색·상태·focus·z-index·control 크기는 [foundation](src/styles/app-foundation.css)의 토큰을 사용합니다. Tailwind 기본 색과 CSS 규칙 안의 raw hex를 쓰지 않습니다. 시각화 전용 색은 이름 있는 custom property로 선언합니다.
+- 정의되지 않은 변수는 fallback으로 가리지 않습니다.
+- [토큰 검사](tests/unit/styles/designTokens.test.ts)가 위 규칙, 글자 굵기와 상태 색 대비를 확인합니다. 눈금 밖 글자 크기와 모서리 수는 늘릴 수 없으며 정리하면 검사 예산도 낮춥니다.
+
+## UX Laws
+
+법칙은 아래 판단에만 사용하며 기능을 추가하는 근거로 단독 사용하지 않습니다. 남은 작업은 [도입 계획](docs/superpowers/plans/2026-12-01-ui-pattern-atlas-adoption.md)에서 관리합니다.
+
+| 법칙 | ISF 규칙 |
+|---|---|
+| 힉 · 선택 과부하 | 첫 선택은 적게 두고 추천 시작점을 제공하되 전체 목록으로 가는 길을 남긴다. |
+| 피츠 | 조작 영역은 44px 이상이다. 위험 행동은 주요 행동에 붙이거나 크게 만들지 않는다. |
+| 제이콥 | 관습을 바꾸려면 화면에서 확인한 불편이 있어야 한다. |
+| 폰 레스토프 | 화면마다 primary는 하나다. |
+| 피크엔드 | 흐름의 끝은 핵심 결과와 다음 행동으로 마친다. 축하 연출로 불편을 덮지 않는다. |
+| 자이가르닉 | 멈춘 작업이 실제로 있을 때만 남은 일을 보여준다. |
+| 밀러 | 긴 숫자와 목록은 뜻이 있는 묶음으로 읽게 하고 필요한 항목을 숨기지 않는다. |
+| 도허티 | 직접 누른 행동은 400ms 안에 반응한다. 저장 확정 전에는 완료로 표시하지 않는다. |
+| 테슬러 | 시스템이 계산할 수 있는 것은 계산하고 사용자가 고칠 길을 남긴다. |
+| 심미적 사용성 | 정돈된 모양을 사용성 검증의 대체로 삼지 않는다. |
+| 점진적 공개 | 세부 조건은 접고 핵심 결과·비용·위험은 숨기지 않는다. |
+| 근접성 · 공통 영역 | 묶음 안 간격을 묶음 사이보다 좁게 둔다. 여백으로 충분하면 상자를 더하지 않는다. |
+| 유사성 | 같은 기능은 같은 컴포넌트, 같은 의미는 같은 색을 쓴다. |
+| 계열 위치 | 고유한 순서가 없을 때만 중요한 항목을 처음과 끝에 둔다. |
+| 포스텔 | 정확히 해석할 수 있는 입력만 너그럽게 받고 모호하면 이전 값을 지킨다. |
+| 파킨슨 | 단계 범위를 분명히 한다. 측정하지 않은 소요 시간이나 카운트다운으로 압박하지 않는다. |
 
 ## Responsive Behavior
 

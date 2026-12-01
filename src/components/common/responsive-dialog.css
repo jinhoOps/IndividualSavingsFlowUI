@@ -81,7 +81,7 @@
   width: clamp(4.5rem, 22vw, 6.5rem);
   height: .25rem;
   border-radius: 999px;
-  background: var(--line-strong, var(--line));
+  background: var(--line-strong);
   content: '';
   transform: translateX(-50%);
 }
@@ -98,7 +98,7 @@
 
 .responsive-dialog__heading { min-width: 0; text-align: center; }
 .responsive-dialog__heading h2 { margin: 0; font-size: 1.125rem; line-height: 1.35; }
-.responsive-dialog__eyebrow { margin: 0 0 .25rem; color: var(--ink-muted); font-size: .8125rem; font-weight: 700; }
+.responsive-dialog__eyebrow { margin: 0 0 .25rem; color: var(--muted); font-size: .8125rem; font-weight: 700; }
 
 .responsive-dialog__icon-button,
 .responsive-dialog__header-spacer {
@@ -116,8 +116,8 @@
   cursor: pointer;
 }
 
-.responsive-dialog__icon-button:hover { background: var(--panel-muted, rgb(0 0 0 / 5%)); }
-.responsive-dialog__icon-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.responsive-dialog__icon-button:hover { background: var(--sunken); }
+.responsive-dialog__icon-button:focus-visible { outline: 3px solid var(--tone-accent); outline-offset: 2px; }
 
 .responsive-dialog__context { grid-area: context; }
 .responsive-dialog__status { grid-area: status; }

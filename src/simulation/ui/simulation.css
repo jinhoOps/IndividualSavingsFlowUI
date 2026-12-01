@@ -320,7 +320,7 @@
 }
 
 .growth-chart__legend-savings {
-  border-top: 2px dashed #8a9693;
+  border-top: 2px dashed var(--data-reference);
 }
 
 .growth-chart__canvas {
@@ -363,7 +363,7 @@
 
 .growth-chart__savings {
   fill: none;
-  stroke: #8a9693;
+  stroke: var(--data-reference);
   stroke-width: 2;
   stroke-dasharray: 7 7;
 }
@@ -393,7 +393,7 @@
 }
 
 .growth-chart__marker + .growth-chart__marker {
-  stroke: #74817e;
+  stroke: var(--data-reference-strong);
 }
 
 .growth-chart__tooltip {
@@ -490,7 +490,7 @@
 .growth-chart__details dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem 1rem; margin: 1rem 0 0; }
 .growth-chart__details dl > div { min-width: 0; }
 .growth-chart__details dt { color: var(--muted); font-size: .75rem; }
-.growth-chart__details dd { margin: .25rem 0 0; font-size: clamp(.75rem, 3.3vw, .9rem); font-weight: 600; white-space: nowrap; }
+.growth-chart__details dd { margin: .25rem 0 0; font-size: clamp(.75rem, 3.3vw, .9rem); font-weight: 700; white-space: nowrap; }
 
 @media (max-width: 767px) {
   .growth-chart svg { touch-action: pan-y pinch-zoom; }
@@ -664,7 +664,7 @@
 
 .simulation-setting-block label {
   font-size: .875rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 24px;
 }
 
@@ -672,7 +672,7 @@
   width: 100%;
   min-height: 48px;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }

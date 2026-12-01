@@ -1,5 +1,6 @@
 import { Button } from '../../components/common/Button';
 import {useEffect,useLayoutEffect,useRef,type MutableRefObject} from 'react';
+import {SegmentedControl} from '../../components/common/SegmentedControl';
 import {ResponsiveDialogLayout} from '../../components/common/ResponsiveDialogLayout';
 import type {LoungeNotification} from '../domain/notifications';
 import type {LoungeNotifications} from './useLoungeNotifications';
@@ -27,9 +28,8 @@ export function NotificationInbox({notifications,onClose,onOpen,position,error,o
   },[position]);
   const pending=opening || notifications.writing;
   return <ResponsiveDialogLayout title="알림함" titleId="lounge-notification-title" onClose={onClose} layout="preview"
-    context={<div className="community-inbox-tools"><div className="lounge-tabs" aria-label="알림 범위">
-      <button aria-pressed={!notifications.unreadOnly} disabled={pending} onClick={()=>notifications.changeFilter(false)}>전체</button>
-      <button aria-pressed={notifications.unreadOnly} disabled={pending} onClick={()=>notifications.changeFilter(true)}>읽지 않음</button></div>
+    context={<div className="community-inbox-tools"><SegmentedControl label="알림 범위" value={notifications.unreadOnly?'unread':'all'} disabled={pending}
+      options={[{value:'all',label:'전체'},{value:'unread',label:'읽지 않음'}]} onChange={value=>notifications.changeFilter(value==='unread')}/>
       <button className="community-text-action" disabled={pending || !notifications.unreadCount} onClick={()=>void notifications.markAllRead()}>모두 읽음</button></div>}
     status={error || notifications.error?<p role="alert">{error || notifications.error}</p>:undefined}
     footer={<div className="community-inbox-footer"><span>최대 30일 · 최근 100개</span>
