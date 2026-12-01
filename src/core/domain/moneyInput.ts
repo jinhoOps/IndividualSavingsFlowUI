@@ -25,6 +25,21 @@ export function formatWonInput(valueWon: number, options: MoneyInputOptions = {}
   return new Intl.NumberFormat('ko-KR').format(valueWon);
 }
 
+/** Reads an amount of 1만 원 or more exactly, such as `1억 2,000만 원`. Smaller amounts need no reading. */
+export function formatWonReading(valueWon: number): string | null {
+  if (!Number.isSafeInteger(valueWon) || valueWon < 10_000) return null;
+  const parts: string[] = [];
+  let remaining = valueWon;
+  for (const [unit, label] of [[1_000_000_000_000, '조'], [100_000_000, '억'], [10_000, '만']] as const) {
+    const amount = Math.floor(remaining / unit);
+    if (amount > 0) parts.push(`${new Intl.NumberFormat('ko-KR').format(amount)}${label}`);
+    remaining %= unit;
+  }
+  return remaining === 0
+    ? `${parts.join(' ')} 원`
+    : `${parts.join(' ')} ${new Intl.NumberFormat('ko-KR').format(remaining)}원`;
+}
+
 export interface NormalizedMoneyEdit {
   valueWon: number;
   displayValue: string;

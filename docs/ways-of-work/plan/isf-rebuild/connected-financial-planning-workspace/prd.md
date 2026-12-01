@@ -393,7 +393,7 @@ Simulation과 Portfolio는 workspace 안의 최신 Main을 읽기 전용으로 �
 
 2026-09-22 사용자 요청에 따라 공유 이미지의 500MB 운영 예산, 자동 삭제, 필요 시 신규 링크의 24시간 보관 전환을 [저장 예산 설계](../../../../superpowers/specs/2026-09-22-result-card-storage-budget-design.md)와 [실행 계획](../../../../superpowers/plans/2026-09-22-result-card-storage-budget.md)으로 제안했다. 같은 날 사용자가 운영 적용까지 승인해 파일당 1MB·예약 400MB·기본 48시간 정책과 함수·Cron을 적용했다. 삭제 실패·미완결 업로드는 용량에 포함하며, workspace 계약은 변경하지 않는다. 실제 검증 범위와 시간 경과 관찰은 [운영 기록](../../../../superpowers/evidence/2026-09-22-result-card-storage-budget.md)을 따른다.
 
-2026-11-30 체험·VoC 배포 뒤의 우선순위는 [수요 검증 마무리와 UX 법칙 적용 계획](../../../../superpowers/plans/2026-11-30-demand-validation-and-ux-laws.md)을 따른다. 같은 날 사용자가 0~2단계(운영 VoC 적용, 입력 안전성, 로그인 전환 위계)를 승인했다. 3~4단계는 미승인 제안이며, 통장 쪼개기 흐름도는 VoC 판정과 별도 spec 승인 전에는 구현 범위가 아니다.
+2026-11-30 체험·VoC 배포 뒤의 우선순위는 [수요 검증 마무리와 UX 법칙 적용 계획](../../../../superpowers/plans/2026-11-30-demand-validation-and-ux-laws.md)을 따른다. 같은 날 사용자가 0~2단계(운영 VoC 적용, 입력 안전성, 로그인 전환 위계)를 승인했다. 2026-12-01 사용자 요청으로 3단계(큰 숫자와 긴 목록 읽기)를 구현했다. 4단계는 미승인 제안이며, 통장 쪼개기 흐름도는 VoC 판정과 별도 spec 승인 전에는 구현 범위가 아니다.
 
 ## 13. Success Signals
 

@@ -65,7 +65,9 @@
   grid-column: 1 / -1;
 }
 
-.simulation-principal-adjustments { grid-column: 1 / -1; }
+.simulation-principal-adjustments,
+.simulation-onboarding-step form .money-reading,
+.simulation-onboarding-step form .money-input-notice { grid-column: 1 / -1; }
 
 .simulation-onboarding-step > .ui-button {
   margin-top: 1.5rem;

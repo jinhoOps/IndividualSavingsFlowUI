@@ -8,6 +8,8 @@ type AllocationId = 'consumption' | 'remaining' | 'saving' | 'investment';
 export interface CashflowSummaryProps {
   summary: CashflowTotals;
   onExpense?(opener: HTMLElement): void;
+  /** Replaces the default expense hint while the assistant has unfinished answers. */
+  expenseHint?: string;
   onRemaining?(opener: HTMLElement): void;
   onEditAmount?(field: 'monthlySavingWon' | 'monthlyInvestmentWon', opener: HTMLElement): void;
   selection?: {
@@ -19,7 +21,7 @@ export interface CashflowSummaryProps {
   };
 }
 
-export function CashflowSummary({ summary, selection, onExpense, onRemaining, onEditAmount }: CashflowSummaryProps) {
+export function CashflowSummary({ summary, selection, onExpense, expenseHint, onRemaining, onEditAmount }: CashflowSummaryProps) {
   const rows = [
     { id: 'consumption' as const, label: '월 지출', chartLabel: '지출', valueWon: summary.consumptionWon,
       context: `주거 ${formatDashboardWon(summary.housingWon)} · 생활 ${formatDashboardWon(summary.livingWon)}` },
@@ -33,6 +35,7 @@ export function CashflowSummary({ summary, selection, onExpense, onRemaining, on
     <section className="cashflow-summary" aria-label="월간 핵심 수치">
       {rows.map((row) => (
         <MetricRow key={row.id} {...row} incomeWon={summary.incomeWon} selection={selection}
+          assistantHint={row.id === 'consumption' ? expenseHint : undefined}
           onEdit={onEditAmount && (row.id === 'saving' || row.id === 'investment') ? opener => onEditAmount(row.id === 'saving' ? 'monthlySavingWon' : 'monthlyInvestmentWon', opener) : undefined}
           onAssistant={row.id === 'consumption' ? onExpense : row.id === 'remaining' ? onRemaining : undefined} />
       ))}
@@ -48,11 +51,12 @@ interface MetricRowProps {
   incomeWon: number;
   context?: string;
   selection?: CashflowSummaryProps['selection'];
+  assistantHint?: string;
   onAssistant?: CashflowSummaryProps['onExpense'];
   onEdit?: CashflowSummaryProps['onExpense'];
 }
 
-function MetricRow({ id, label, chartLabel, valueWon, incomeWon, context, selection, onAssistant, onEdit }: MetricRowProps) {
+function MetricRow({ id, label, chartLabel, valueWon, incomeWon, context, selection, assistantHint, onAssistant, onEdit }: MetricRowProps) {
   const contextId = useId();
   const onValueAction = onAssistant ?? onEdit;
   const percentage = incomeWon > 0 ? `${(valueWon / incomeWon * 100).toFixed(1)}%` : '—';
@@ -83,9 +87,9 @@ function MetricRow({ id, label, chartLabel, valueWon, incomeWon, context, select
         >{content}</button>
       ) : <div className="cashflow-metric__inspect">{content}</div>}
       {onValueAction ? <>
-        <button type="button" className="cashflow-metric__assistant" data-return-focus-id={id} aria-label={`${onEdit ? label + ' 금액 편집' : id === 'consumption' ? '지출 계산 도우미' : '남는 돈 분배 도우미'} · 현재 ${formatDashboardWon(valueWon)}`} onClick={event => onValueAction(event.currentTarget)}>
+        <button type="button" className="cashflow-metric__assistant" data-return-focus-id={id} aria-label={`${onEdit ? label + ' 금액 편집' : id === 'consumption' ? '지출 계산 도우미' : '남는 돈 분배 도우미'} · 현재 ${formatDashboardWon(valueWon)}${assistantHint ? ` · ${assistantHint}` : ''}`} onClick={event => onValueAction(event.currentTarget)}>
           <strong className="cashflow-metric__value"><AnimatedMetricValue valueWon={valueWon} /></strong>
-          <span className="cashflow-metric__assistant-hint">{onEdit ? '금액 편집' : id === 'consumption' ? '항목별로 계산' : valueWon > 0 ? '저축·투자에 나누기' : '배분 상태 확인'}</span>
+          <span className="cashflow-metric__assistant-hint">{onEdit ? '금액 편집' : id === 'consumption' ? assistantHint ?? '항목별로 계산' : valueWon > 0 ? '저축·투자에 나누기' : '배분 상태 확인'}</span>
         </button>
         {context ? <small id={contextId} className="cashflow-metric__context">{context}</small> : null}
       </> : null}

@@ -1,8 +1,12 @@
 import {describe, expect, it} from 'vitest';
-import {addLoanMonths, calculateLoanSchedule, loanPlanMonthTotals, parseHousingLoan, parseHousingLoanPlan, type HousingLoan, LOAN_METHODS} from '../../../src/main/domain/housingLoan';
+import {addLoanMonths, calculateLoanSchedule, formatLoanPeriod, loanPlanMonthTotals, parseHousingLoan, parseHousingLoanPlan, type HousingLoan, LOAN_METHODS} from '../../../src/main/domain/housingLoan';
 
 const loan: HousingLoan = {id: 'home', name: '주택담보대출', method: 'equal-payment', basis: 'new', principalWon: 100_000_000,
   annualRateBps: 400, rateType: 'fixed', months: 120, graceMonths: 0, firstPaymentMonth: '2026-09'};
+describe('formatLoanPeriod', () => {
+  it.each([[360, '360개월 · 30년'], [18, '18개월 · 1년 6개월'], [12, '12개월 · 1년'], [11, null], [0, null], [601, null], [12.5, null], [Number.NaN, null]])(
+    'reads %s months', (months, expected) => expect(formatLoanPeriod(months)).toBe(expected));
+});
 describe('monthly housing-loan estimates', () => {
   it('matches independent first-payment examples and conserves all principal for each method', () => {
     for (const [method, expected] of [['equal-payment', 1012451], ['equal-principal', 1166666], ['bullet', 333333]] as const) {

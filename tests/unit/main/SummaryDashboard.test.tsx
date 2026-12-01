@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MainData } from '../../../src/main/domain/model';
+import { createExpenseDraft, EXPENSE_ITEMS } from '../../../src/main/domain/expenseAssistant';
 import { SummaryDashboard, type SummaryDashboardProps } from '../../../src/main/ui/dashboard/SummaryDashboard';
 
 const animeMocks = vi.hoisted(() => {
@@ -601,6 +602,17 @@ describe('amount editing shortcuts', () => {
       await waitFor(() => expect(opener).toHaveFocus());
     }
   });
+  it.each([[0, '항목별로 계산'], [5, '이어서 계산 (5/13)'], [13, '항목별로 계산']])(
+    'offers to resume only an unfinished expense draft (%i answers)', async (answered, hint) => {
+      const assistantDraft = createExpenseDraft(1);
+      for (const { id } of EXPENSE_ITEMS.slice(0, answered)) assistantDraft.answers[id] = { amountWon: 0, period: 'month' };
+      render(<SummaryDashboard applied={appliedData} draft={appliedData} dirty={false} issues={[]} saveStatus="saved"
+        onDraftChange={vi.fn()} onApply={vi.fn()} onCancel={vi.fn()}
+        expenseRepository={{ load: () => ({ schemaVersion: 1, draft: assistantDraft, lastApplied: null }), save: vi.fn() }} />);
+      const opener = screen.getByRole('button', { name: /^지출 계산 도우미 · 현재 180만 원/ });
+      await waitFor(() => expect(opener).toHaveTextContent(hint));
+      if (answered === 5) expect(opener).toHaveAccessibleName('지출 계산 도우미 · 현재 180만 원 · 이어서 계산 (5/13)');
+    });
   it('can edit zero savings and investment amounts', async () => {
     const zero = {...appliedData, monthlySavingWon: 0, monthlyInvestmentWon: 0};
     render(<SummaryDashboard applied={zero} draft={zero} dirty={false} issues={[]} saveStatus="saved"

@@ -1773,6 +1773,29 @@ test('월 자금 계획 편집은 편집 중인 금액의 빠른 조정만 표�
   await expect(fields.nth(1).locator('.money-field__adjustments')).toBeVisible();
 });
 
+test('금액 칸에 초점이 있어도 모바일 편집 시트를 한 번에 닫고 행 높이를 유지한다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript((fixture) => {
+    localStorage.setItem('isf-workspace-v5', JSON.stringify(fixture));
+  }, appliedWorkspaceV5);
+  await page.goto('apps/main/');
+  await page.getByRole('button', { name: '월 금액 편집' }).click();
+  const sheet = page.getByRole('dialog', { name: '월 자금 계획 편집' });
+  await expectDialogMotionSettled(sheet);
+  const rows = await sheet.locator('.money-field').evaluateAll(fields => fields.map(field => field.getBoundingClientRect().height));
+  expect(Math.max(...rows)).toBeLessThanOrEqual(69);
+  await expect(sheet.getByLabel('월 실수령액')).toHaveAccessibleDescription(/만 원$/);
+
+  await sheet.getByLabel('월 투자액').focus();
+  const close = sheet.getByRole('button', { name: '닫기', exact: true });
+  const box = (await close.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  expect((await close.boundingBox())!.y).toBeCloseTo(box.y, 0);
+  await page.mouse.up();
+  await expect(sheet).not.toBeVisible();
+});
+
 for (const width of [390, 767, 768, 1280]) {
   test(`saving and investment amounts open their editor field at ${width}px`, async ({page}) => {
     const height = width === 768 ? 1024 : width === 1280 ? 900 : 844;

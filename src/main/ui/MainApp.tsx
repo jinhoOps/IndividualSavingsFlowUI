@@ -4,11 +4,13 @@ import { useReducedMotion } from '../../components/motion/useReducedMotion';
 import { AccountManagementContext } from '../../auth/AccountManagementContext';
 import { AppContentFrame } from '../../components/common/AppContentFrame';
 import { AppShell } from '../../components/common/AppShell';
+import { Toast } from '../../components/common/Toast';
 import type { MainState } from '../application/mainReducer';
 import {
   buildMainViewModel,
 } from '../application/mainViewModel';
 import { calculateCashflow } from '../domain/cashflow';
+import { calculateCashflowInsight } from '../domain/cashflowInsight';
 import type { MainData } from '../domain/model';
 import { BrowserMainRepository, type MainRepository } from '../infrastructure/mainRepository';
 import { appPath } from '../../journey/routes';
@@ -219,8 +221,20 @@ export function MainApp({
         expenseRepository={repository.expenseAssistant}
         onExpenseApplied={plan.acceptAppliedData}
       />
+      {plan.firstPlan === null ? null : (
+        <Toast message={firstPlanMessage(plan.firstPlan)} duration={5_000} onClose={plan.dismissFirstPlan} />
+      )}
     </AppShell>
   );
+}
+
+/** States the key result of the first plan without judging it. */
+function firstPlanMessage(data: MainData): string {
+  const { deficitWon, remainingWon } = calculateCashflow(data);
+  if (deficitWon > 0) return `첫 계획을 저장했어요. 배분이 수입보다 ${formatDashboardWon(deficitWon)} 많아요`;
+  const percentage = calculateCashflowInsight(data).savingsInvestmentPercentage;
+  if (percentage === null || percentage < 0.05) return `첫 계획을 완성했어요. 매달 ${formatDashboardWon(remainingWon)} 남아요`;
+  return `저축·투자 비중 ${percentage.toFixed(1)}%로 첫 계획을 완성했어요`;
 }
 
 function consumeEditIntent(): keyof MainData | undefined {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { editMoney, parsePercentText, parseWonText } from '../../../src/core/domain/moneyInput';
+import { editMoney, formatWonReading, parsePercentText, parseWonText } from '../../../src/core/domain/moneyInput';
 
 describe('parseWonText', () => {
   it.each([
@@ -51,4 +51,22 @@ describe('parsePercentText', () => {
   it.each([['25%', '25'], [' 25 ', '25'], ['25.5 %', '25.5'], ['２５％', '25'], ['2 5', '2 5'], ['', '']])('%s', (raw, expected) => {
     expect(parsePercentText(raw)).toBe(expected);
   });
+});
+
+describe('formatWonReading', () => {
+  it.each([
+    [10_000, '1만 원'],
+    [3_500_000, '350만 원'],
+    [12_345_678, '1,234만 5,678원'],
+    [100_000_000, '1억 원'],
+    [120_000_000, '1억 2,000만 원'],
+    [100_005_000, '1억 5,000원'],
+    [1_000_200_000_000, '1조 2억 원'],
+  ])('reads %i exactly', (valueWon, expected) => {
+    expect(formatWonReading(valueWon)).toBe(expected);
+    if (valueWon < 1_000_000_000_000) expect(parseWonText(expected)).toBe(valueWon);
+  });
+
+  it.each([0, 9_999, -10_000, 10_000.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])(
+    'leaves %d without a reading', valueWon => expect(formatWonReading(valueWon)).toBeNull());
 });

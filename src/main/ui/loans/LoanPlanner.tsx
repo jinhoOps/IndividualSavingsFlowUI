@@ -4,7 +4,7 @@ import {ResponsiveDialogActionRow, ResponsiveDialogLayout} from '../../../compon
 import {useUncommittedInput} from '../../../auth/useUncommittedInput';
 import {Button} from '../common/Button';
 import {MoneyField} from '../common/MoneyField';
-import {calculateLoanSchedule, currentLoanMonth, loanPlanMonthTotals, LOAN_METHOD_LABELS, LOAN_METHODS, parseHousingLoan, type HousingLoan, type HousingLoanPlan} from '../../domain/housingLoan';
+import {calculateLoanSchedule, currentLoanMonth, formatLoanPeriod, loanPlanMonthTotals, LOAN_METHOD_LABELS, LOAN_METHODS, parseHousingLoan, type HousingLoan, type HousingLoanPlan} from '../../domain/housingLoan';
 import {LoanChartLegend, LoanMethodDiagram, LoanRepaymentChart, LOAN_METHOD_HINTS} from './LoanRepaymentChart';
 import './loans.css';
 
@@ -98,7 +98,8 @@ export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChan
           <div className="loan-field-pair"><label>연 금리 (%)<input type="number" min="0" max="100" step="0.01" defaultValue={editing.annualRateBps / 100}
             onChange={event => { const rate = event.target.value; const n = Number(rate); setInvalidNumber(rate === '' || !Number.isFinite(n) || n < 0 || n > 100 || Math.abs(n * 100 - Math.round(n * 100)) > 1e-8); if (rate !== '' && Number.isFinite(n)) patch({annualRateBps: Math.round(n * 100)}); }} /></label>
             <label>금리 유형<select value={editing.rateType} onChange={event => patch({rateType: event.target.value as HousingLoan['rateType']})}><option value="fixed">고정금리</option><option value="variable">변동금리</option></select></label></div>
-          <div className="loan-field-pair"><label>{editing.basis === 'remaining' ? '남은 기간 (개월)' : '전체 기간 (개월)'}<input type="number" min="1" max="600" value={editing.months || ''} onChange={event => patch({months: Number(event.target.value)})} /></label>
+          <div className="loan-field-pair"><div className="loan-period"><label>{editing.basis === 'remaining' ? '남은 기간 (개월)' : '전체 기간 (개월)'}<input type="number" min="1" max="600" value={editing.months || ''} aria-describedby="loan-period-reading" onChange={event => patch({months: Number(event.target.value)})} /></label>
+              <small id="loan-period-reading">{formatLoanPeriod(editing.months)}</small></div>
             <label>{editing.basis === 'remaining' ? '다음 납입월' : '첫 납입월'}<input type="month" value={editing.firstPaymentMonth} min="1900-01" max="9950-01" onChange={event => patch({firstPaymentMonth: event.target.value})} /></label></div>
           {editing.method !== 'bullet' && <label>이자만 내는 남은 거치기간 (개월)<input type="number" min="0" max={Math.max(0, editing.months - 1)} value={editing.graceMonths} onChange={event => patch({graceMonths: event.target.value === '' ? -1 : Number(event.target.value)})} /><small>전체/남은 기간에 포함돼요. 거치가 없으면 0개월.</small></label>}
           <p className="loan-note">{editing.basis === 'remaining' ? '현재 잔액을 남은 기간으로 재산정한 월 단위 예상이에요. ' : '매월 한 번 납입하는 예상이에요. '}{editing.rateType === 'variable' ? '변동금리는 현재 금리가 유지된다고 가정해요.' : '실제 청구액은 일수·반올림에 따라 달라질 수 있어요.'}</p>

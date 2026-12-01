@@ -28,7 +28,9 @@
 .loan-fields legend { font-size: .875rem; font-weight: 600; margin-bottom: .4rem; }
 .loan-choice { display: flex; gap: 1rem; flex-wrap: wrap; }
 .loan-choice label { display: flex; flex-direction: row; align-items: center; min-height: 44px; }
-.loan-field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+.loan-field-pair { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: .85rem; }
+.loan-period { display: grid; gap: .25rem; min-width: 0; }
+.loan-period small { min-height: 1.125rem; font-size: .75rem; line-height: 1.125rem; }
 .loan-fields .money-field__input-row input { text-align: right; }
 .loan-summary { margin: 1.3rem 0; display: grid; gap: .5rem; }
 .loan-summary > span { color: var(--muted); font-size: .85rem; }

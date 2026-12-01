@@ -4,12 +4,13 @@ import {LoanPlanner} from '../loans/LoanPlanner';
 import {loanPlanMonthTotals, type HousingLoanPlan} from '../../domain/housingLoan';
 import { AccountProductBoundary } from '../../../auth/AccountManagementContext';
 import { MoneyAdjustments } from '../../../components/common/MoneyAdjustments';
+import { MoneyReading } from '../../../components/common/MoneyReading';
 import { MONEY_INPUT_NOTICE, useMoneyInputGuard } from '../../../components/common/useMoneyInputGuard';
 import { SegmentedControl } from '../../../components/common/SegmentedControl';
 import { ResponsiveDialog, type DialogCloseReason } from '../../../components/common/ResponsiveDialog';
 import { ResponsiveDialogActionRow, ResponsiveDialogLayout } from '../../../components/common/ResponsiveDialogLayout';
 import { AccountDraftContext, AccountWriteRecoveryContext, useAccountRecovery, useInitialRecovery } from '../../../auth/AccountDraftContext';
-import { createExpenseDraft, expenseAnswersComplete, expenseTotals, EXPENSE_ITEMS, parseExpenseDraft, type ExpenseAssistantDraft } from '../../domain/expenseAssistant';
+import { createExpenseDraft, expenseAnsweredCount, expenseAnswersComplete, expenseGroupTotals, expenseTotals, EXPENSE_ITEMS, parseExpenseDraft, type ExpenseAssistantDraft } from '../../domain/expenseAssistant';
 import type { MainData } from '../../domain/model';
 import { formatWonInput } from '../../domain/money';
 import type { ExpenseAssistantRepository } from '../../infrastructure/expenseAssistantRepository';
@@ -61,7 +62,8 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
   useEffect(() => { setPeriod(item ? draft.answers[item.id]?.period ?? 'month' : 'month'); }, [draft.step]);
   const totals = expenseTotals(draft.answers, draft.housingLoans);
   const loanTotals = draft.housingLoans ? loanPlanMonthTotals(draft.housingLoans) : null;
-  const answered = EXPENSE_ITEMS.filter(({ id }) => draft.answers[id] !== null || (id === 'housingInterest' && draft.housingLoans)).length;
+  const groupTotals = expenseGroupTotals(draft.answers, draft.housingLoans);
+  const answered = expenseAnsweredCount(draft.answers, draft.housingLoans);
 
   useLayoutEffect(() => {
     if (!loanOpen && loanWasOpen.current) {
@@ -200,7 +202,7 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
           <label className="sr-only" htmlFor="expense-answer">{item.label} 금액</label>
           <div className="expense-assistant__amount">
             <input id="expense-answer" type="text" inputMode="numeric" autoComplete="off" placeholder="0" disabled={busy || !!initial.error}
-              value={answer === null ? '' : formatWonInput(answer.amountWon, { zeroDisplay: 'zero' })} aria-describedby={`expense-question-hint${'example' in item ? ' expense-question-example' : ''} expense-input-note`} aria-invalid={!!error}
+              value={answer === null ? '' : formatWonInput(answer.amountWon, { zeroDisplay: 'zero' })} aria-describedby={`expense-question-hint${'example' in item ? ' expense-question-example' : ''} expense-amount-reading expense-input-note`} aria-invalid={!!error}
               {...guard.bind(item.id, {
                 displayValue: answer === null ? '' : formatWonInput(answer.amountWon, { zeroDisplay: 'zero' }),
                 options: { zeroDisplay: 'zero' },
@@ -212,6 +214,7 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
               })} />
             <span aria-hidden="true">원</span>
           </div>
+          <MoneyReading id="expense-amount-reading" className="expense-assistant__reading" valueWon={answer?.amountWon ?? 0} />
           <p className="expense-assistant__hint" id="expense-input-note">{answer?.period === 'year' ? `월평균 약 ${formatDashboardWon(Math.round(answer.amountWon / 12))}으로 계산해요.` : '최근 몇 달의 평균을 떠올려보세요.'}</p>
           <MoneyAdjustments className="expense-assistant__adjustments" disabled={busy || !!initial.error}
             isAdjustmentDisabled={(deltaWon) => (deltaWon < 0 && !answer?.amountWon)
@@ -229,12 +232,15 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
           {draft.housingLoans && <p className="expense-assistant__hint">대출 적용 월: {draft.housingLoans.month}. 월세·기타 주거비에 대출을 합쳐 적었다면 해당 금액을 빼주세요.</p>}
           {!!loanTotals?.maturityWon && <div className="loan-maturity"><span>만기 원금 {formatDashboardWon(loanTotals.maturityWon)} 별도 필요<br />정기 지출과 합계 {formatDashboardWon((totals?.totalWon ?? 0) + loanTotals.maturityWon)}</span></div>}
           <div className="expense-assistant__review">
-            {EXPENSE_ITEMS.map(entry => {
+            {([['fixed', '고정비', groupTotals?.fixedWon], ['variable', '변동비', groupTotals?.variableWon]] as const).map(([group, label, subtotalWon]) => <section key={group} aria-labelledby={`expense-group-${group}`}>
+            <div className="expense-assistant__group"><h4 id={`expense-group-${group}`}>{label}</h4>{subtotalWon !== undefined && <span>월 {formatDashboardWon(subtotalWon)}</span>}</div>
+            {EXPENSE_ITEMS.filter(entry => entry.group === group).map(entry => {
               const value = draft.answers[entry.id];
               return <button key={entry.id} ref={entry.id === 'housingInterest' ? loanEntryRef : undefined} type="button" disabled={busy} aria-label={`${entry.label} 답변 수정`} onClick={() => {
                 setReturnToReview(true); setError(''); setDraft({ ...draft, step: entry.id, updatedAt: Date.now() });
               }}><span>{entry.id === 'housingInterest' && draft.housingLoans ? '주거 대출 납입액' : entry.label}</span><span>{entry.id === 'housingInterest' && loanTotals ? formatDashboardWon(loanTotals.regularWon) : value === null ? '답변하기' : `${value.period === 'year' ? '연 ' : '월 '}${formatDashboardWon(value.amountWon)}`}</span></button>;
             })}
+            </section>)}
           </div>
         </>}
       </div>

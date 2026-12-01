@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {createExpenseDraft,expenseTotals,expenseAnswersComplete,parseExpenseAssistant,parseExpenseDraft,EXPENSE_ITEMS} from '../../../src/main/domain/expenseAssistant';
+import {createExpenseDraft,expenseAnsweredCount,expenseGroupTotals,expenseTotals,expenseAnswersComplete,parseExpenseAssistant,parseExpenseDraft,EXPENSE_ITEMS} from '../../../src/main/domain/expenseAssistant';
 import {withExpenseDraft,createExpenseAssistantRepository} from '../../../src/main/infrastructure/expenseAssistantRepository';
 import {BrowserMainRepository} from '../../../src/main/infrastructure/mainRepository';
 import {BrowserWorkspaceRepository} from '../../../src/workspace/infrastructure/workspaceRepository';
@@ -51,6 +51,36 @@ describe('expense answers and Main replacement',()=>{
     draft.answers.food={amountWon:6,period:'year'};
     expect(expenseAnswersComplete(draft.answers)).toBe(true);
     expect(expenseTotals(draft.answers)).toEqual({housingWon:1,livingWon:1,totalWon:2});
+  });
+  it('splits the same total into fixed and variable subtotals, including loans and rounding',()=>{
+    const draft=completed();
+    expect(expenseGroupTotals(draft.answers)).toEqual({fixedWon:800000,variableWon:700000});
+    const plan: HousingLoanPlan={month:'2026-09',paymentOverrideWon:500000,loans:[{id:'home',name:'집',method:'bullet',basis:'remaining',
+      principalWon:100000000,annualRateBps:400,rateType:'fixed',months:24,graceMonths:0,firstPaymentMonth:'2026-09'}]};
+    draft.answers.housingInterest={amountWon:900000,period:'month'};
+    expect(expenseGroupTotals(draft.answers,plan)).toEqual({fixedWon:1300000,variableWon:700000});
+
+    const rounded=createExpenseDraft(1000);
+    expect(expenseGroupTotals(rounded.answers)).toEqual({fixedWon:0,variableWon:0});
+    rounded.answers.rent={amountWon:6,period:'year'};
+    rounded.answers.insurance={amountWon:6,period:'year'};
+    expect(expenseGroupTotals(rounded.answers)).toEqual({fixedWon:2,variableWon:0});
+    rounded.answers.rent.amountWon=5;rounded.answers.insurance.amountWon=5;rounded.answers.food={amountWon:1,period:'year'};
+    const groups=expenseGroupTotals(rounded.answers)!;
+    expect(groups.fixedWon+groups.variableWon).toBe(expenseTotals(rounded.answers)!.totalWon);
+    expect(Math.min(groups.fixedWon,groups.variableWon)).toBeGreaterThanOrEqual(0);
+    rounded.answers.rent.amountWon=Number.MAX_SAFE_INTEGER;rounded.answers.rent.period='month';rounded.answers.food.amountWon=Number.MAX_SAFE_INTEGER;
+    expect(expenseGroupTotals(rounded.answers)).toBeNull();
+  });
+  it('counts saved answers, with a loan plan standing in for the interest answer',()=>{
+    const draft=createExpenseDraft(1000);
+    expect(expenseAnsweredCount(draft.answers)).toBe(0);
+    draft.answers.rent={amountWon:0,period:'month'};
+    expect(expenseAnsweredCount(draft.answers,null)).toBe(1);
+    const plan: HousingLoanPlan={month:'2026-09',paymentOverrideWon:null,loans:[]};
+    expect(expenseAnsweredCount(draft.answers,plan)).toBe(2);
+    draft.answers.housingInterest={amountWon:1,period:'month'};
+    expect(expenseAnsweredCount(draft.answers,plan)).toBe(2);
   });
   it('rejects extra fields, unknown questions, unsafe aggregate and incomplete applied answers',()=>{
     const draft=createExpenseDraft(1000);

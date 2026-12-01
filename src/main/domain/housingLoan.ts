@@ -112,3 +112,10 @@ function keys(value: unknown, names: string[]): value is Record<string, unknown>
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     && Reflect.ownKeys(value).length === names.length && Reflect.ownKeys(value).every(key => typeof key === 'string' && names.includes(key));
 }
+
+/** Shows the stored months together with years, such as `360개월 · 30년`. */
+export function formatLoanPeriod(months: number): string | null {
+  if (!Number.isInteger(months) || months < 12 || months > 600) return null;
+  const rest = months % 12;
+  return `${months}개월 · ${Math.floor(months / 12)}년${rest === 0 ? '' : ` ${rest}개월`}`;
+}

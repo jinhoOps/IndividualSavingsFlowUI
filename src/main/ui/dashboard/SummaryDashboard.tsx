@@ -16,7 +16,7 @@ import { MainPlanEditor } from './MainPlanEditor';
 import { ExpenseAssistantDialog } from './ExpenseAssistantDialog';
 import { RemainingAllocationDialog } from './RemainingAllocationDialog';
 import type { ExpenseAssistantRepository } from '../../infrastructure/expenseAssistantRepository';
-import {expenseTotals, type ExpenseAssistant} from '../../domain/expenseAssistant';
+import {EXPENSE_ITEMS, expenseAnsweredCount, expenseTotals, type ExpenseAssistant} from '../../domain/expenseAssistant';
 import {addLoanMonths, loanPlanMonthTotals} from '../../domain/housingLoan';
 
 export interface SummaryDashboardProps {
@@ -74,6 +74,8 @@ export function SummaryDashboard({
   const loanPlan = expenseRecord?.lastApplied?.housingLoans ?? expenseRecord?.draft.housingLoans;
   const appliedExpense = expenseRecord?.lastApplied;
   const loanConnected = !!appliedExpense?.housingLoans && expenseTotals(appliedExpense.answers, appliedExpense.housingLoans)?.housingWon === applied.monthlyHousingWon;
+  const answeredCount = expenseRecord ? expenseAnsweredCount(expenseRecord.draft.answers, expenseRecord.draft.housingLoans) : 0;
+  const expenseHint = answeredCount > 0 && answeredCount < EXPENSE_ITEMS.length ? `이어서 계산 (${answeredCount}/${EXPENSE_ITEMS.length})` : undefined;
   const loanTotal = loanPlan ? loanPlanMonthTotals(loanPlan) : null;
   const maturities = loanPlan?.loans.filter(loan => loan.method === 'bullet').map(loan => ({
     name: loan.name, month: addLoanMonths(loan.firstPaymentMonth, loan.months - 1), amount: loan.principalWon,
@@ -184,7 +186,7 @@ export function SummaryDashboard({
         )}
 
         <Surface as="section" className="main-dashboard__summary" aria-label="월 자금 구성 요약">
-          <CashflowAllocationSummary data={applied} onEditAmount={(field, opener) => openEditor(opener, field)} onExpense={expenseRepository && !editorOpen && !dirty ? (opener) => {
+          <CashflowAllocationSummary data={applied} expenseHint={expenseHint} onEditAmount={(field, opener) => openEditor(opener, field)} onExpense={expenseRepository && !editorOpen && !dirty ? (opener) => {
             if (saving) return;
             openerRef.current = opener;
             setInitialLoanOpen(false);

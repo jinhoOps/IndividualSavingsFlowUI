@@ -8,7 +8,7 @@ import { calculateCashflow } from '../../domain/cashflow';
 import { calculateCashflowInsight } from '../../domain/cashflowInsight';
 import { CashflowSummary, formatDashboardWon, type CashflowSummaryProps } from './CashflowSummary';
 
-interface Props extends Pick<CashflowSummaryProps, 'onExpense' | 'onRemaining' | 'onEditAmount'> { data: MainData; }
+interface Props extends Pick<CashflowSummaryProps, 'onExpense' | 'expenseHint' | 'onRemaining' | 'onEditAmount'> { data: MainData; }
 type AllocationId = 'consumption' | 'saving' | 'investment' | 'remaining';
 const allocationIds: AllocationId[] = ['consumption', 'saving', 'investment', 'remaining'];
 const shareFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 });

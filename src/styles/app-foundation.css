@@ -169,6 +169,17 @@ body,
     background-color: transparent;
   }
 
+  /* One line stays reserved, so reading an amount never moves the next control. */
+  .money-reading {
+    min-height: 1.125rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+  }
+
   .money-input-notice {
     display: block;
     margin: 0.25rem 0 0;

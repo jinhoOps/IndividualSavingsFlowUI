@@ -6,6 +6,7 @@ import {
 } from '../../auth/AccountDraftContext';
 import { MoneyAdjustments } from '../../components/common/MoneyAdjustments';
 import { Button } from '../../components/common/Button';
+import { MoneyReading } from '../../components/common/MoneyReading';
 import { Surface } from '../../components/common/Surface';
 import { useMoneyInputGuard } from '../../components/common/useMoneyInputGuard';
 import { adjustWon, formatWonInput, parseWonInput } from '../../core/domain/moneyInput';
@@ -115,7 +116,7 @@ export function StartingPrincipalStep({
             inputMode="numeric"
             value={rawAmount}
             aria-invalid={rawAmount.length > 0 && !validAmount}
-            aria-describedby={notice ? guard.noticeId('principal') : undefined}
+            aria-describedby={notice ? `${guard.noticeId('principal')} principal-reading` : 'principal-reading'}
             {...guard.bind('principal', {
               displayValue: rawAmount,
               options: { zeroDisplay: 'zero' },
@@ -126,6 +127,7 @@ export function StartingPrincipalStep({
               },
             })}
           />
+          <MoneyReading id="principal-reading" valueWon={amount} />
           {notice ? <p className="money-input-notice" id={guard.noticeId('principal')} role="alert">{notice}</p> : null}
           <MoneyAdjustments className="simulation-principal-adjustments" label="현재 모아둔 투자금 빠른 조정"
             adjustments={principalAdjustments} onAdjust={(deltaWon) => {

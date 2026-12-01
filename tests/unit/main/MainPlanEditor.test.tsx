@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MainData } from '../../../src/main/domain/model';
@@ -17,6 +17,18 @@ const plan: MainData = {
 };
 
 describe('MainPlanEditor', () => {
+  it('keeps the last edited row open after focus leaves the editor', () => {
+    render(<><MainPlanEditor draft={plan} issues={[]} saving={false} onChange={vi.fn()} /><button type="button">밖</button></>);
+    const row = (label: string) => screen.getByLabelText(label).closest('.money-field');
+    act(() => screen.getByLabelText('월 투자액').focus());
+    act(() => screen.getByRole('button', { name: '밖' }).focus());
+    expect(row('월 투자액')).not.toHaveClass('money-field--focused-adjustments');
+
+    act(() => screen.getByLabelText('월 저축액').focus());
+    expect(row('월 투자액')).toHaveClass('money-field--focused-adjustments');
+    expect(row('월 저축액')).not.toHaveClass('money-field--focused-adjustments');
+  });
+
   it('keeps the canonical Main fields, adjustments, validation message, and requested initial focus together', () => {
     render(
       <MainPlanEditor

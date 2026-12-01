@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { adjustWon, formatWonInput } from '../../domain/money';
 import { MoneyAdjustments } from '../../../components/common/MoneyAdjustments';
+import { MoneyReading } from '../../../components/common/MoneyReading';
 import { useMoneyInputGuard } from '../../../components/common/useMoneyInputGuard';
 
 export interface MoneyFieldProps {
@@ -25,6 +26,7 @@ export function MoneyField({
   onChange,
 }: MoneyFieldProps) {
   const errorId = `${id}-error`;
+  const readingId = `${id}-reading`;
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingCaretRef = useRef<number | null>(null);
   const previousValueWonRef = useRef(valueWon);
@@ -66,7 +68,7 @@ export function MoneyField({
           value={displayValue}
           data-validation-path={validationPath}
           aria-invalid={error ? 'true' : undefined}
-          aria-describedby={[error ? errorId : '', notice ? guard.noticeId(id) : ''].filter(Boolean).join(' ') || undefined}
+          aria-describedby={[error ? errorId : '', notice ? guard.noticeId(id) : '', readingId].filter(Boolean).join(' ')}
           disabled={disabled}
           {...guard.bind(id, {
             displayValue,
@@ -79,6 +81,7 @@ export function MoneyField({
         />
         <span className="money-field__unit" aria-hidden="true">원</span>
       </div>
+      <MoneyReading id={readingId} valueWon={valueWon} className="money-field__reading" />
       <MoneyAdjustments className="money-field__adjustments" disabled={disabled}
         onAdjust={(deltaWon) => onChange(adjustWon(valueWon, deltaWon))} />
       {notice ? <p className="money-input-notice" id={guard.noticeId(id)} role="alert">{notice}</p> : null}

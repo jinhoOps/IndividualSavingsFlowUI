@@ -54,6 +54,25 @@ export function expenseAnswersComplete(answers: ExpenseAnswers, housingLoans?: H
   return EXPENSE_ITEMS.every(({ id }) => (id === 'housingInterest' && housingLoans != null) || answers[id] !== null);
 }
 
+/** Monthly subtotals of the review groups; they always add up to the total of `expenseTotals`. */
+export function expenseGroupTotals(answers: ExpenseAnswers, housingLoans?: HousingLoanPlan | null): { fixedWon: number; variableWon: number } | null {
+  const total = expenseTotals(answers, housingLoans)?.totalWon;
+  if (total === undefined) return null;
+  const annual = { fixed: 0n, variable: 0n };
+  for (const item of EXPENSE_ITEMS) {
+    if (housingLoans && item.id === 'housingInterest') continue;
+    const answer = answers[item.id];
+    if (answer) annual[item.group] += BigInt(answer.amountWon) * (answer.period === 'month' ? 12n : 1n);
+  }
+  if (housingLoans) annual.fixed += BigInt(loanPlanMonthTotals(housingLoans).regularWon) * 12n;
+  const fixedWon = annual.variable === 0n ? total : Math.min(total, Number((annual.fixed + 6n) / 12n));
+  return { fixedWon, variableWon: total - fixedWon };
+}
+
+export function expenseAnsweredCount(answers: ExpenseAnswers, housingLoans?: HousingLoanPlan | null): number {
+  return EXPENSE_ITEMS.filter(({ id }) => answers[id] !== null || (id === 'housingInterest' && housingLoans != null)).length;
+}
+
 export function parseExpenseAnswers(value: unknown): ExpenseAnswers | null {
   if (!exactKeys(value, EXPENSE_ITEMS.map(({ id }) => id))) return null;
   for (const answer of Object.values(value)) {

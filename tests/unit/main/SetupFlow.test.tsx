@@ -491,7 +491,7 @@ describe('SetupFlow', () => {
     expect(onStepChange).not.toHaveBeenCalled();
     expect(error).toHaveTextContent('수입을 먼저 입력해주세요.');
     expect(income).toHaveAttribute('aria-invalid', 'true');
-    expect(income).toHaveAttribute('aria-describedby', error.id);
+    expect(income).toHaveAccessibleDescription(expect.stringContaining('수입을 먼저 입력해주세요.'));
     expect(income).toHaveFocus();
   });
 
@@ -535,7 +535,7 @@ describe('SetupFlow', () => {
     const error = screen.getByRole('alert');
     expect(error).toHaveTextContent('수입을 먼저 입력해주세요.');
     expect(income).toHaveAttribute('aria-invalid', 'true');
-    expect(income).toHaveAttribute('aria-describedby', error.id);
+    expect(income).toHaveAccessibleDescription(expect.stringContaining('수입을 먼저 입력해주세요.'));
     expect(income).toHaveFocus();
   });
 
