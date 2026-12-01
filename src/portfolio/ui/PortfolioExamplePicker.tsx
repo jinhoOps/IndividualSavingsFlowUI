@@ -17,9 +17,9 @@ import type { PortfolioSampleSelection } from '../domain/samplePreset';
 import { formatPortfolioWon } from './format';
 
 const riskBandCopy: Record<PortfolioRiskBand, { title: string; description: string }> = {
-  defensive: { title: '방어 지향', description: '이 샘플 안에서 레버리지를 쓰지 않고 금을 함께 두는 구성이에요.' },
-  growth: { title: '성장 지향', description: '주식형 ETF 두 개를 함께 비교하는 구성이에요.' },
-  aggressive: { title: '공격 지향', description: '레버리지나 BTC를 포함할 수 있는 구성이에요.' },
+  defensive: { title: '방어 지향', description: '레버리지 없이 금 포함' },
+  growth: { title: '성장 지향', description: '주식형 ETF 두 개' },
+  aggressive: { title: '공격 지향', description: '레버리지·BTC 포함 가능' },
 };
 
 const riskBands: PortfolioRiskBand[] = ['defensive', 'growth', 'aggressive'];
@@ -209,7 +209,7 @@ export function PortfolioExamplePicker({
       <div className="portfolio-example-picker__workspace">
         <div className="portfolio-example-picker__catalog"
           hidden={mode !== 'examples' || (!wide && detailPage)}>
-          <p className="portfolio-example-picker__notice">위험 구간은 구성을 비교하는 보조 기준이며 투자 권유가 아니에요.</p>
+          <p className="portfolio-example-picker__notice">위험 구간은 비교용이며 투자 권유가 아니에요.</p>
           <div className="portfolio-example-picker__filters" role="group" aria-label="샘플 위험 구간">
             <Button type="button" variant="quiet" aria-pressed={riskFilter === 'all'} onClick={() => setRiskFilter('all')}>전체</Button>
             {riskBands.map((band) => (
@@ -251,7 +251,7 @@ export function PortfolioExamplePicker({
         </div>
         <div className="portfolio-example-picker__detail" hidden={!wide && !detailPage && mode === 'examples'}>
           <div className="portfolio-example-picker__detail-body" ref={detailRef} hidden={confirmationCandidate !== null}>
-            {mode === 'examples' && selectedExample === null ? <p className="portfolio-example-picker__empty">샘플을 선택하면 구성과 비율을 확인할 수 있어요.</p> : null}
+            {mode === 'examples' && selectedExample === null ? <p className="portfolio-example-picker__empty">샘플을 골라 구성을 확인하세요.</p> : null}
             {mode === 'examples' && selectedExample !== null ? (
               <h3 tabIndex={-1} className="portfolio-example-picker__selection-title">{selectedExampleTitle}</h3>
             ) : null}
@@ -280,7 +280,7 @@ export function PortfolioExamplePicker({
             {mode === 'direct' ? (
               <section className="portfolio-example-picker__direct" aria-labelledby="portfolio-direct-composition-title">
                 <h3 id="portfolio-direct-composition-title" tabIndex={-1}>주 투자 대상부터 고르세요</h3>
-                <p>위험 구간 미평가 · 주 투자 대상은 50%부터 90%까지 5% 단위로 정하고, 남은 비율은 보조 대상에 자동으로 나눠요.</p>
+                <p>위험 구간 미평가 · 남은 비율은 보조 대상에 자동으로 나눠요.</p>
                 <label>
                   <span>주 투자 대상</span>
                   <select
@@ -355,8 +355,7 @@ export function PortfolioExamplePicker({
             <section className="portfolio-example-picker__confirmation" aria-labelledby="portfolio-example-confirm-title">
               <h3 id="portfolio-example-confirm-title" ref={confirmationRef} tabIndex={-1}>현재 초안을 이 구성으로 바꿀까요?</h3>
               <p>
-                현재 초안 {draft.items.length}개를 새 구성 {confirmationCandidate.items.length}개로 바꾸고,
-                기존 대상과 현금 배분을 교체합니다.
+                투자 대상 {draft.items.length}개를 {confirmationCandidate.items.length}개로 바꾸고 현금 배분도 교체해요.
               </p>
               <p>현금 {formatPortfolioWon(materializeAllocation(draft, investmentWon).cashAmountWon)} → {formatPortfolioWon(materializeAllocation(confirmationCandidate, investmentWon).cashAmountWon)}</p>
               <PortfolioExamplePreview draft={confirmationCandidate} investmentWon={investmentWon} />
@@ -385,9 +384,9 @@ function PortfolioAssetNotes({ legs }: { legs: readonly PortfolioExampleLeg[] })
   return (
     <aside className="portfolio-example-picker__notes" aria-label="구성 유의사항">
       <p>구성 속성: {tags.join(' · ')}</p>
-      {assetIds.has('QLD') ? <p>QLD는 나스닥100의 일간 수익률 2배를 목표로 하며, 장기 수익률이 두 배가 되는 뜻은 아니에요.</p> : null}
+      {assetIds.has('QLD') ? <p>QLD는 나스닥100의 일간 2배를 목표로 해요. 장기 수익률이 2배라는 뜻은 아니에요.</p> : null}
       {assetIds.has('BTC') ? <p>BTC는 변동성이 큰 가상자산이에요.</p> : null}
-      {assetIds.has('GOLD') ? <p>금(GOLD)은 금 자산을 뜻하며, 실제 투자 수단은 이 앱이 대신 고르지 않아요.</p> : null}
+      {assetIds.has('GOLD') ? <p>금(GOLD)의 실제 투자 수단은 직접 골라요.</p> : null}
     </aside>
   );
 }

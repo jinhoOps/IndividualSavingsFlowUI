@@ -1,4 +1,5 @@
 import { calculateCashflow, percentageOfIncome } from '../../domain/cashflow';
+import { cashflowPercentLabels } from '../../domain/cashflowPercent';
 import type { MainData } from '../../domain/model';
 
 export type CashflowAllocationId = 'consumption' | 'saving' | 'investment' | 'remaining';
@@ -8,6 +9,8 @@ export interface CashflowBarAllocation {
   label: string;
   amountWon: number;
   percentage: number | null;
+  /** Whole percentage of income for reading. */
+  percentageLabel: string;
   startPercent: number;
   widthPercent: number;
 }
@@ -15,11 +18,14 @@ export interface CashflowBarAllocation {
 export interface CashflowBarModel {
   incomeWon: number;
   deficitWon: number;
+  /** Whole percentage of income by which the plan exceeds it. */
+  overflowLabel: string;
   allocations: CashflowBarAllocation[];
 }
 
 export function buildCashflowBarModel(data: MainData): CashflowBarModel {
   const cashflow = calculateCashflow(data);
+  const labels = cashflowPercentLabels(cashflow);
   let allocatedWon = 0;
   const allocation = (
     id: CashflowAllocationId,
@@ -33,7 +39,7 @@ export function buildCashflowBarModel(data: MainData): CashflowBarModel {
     const startPercent = percentage === null || !Number.isFinite(percentage)
       ? 0
       : allocatedWon / (cashflow.incomeWon / 100);
-    const result = { id, label, amountWon, percentage, startPercent, widthPercent };
+    const result = { id, label, amountWon, percentage, percentageLabel: labels?.[id] ?? '0%', startPercent, widthPercent };
     allocatedWon += amountWon;
     return result;
   };
@@ -50,6 +56,7 @@ export function buildCashflowBarModel(data: MainData): CashflowBarModel {
   return {
     incomeWon: cashflow.incomeWon,
     deficitWon: cashflow.deficitWon,
+    overflowLabel: labels?.overflow ?? '0%',
     allocations,
   };
 }

@@ -393,7 +393,7 @@ async function expectClippedFallbackTooltips(
   const investment = page.getByRole('button', { name: '투자 상세 정보' });
 
   await saving.hover();
-  await expect(page.getByRole('tooltip')).toHaveText('저축 · 100만 원 · 100.0%');
+  await expect(page.getByRole('tooltip')).toHaveText('저축 · 100만 원 · 100%');
   await expectTooltipInsideWideStage(page, viewportWidth);
   await page.mouse.move(0, 0);
   await expect(page.getByRole('tooltip')).toHaveCount(0);
@@ -406,7 +406,7 @@ async function expectClippedFallbackTooltips(
     }));
     button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
   });
-  await expect(page.getByRole('tooltip')).toHaveText('투자 · 100만 원 · 100.0%');
+  await expect(page.getByRole('tooltip')).toHaveText('투자 · 100만 원 · 100%');
   await expectTooltipInsideWideStage(page, viewportWidth);
 
   await investment.evaluate((button) => {
@@ -420,7 +420,7 @@ async function expectClippedFallbackTooltips(
   await saving.focus();
   await page.keyboard.press('Enter');
   await expect(saving).toBeFocused();
-  await expect(page.getByRole('tooltip')).toHaveText('저축 · 100만 원 · 100.0%');
+  await expect(page.getByRole('tooltip')).toHaveText('저축 · 100만 원 · 100%');
   await expectTooltipInsideWideStage(page, viewportWidth);
 }
 

@@ -1,0 +1,6 @@
+.info-tip { display: inline-flex; vertical-align: middle; }
+.info-tip__button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -14px -8px -14px -10px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: help; }
+.info-tip__button:hover, .info-tip__button[aria-expanded='true'] { color: var(--tone-accent); }
+.info-tip__button:focus-visible { outline: none; box-shadow: inset var(--ui-focus-ring); }
+.info-tip__bubble { position: fixed; inset: auto; box-sizing: border-box; width: max-content; max-width: min(18rem, calc(100vw - 32px)); margin: 0; padding: .625rem .75rem; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: var(--shadow-float); font-family: var(--font-body); font-size: .875rem; font-weight: 400; letter-spacing: normal; line-height: 1.55; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.info-tip__bubble[hidden] { display: none; }

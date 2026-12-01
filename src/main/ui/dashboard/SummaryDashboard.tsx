@@ -253,7 +253,6 @@ export function SummaryDashboard({
             title="월 자금 계획 편집"
             titleId="cashflow-editor-title"
             eyebrow="월간 계획"
-            context={<p className="m-0 text-sm text-slate-600">한 달 기준 금액을 입력해 주세요.</p>}
             onClose={() => undefined}
             footer={<ApplyBar dirty={dirty} saveStatus={saveStatus} embedded onApply={applyEditor} onCancel={onCancel} />}
           >

@@ -6,14 +6,14 @@ import { useAnimeScope } from '../../../components/motion/useAnimeScope';
 import type { MainData } from '../../domain/model';
 import { calculateCashflow } from '../../domain/cashflow';
 import { calculateCashflowInsight } from '../../domain/cashflowInsight';
+import { cashflowPercentLabels, formatWholePercent, wholeSplit } from '../../domain/cashflowPercent';
 import { CashflowSummary, formatDashboardWon, type CashflowSummaryProps } from './CashflowSummary';
 
 interface Props extends Pick<CashflowSummaryProps, 'onExpense' | 'expenseHint' | 'onRemaining' | 'onEditAmount'> { data: MainData; }
 type AllocationId = 'consumption' | 'saving' | 'investment' | 'remaining';
 const allocationIds: AllocationId[] = ['consumption', 'saving', 'investment', 'remaining'];
-const shareFormat = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 });
-const formatRatio = (value: number | null) => value === null ? '—' : `${value.toFixed(1)}%`;
-const formatSplit = (value: number | null) => value === null ? '—' : `${shareFormat.format(value)} : ${shareFormat.format(100 - value)}`;
+const formatRatio = (value: number | null) => value === null ? '—' : formatWholePercent(value);
+const formatSplit = (value: number | null) => value === null ? '—' : wholeSplit(value).join(' : ');
 interface AllocationFrame {
   widths: number[];
   incomePosition: number;
@@ -25,6 +25,7 @@ interface AllocationFrame {
 export function CashflowAllocationSummary({ data, ...actions }: Props) {
   const summary = calculateCashflow(data);
   const insight = calculateCashflowInsight(data);
+  const percentages = cashflowPercentLabels(summary);
   const [hovered, setHovered] = useState<AllocationId>();
   const [focused, setFocused] = useState<AllocationId>();
   const [selected, setSelected] = useState<AllocationId>();
@@ -86,12 +87,12 @@ export function CashflowAllocationSummary({ data, ...actions }: Props) {
     <section ref={motionRef} className="cashflow-allocation" aria-label="월 수입 배분">
       <div className="cashflow-allocation__overview">
         <div className="cashflow-allocation__ratio"><span>저축·투자 비중</span><strong><span className="sr-only">{formatRatio(target.ratio)}</span><span aria-hidden="true" data-visual-ratio>{formatRatio(target.ratio)}</span></strong><small>월수입 대비</small></div>
-        <div className="cashflow-allocation__split"><span>저축 : 투자</span><strong><span className="sr-only">{savingShare === null ? '저축·투자 미설정' : `저축 ${shareFormat.format(savingShare)}%, 투자 ${shareFormat.format(100 - savingShare)}%`}</span><span aria-hidden="true" data-visual-split>{split}</span></strong><small>저축·투자 합계 기준</small></div>
+        <div className="cashflow-allocation__split"><span>저축 : 투자</span><strong><span className="sr-only">{savingShare === null ? '저축·투자 미설정' : `저축 ${wholeSplit(savingShare)[0]}%, 투자 ${wholeSplit(savingShare)[1]}%`}</span><span aria-hidden="true" data-visual-split>{split}</span></strong><small>저축·투자 합계 기준</small></div>
       </div>
       {summary.incomeWon > 0 ? (
         <div className="cashflow-allocation__visual">
           <div className="cashflow-allocation__chart" role="img"
-            aria-label={`월수입 대비. ${insight.allocations.map(item => `${item.label} ${item.percentage.toFixed(1)}%`).join(', ')}${insight.isOverIncome ? `. 수입보다 ${formatDashboardWon(summary.deficitWon)} 초과` : ''}`}
+            aria-label={`월수입 대비. ${insight.allocations.map(item => `${item.label} ${percentages?.[item.id] ?? '0%'}`).join(', ')}${insight.isOverIncome ? `. 수입보다 ${formatDashboardWon(summary.deficitWon)} 초과` : ''}`}
             style={{ '--income-position': `${incomePosition}%` } as CSSProperties}>
             <div className="cashflow-allocation__track">
               {allocationIds.map((id, index) => (

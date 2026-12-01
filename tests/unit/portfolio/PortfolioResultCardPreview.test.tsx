@@ -66,7 +66,7 @@ it('offers sign-in instead of an unauthenticated upload when a guest shares', as
   show('share');
   expect(await screen.findByRole('img', { name: '저장하거나 공유할 나의 자금 계획 이미지' })).toBeVisible();
   expect(screen.getByRole('switch', { name: /금액 포함/ })).toBeEnabled();
-  expect(screen.getByText('이미지 저장은 로그인 없이 가능해요. 공유 링크는 로그인 후 만들 수 있어요.')).toBeVisible();
+  expect(screen.getByText('이미지는 바로 저장하고, 링크는 로그인 후 만들 수 있어요.')).toBeVisible();
   expect(screen.queryByRole('button', { name: '공유 링크 만들기' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: '이미지 저장' })).toBeEnabled();
   fireEvent.click(screen.getByRole('button', { name: '로그인하고 공유 링크 만들기' }));

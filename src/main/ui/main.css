@@ -208,8 +208,7 @@
   .expense-assistant__content h3, .remaining-allocation h3 { margin: .75rem 0; color: var(--ink); font-size: 1.375rem; font-weight: 700; line-height: 1.5; word-break: keep-all; letter-spacing: -.025em; }
   .expense-assistant__progress { display: flex; align-items: center; gap: .5rem; font-size: .875rem; }
   .expense-assistant__progress button { width: 44px; padding: 0; margin-left: -.75rem; }
-  .expense-assistant__muted, .expense-assistant__hint { color: var(--muted); }
-  .expense-assistant__example { margin: .75rem 0; padding-left: .75rem; border-left: 2px solid var(--line); color: var(--ink); font-size: .875rem; line-height: 1.65; word-break: keep-all; }
+  .expense-assistant__hint { color: var(--muted); }
   .expense-assistant__hint { margin: .5rem 0; font-size: .875rem; line-height: 1.65; word-break: keep-all; }
   .expense-assistant__period { margin-top: 1.5rem; }
   .expense-assistant__amount { display: flex; align-items: baseline; gap: .75rem; border-bottom: 2px solid var(--tone-accent); margin-top: 1rem; padding-bottom: .5rem; }
@@ -244,7 +243,6 @@
   .main-journey-entry { min-width: 0; scroll-margin-bottom: 2rem; }
   .main-journey-entry__content { padding: 1rem 0 .5rem; text-align: center; }
   .main-journey-entry h2 { margin: 0; font-size: 1.25rem; word-break: keep-all; }
-  .main-journey-entry p { margin: .5rem 0 .75rem; color: var(--muted); font-size: .875rem; word-break: keep-all; }
   .main-journey-entry .journey-action { gap: .5rem; }
   @media (max-width: 767px) { .main-journey-entry { scroll-margin-bottom: calc(5rem + env(safe-area-inset-bottom)); } }
 

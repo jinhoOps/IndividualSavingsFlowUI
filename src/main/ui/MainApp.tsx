@@ -233,8 +233,8 @@ function firstPlanMessage(data: MainData): string {
   const { deficitWon, remainingWon } = calculateCashflow(data);
   if (deficitWon > 0) return `첫 계획을 저장했어요. 배분이 수입보다 ${formatDashboardWon(deficitWon)} 많아요`;
   const percentage = calculateCashflowInsight(data).savingsInvestmentPercentage;
-  if (percentage === null || percentage < 0.05) return `첫 계획을 완성했어요. 매달 ${formatDashboardWon(remainingWon)} 남아요`;
-  return `저축·투자 비중 ${percentage.toFixed(1)}%로 첫 계획을 완성했어요`;
+  if (percentage === null || percentage < 0.5) return `첫 계획을 완성했어요. 매달 ${formatDashboardWon(remainingWon)} 남아요`;
+  return `저축·투자 비중 ${Math.round(percentage)}%로 첫 계획을 완성했어요`;
 }
 
 function consumeEditIntent(): keyof MainData | undefined {

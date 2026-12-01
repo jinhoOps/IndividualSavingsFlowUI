@@ -491,7 +491,7 @@ test('resumes and cancels a draft, validates manual cash, and confirms reset', a
   await page.getByLabel('현금 금액').blur();
   await expect(page.getByText('현금 직접 배분 중')).toBeVisible();
   await expect(page.getByRole('button', { name: '적용' })).toBeDisabled();
-  await expect(page.getByRole('region', { name: '현재 배분 요약' })).toContainText('아직 배분하지 않은 금액 30,000원');
+  await expect(page.getByRole('region', { name: '현재 배분 요약' })).toContainText('30,000원 남음');
   await page.getByRole('button', { name: '현금 자동 배분 켜기' }).click();
   await page.getByRole('button', { name: '취소' }).click();
   await page.getByRole('button', { name: '변경 버리기' }).click();

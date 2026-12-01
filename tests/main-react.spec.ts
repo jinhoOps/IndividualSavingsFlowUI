@@ -240,7 +240,7 @@ async function expectDashboardSummary(page: Page, amounts: {
   const summary = page.getByRole('region', { name: '월 자금 구성 요약' });
   await expect(summary).toBeVisible();
   await page.mouse.move(0, 0);
-  await expect(summary.locator('[data-visual-ratio]')).toHaveText('15.6%');
+  await expect(summary.locator('[data-visual-ratio]')).toHaveText('16%');
   await expect(summary.getByText('저축·투자 비중', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '월 실수령액 편집' })).toHaveCount(0);
   await expect(page.getByText('자세히 보기', { exact: true })).toHaveCount(0);
@@ -524,10 +524,10 @@ test('new user applies the v2 quick setup and refreshes into matching dashboard 
 
   await expect(page.getByRole('progressbar', { name: '수입 대비 현재 계획' })).toHaveCount(0);
   await expect(page.locator('.allocation-bar__visual-track')).toBeVisible();
-  await expect(page.getByRole('button', { name: '지출 · 180만 원 · 56.3%' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /저축 (상세 정보|· 30만 원 · 9\.4%)/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /투자 (상세 정보|· 20만 원 · 6\.3%)/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: '남는 돈 · 90만 원 · 28.1%' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '지출 · 180만 원 · 56%' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /저축 (상세 정보|· 30만 원 · 10%)/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /투자 (상세 정보|· 20만 원 · 6%)/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: '남는 돈 · 90만 원 · 28%' })).toBeVisible();
   const reviewAllocation = page.locator('.allocation-bar');
   await expect(reviewAllocation).not.toHaveClass(/app-wide-visual/);
   await expect(page.getByTestId('allocation-visual-stage')).not.toHaveClass(/app-wide-visual/);
@@ -545,10 +545,10 @@ test('new user applies the v2 quick setup and refreshes into matching dashboard 
     };
   });
   expect(reviewBounds).toEqual({ cardInsideSurface: true, stageInside: true, tableInside: true });
-  await expect(reviewTable.getByRole('row', { name: /지출.*180만 원.*56\.3%/ })).toBeVisible();
-  await expect(reviewTable.getByRole('row', { name: /저축.*30만 원.*9\.4%/ })).toBeVisible();
-  await expect(reviewTable.getByRole('row', { name: /투자.*20만 원.*6\.3%/ })).toBeVisible();
-  await expect(reviewTable.getByRole('row', { name: /남는 돈.*90만 원.*28\.1%/ })).toBeVisible();
+  await expect(reviewTable.getByRole('row', { name: /지출.*180만 원.*56%/ })).toBeVisible();
+  await expect(reviewTable.getByRole('row', { name: /저축.*30만 원.*10%/ })).toBeVisible();
+  await expect(reviewTable.getByRole('row', { name: /투자.*20만 원.*6%/ })).toBeVisible();
+  await expect(reviewTable.getByRole('row', { name: /남는 돈.*90만 원.*28%/ })).toBeVisible();
   await expect.poll(() => page.evaluate(() => (
     document.documentElement.scrollWidth <= window.innerWidth
   ))).toBe(true);
@@ -1014,7 +1014,7 @@ test.describe('mobile cashflow allocation', () => {
     await summary.getByRole('button', { name: /^저축 ·/ }).focus();
     await expect(summary.locator('[data-segment="saving"]')).toHaveAttribute('data-active', 'true');
     await expect(summary.locator('.cashflow-metric__value')).toHaveCount(4);
-    await expect(summary.locator('[data-visual-ratio]')).toHaveText('15.6%');
+    await expect(summary.locator('[data-visual-ratio]')).toHaveText('16%');
     await expect(summary.getByRole('tooltip')).toHaveCount(0);
   });
 });
@@ -1078,10 +1078,10 @@ test.describe('mobile quick setup', () => {
     await expect(table.getByRole('columnheader')).toHaveText(['종류', '금액', '수입 대비']);
     await expect(table.getByRole('row')).toHaveText([
       '종류금액수입 대비',
-      '지출0원0.0%',
-      '저축0원0.0%',
-      '투자1,000원0.0%',
-      '남는 돈319.9만 원100.0%',
+      '지출0원0%',
+      '저축0원0%',
+      '투자1,000원1% 미만',
+      '남는 돈319.9만 원100%',
     ]);
     await expect(page.locator('.allocation-bar__visual-track')).toHaveCount(1);
 
@@ -1117,7 +1117,7 @@ test.describe('mobile quick setup', () => {
     expect(layout.barRightMargin).toBe(0);
 
     for (const name of [
-      '남는 돈 · 319.9만 원 · 100.0%',
+      '남는 돈 · 319.9만 원 · 100%',
       '지출 상세 정보',
       '투자 상세 정보',
     ]) {
@@ -1131,7 +1131,7 @@ test.describe('mobile quick setup', () => {
 
     const tinyTarget = page.getByRole('button', { name: '투자 상세 정보' });
     await tinyTarget.tap();
-    await expect(page.getByRole('tooltip')).toHaveText('투자 · 1,000원 · 0.0%');
+    await expect(page.getByRole('tooltip')).toHaveText('투자 · 1,000원 · 1% 미만');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('tooltip')).toHaveCount(0);
   });
@@ -1151,9 +1151,9 @@ test.describe('mobile quick setup', () => {
     await page.getByRole('button', { name: '다음' }).tap();
 
     for (const [name, percentage] of [
-      ['지출 상세 정보', '지출 · 50만 원 · 5.0%'],
-      ['저축 상세 정보', '저축 · 60만 원 · 6.0%'],
-      ['투자 상세 정보', '투자 · 70만 원 · 7.0%'],
+      ['지출 상세 정보', '지출 · 50만 원 · 5%'],
+      ['저축 상세 정보', '저축 · 60만 원 · 6%'],
+      ['투자 상세 정보', '투자 · 70만 원 · 7%'],
     ] as const) {
       const target = page.getByRole('button', { name });
       await expect(target).toHaveClass(/allocation-table__label-target/);
@@ -1165,7 +1165,7 @@ test.describe('mobile quick setup', () => {
       await expect(page.getByRole('tooltip')).toHaveText(percentage);
     }
 
-    const remaining = page.getByRole('button', { name: '남는 돈 · 820만 원 · 82.0%' });
+    const remaining = page.getByRole('button', { name: '남는 돈 · 820만 원 · 82%' });
     await expect(remaining).toHaveClass(/allocation-bar__segment-target/);
     await expect(remaining).toHaveCSS('min-width', '0px');
     await expect(page.locator('.allocation-bar__segment-target')).toHaveCount(1);
@@ -1737,7 +1737,7 @@ test('dashboard deficit shows all allocations and the income threshold after edi
   await page.getByLabel('월 투자액').fill('1500000');
   await expect(page.getByText('저장하지 않은 변경사항이 있습니다.')).toBeVisible();
   await page.getByRole('button', { name: '적용' }).click();
-  await expect(page.getByRole('img', { name: /월수입/ })).toHaveAccessibleName(/투자 46.9%.*40만 원 초과/);
+  await expect(page.getByRole('img', { name: /월수입/ })).toHaveAccessibleName(/투자 47%.*40만 원 초과/);
   await expect(page.locator('[data-segment="remaining"]')).toHaveCSS('width', '0px');
   await expect(page.getByText('기준선: 월수입 100%')).toBeVisible();
   await expect(page.locator('.cashflow-metric[data-deficit="true"]')).toContainText('-40만 원');
@@ -1847,7 +1847,7 @@ for (const width of [390, 768, 1280]) {
     const entry = page.locator('.main-journey-entry');
     await expect(entry).toHaveAttribute('data-revealed', 'true');
     await expect(entry.getByRole('heading', { name: '이 계획을 계속하면?' })).toBeVisible();
-    await expect(page.locator('[data-visual-ratio]')).toHaveText('15.6%');
+    await expect(page.locator('[data-visual-ratio]')).toHaveText('16%');
     await expect(page.locator('[data-visual-split]')).toHaveText('60 : 40');
     await expect(page.getByRole('region', { name: '월 자금 구성 요약' })).not.toContainText('320만 원');
     await expect(page.locator('.allocation-details')).toHaveCount(0);

@@ -322,7 +322,7 @@ for (const viewport of [
     const toggleLabelBox = await dialog.locator('.result-card-preview__amounts').boundingBox();
     expect(toggleLabelBox).not.toBeNull();
     expect(toggleLabelBox!.height).toBeGreaterThanOrEqual(44);
-    await expect(dialog.getByText('공유 링크는 최대 2일 동안 열 수 있어요. 정확한 만료 시각은 생성 후 표시돼요.')).toBeVisible();
+    await expect(dialog.getByText('최대 2일간 볼 수 있어요. 만료 시각은 생성 후 표시돼요.')).toBeVisible();
     const createButton = dialog.getByRole('button', {name: '공유 링크 만들기'});
     await expect(createButton).toBeEnabled({timeout: 10_000});
     expect((await createButton.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -557,7 +557,7 @@ for (const width of [320, 390, 768, 1280]) {
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto('apps/lounge/');
     await expect(page.getByRole('heading', {name: '로그인', exact: true})).toBeVisible();
-    await expect(page.getByText('닉네임 1회 설정 후 10초 만에 둘러볼 수 있어요.')).toBeVisible();
+    await expect(page.getByText('닉네임만 정하면 바로 둘러볼 수 있어요.')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path: testInfo.outputPath(`lounge-intro-${width}.png`), fullPage: true});
   });
@@ -582,9 +582,9 @@ test('a first-time guest plans Main without login, then moves that plan into the
   await paste('-500,000원'); await expect(income).toHaveValue('3,100,000');
   await expect(page.getByRole('alert')).toContainText('이전 값을 그대로 뒀어요');
   await next.click();
-  await expect(page.getByText(/대략적인 금액이어도 괜찮아요/)).toBeVisible();
+  await expect(page.getByText(/나중에 자세히 계산해도 돼요/)).toBeVisible();
   await page.getByLabel('월 주거 고정비').fill('700000'); await next.click();
-  await expect(page.getByText(/어림잡은 금액으로 시작해도 괜찮아요/)).toBeVisible();
+  await expect(page.getByText(/식비·교통비·경조사비 등 월평균/)).toBeVisible();
   await page.getByLabel('월평균 생활비').fill('900000'); await next.click();
   await page.getByLabel('월 저축액').fill('300000'); await page.getByLabel('월 투자액').fill('200000'); await next.click();
   await page.getByRole('button', {name: '계획 적용'}).click();
@@ -669,7 +669,7 @@ for (const width of [390, 768, 1280]) {
     await page.getByRole('button', {name: '공유하기'}).click();
     const share = page.getByRole('dialog', {name: '계획 이미지 공유'});
     await expect(share.getByRole('img', {name: '저장하거나 공유할 나의 자금 계획 이미지'})).toBeVisible({timeout: 10_000});
-    await expect(share.getByText('이미지 저장은 로그인 없이 가능해요. 공유 링크는 로그인 후 만들 수 있어요.')).toBeVisible();
+    await expect(share.getByText('이미지는 바로 저장하고, 링크는 로그인 후 만들 수 있어요.')).toBeVisible();
     await expect(share.getByRole('button', {name: '공유 링크 만들기', exact: true})).toHaveCount(0);
     const signIn = share.getByRole('button', {name: '로그인하고 공유 링크 만들기'});
     await expect(signIn).toBeInViewport();
@@ -1231,7 +1231,7 @@ test('expense assistant remembers each answer, replaces rough totals only on com
   const dialog = page.getByRole('dialog');
   for (let index = 0; index < expenseQuestions.length; index++) {
     const question = expenseQuestions[index];
-    if (question.label === '공용관리비') await expect(page.getByRole('dialog')).toContainText('공용관리비(일반관리비)만 입력해주세요.');
+    if (question.label === '공용관리비') await expect(page.getByRole('dialog')).toContainText('공용관리비만 입력해요.');
     const input = dialog.getByLabel(`${question.label} 금액`, {exact: true});
     await expect(input).toBeVisible();
     if (question.annual) await dialog.getByRole('button', {name: '1년 총액', exact: true}).click();
@@ -1260,7 +1260,7 @@ test('expense assistant remembers each answer, replaces rough totals only on com
   }
   await expect(dialog.getByRole('heading', {name: '한 달 지출을 확인해보세요'})).toBeVisible();
   await expect(dialog.locator('.expense-assistant__total')).toContainText('150만 원');
-  await expect(dialog).toContainText('직접 입력한 주거비와 생활비를 이 합계로 바꿔요.');
+  await expect(dialog).toContainText('기존 주거비·생활비를 이 합계로 바꿔요.');
   await dialog.getByRole('button', {name: '이 금액으로 반영'}).click();
   await expect(dialog).toHaveCount(0);
   const completed = server.rows.get(userA)!;
@@ -1378,11 +1378,20 @@ for (const width of [390, 768, 1280]) {
       if (step !== 2 && step !== 6) continue;
       await expect(dialog.locator('h3')).toBeFocused();
       const hint = dialog.locator('#expense-question-hint');
-      await expect(hint).toContainText(step === 2 ? '공용관리비(일반관리비)만 입력해주세요.' : '전기·도시가스·상하수도요금과 소득세·재산세·자동차세');
-      await expect(hint).toContainText(step === 2 ? '고지서에 함께 나와도 빼고, 뒤의 공과금에서 따로 입력해요.' : '관리비 고지서에 포함된 사용요금도 여기에 입력해요.');
+      await expect(hint).toContainText(step === 2 ? '공용관리비만 입력해요.' : '사용요금과 직접 낸 세금 합계');
       await expect(dialog.locator('h3')).toContainText('수도·전기·가스');
       const example = dialog.locator('#expense-question-example');
-      await expect(example).toContainText(step === 2 ? '여기에는 12만 원만 입력해요.' : '공용관리비 12만 원은 다시 더하지 않아요.');
+      await expect(example).toContainText(step === 2 ? '12만 원만 입력해요. 8만 원은 뒤의 공과금에서' : '공용관리비 12만 원은 빼요.');
+      await expect(example).toBeHidden();
+      const help = dialog.getByRole('button', {name: step === 2 ? '공용관리비 도움말' : '공과금 도움말'});
+      await help.click(); await expect(example).toBeVisible();
+      const exampleBounds = (await example.boundingBox())!;
+      expect(exampleBounds.x).toBeGreaterThanOrEqual(0); expect(exampleBounds.x + exampleBounds.width).toBeLessThanOrEqual(width);
+      expect(exampleBounds.y + exampleBounds.height).toBeLessThanOrEqual(844);
+      const helpBounds = (await help.boundingBox())!;
+      expect(helpBounds.width).toBeGreaterThanOrEqual(44); expect(helpBounds.height).toBeGreaterThanOrEqual(44);
+      await page.keyboard.press('Escape'); await expect(example).toBeHidden(); await expect(dialog).toBeVisible();
+      await page.mouse.move(0, 0);
       await expect(dialog.locator('#expense-answer')).toHaveAttribute('aria-describedby', /expense-question-example/);
       const bounds = (await dialog.boundingBox())!;
       const hintBounds = (await hint.boundingBox())!;
@@ -2646,8 +2655,8 @@ for (const width of [390,768,1280]) {
 test('Lounge requires login; deleted link and cancelled copy never write',async({page,context})=>{
   const server=fakeServer();await server.attach(context,null);await page.goto(`apps/lounge/?post=${sharedPortfolio.id}`);
   await expect(page.getByRole('button',{name:/Google로/})).toBeVisible(); await expect(page.getByRole('heading',{name:'커뮤니티 (Lounge)',exact:true})).toHaveCount(0);
-  await expect(page.getByText('로그인한 사용자들이 종목과 비율을 나누고, 내 월 투자금에 맞춰 바로 적용해 보는 공간이에요.')).toBeVisible();
-  await expect(page.getByText('정확한 금액은 공개되지 않고 비율만 공유돼요.')).toBeVisible();
+  await expect(page.getByText('서로의 투자 비율을 보고 내 투자금에 적용해요.')).toBeVisible();
+  await expect(page.getByText('금액은 비공개, 비율만 공유돼요.')).toBeVisible();
   await expect(page.getByRole('button',{name:'로그인 없이 체험으로 돌아가기'})).toHaveCount(0);await expect(page.getByTestId('app-shell')).toHaveCount(0);
   expect(server.operations).toEqual([]);
 });

@@ -1,6 +1,6 @@
 export interface LoungeProfile {nickname: string}
 export interface NicknameSettings extends LoungeProfile {version: number; nextChangeAt: string | null; serverNow: string}
-export const NICKNAME_RULE = '2~20자 · 한글, 영문, 숫자와 - . @만 사용할 수 있어요.';
+export const NICKNAME_RULE = '2~20자 · 한글, 영문, 숫자, - . @만 가능해요.';
 
 export function parseNickname(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 60) return null;

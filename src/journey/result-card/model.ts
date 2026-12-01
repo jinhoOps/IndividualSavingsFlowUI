@@ -1,4 +1,5 @@
-import { calculateCashflow, percentageOfIncome } from '../../main/domain/cashflow';
+import { calculateCashflow } from '../../main/domain/cashflow';
+import { cashflowPercentLabels } from '../../main/domain/cashflowPercent';
 import { materializeAllocation, orderedResultItems } from '../../portfolio/domain/allocation';
 import { assetClassAllocation } from '../../portfolio/domain/classification';
 import { formatAllocationPercent, formatPortfolioWon } from '../../portfolio/ui/format';
@@ -76,7 +77,7 @@ export function buildResultCardModel(workspace: WorkspaceDocument, options: Resu
 
   const cashflow = calculateCashflow(main);
   const includeAmounts = options.includeAmounts;
-  const incomeRatio = percentageOfIncome(main.monthlySavingWon + main.monthlyInvestmentWon, main.monthlyNetIncomeWon);
+  const incomePercentages = cashflowPercentLabels(cashflow);
   const ordered = orderedResultItems(plan.items, plan.cashShareUnits, 'input').map((item, index) => {
     const materialized = item.isCash
       ? { amountWon: allocation.cashAmountWon, percentage: allocation.cashPercentage }
@@ -100,9 +101,9 @@ export function buildResultCardModel(workspace: WorkspaceDocument, options: Resu
     { label: '투자', value: formatPortfolioWon(cashflow.investmentWon) },
     { label: cashflow.remainingWon < 0 ? '적자' : '남는 돈', value: formatPortfolioWon(Math.abs(cashflow.remainingWon)) },
   ] : [
-    { label: '저축·투자 비중', value: incomeRatio === null ? '미설정' : formatAllocationPercent(incomeRatio) },
-    { label: '저축 비중', value: ratioLabel(main.monthlySavingWon, main.monthlyNetIncomeWon) },
-    { label: '투자 비중', value: ratioLabel(main.monthlyInvestmentWon, main.monthlyNetIncomeWon) },
+    { label: '저축·투자 비중', value: incomePercentages?.savingsInvestment ?? '미설정' },
+    { label: '저축 비중', value: incomePercentages?.saving ?? '미설정' },
+    { label: '투자 비중', value: incomePercentages?.investment ?? '미설정' },
   ];
   const growthRows = includeAmounts ? [
     { label: '납입원금', value: formatWon(principal) },
@@ -154,6 +155,5 @@ export function buildResultCardModel(workspace: WorkspaceDocument, options: Resu
 
 function signedWon(value: number): string { return `${value > 0 ? '+' : ''}${formatWon(value)}`; }
 function ratio(value: number, total: number): number { return total > 0 && Number.isFinite(value) ? Math.max(0, value / total) : 0; }
-function ratioLabel(value: number, total: number): string { return total > 0 ? formatAllocationPercent(value / total * 100) : '미설정'; }
 function multiplierLabel(value: number, baseline: number): string { return baseline > 0 ? `${(value / baseline).toFixed(1)}배` : '미설정'; }
 function isFiniteNonnegative(value: number): boolean { return Number.isFinite(value) && value >= 0; }

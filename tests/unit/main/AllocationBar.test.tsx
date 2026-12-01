@@ -180,7 +180,7 @@ describe('AllocationBar', () => {
 
     rerender(<AllocationBar data={{ ...cashflowFixture, updatedAt: 2, monthlyInvestmentWon: 400_000 }} />);
 
-    expect(screen.getByRole('row', { name: /투자 40만 원 12\.5%/ })).toBeVisible();
+    expect(screen.getByRole('row', { name: /투자 40만 원 13%/ })).toBeVisible();
     expect(investment).toHaveStyle({ width: '6.25%' });
   });
 
@@ -230,7 +230,7 @@ describe('AllocationBar', () => {
 
     rerender(<AllocationBar data={{ ...cashflowFixture, updatedAt: 2 }} />);
 
-    expect(screen.getByRole('row', { name: /남는 돈 90만 원 28\.1%/ })).toBeVisible();
+    expect(screen.getByRole('row', { name: /남는 돈 90만 원 28%/ })).toBeVisible();
     expect(container.querySelector('.allocation-bar__visual-segment--remaining'))
       .toHaveStyle({ width: '0%' });
   });
@@ -253,7 +253,7 @@ describe('AllocationBar', () => {
 
     expect(container.querySelector('.allocation-bar__visual-segment--remaining'))
       .toBeInTheDocument();
-    expect(screen.getByRole('row', { name: /남는 돈 90만 원 28\.1%/ })).toBeVisible();
+    expect(screen.getByRole('row', { name: /남는 돈 90만 원 28%/ })).toBeVisible();
   });
 
   it('removes exiting visual geometry synchronously under reduced motion', () => {
@@ -299,7 +299,7 @@ describe('AllocationBar', () => {
     expect(within(table).getByRole('columnheader', { name: '종류' })).toBeVisible();
     expect(within(table).getByRole('columnheader', { name: '금액' })).toBeVisible();
     expect(within(table).getByRole('columnheader', { name: '수입 대비' })).toBeVisible();
-    const consumptionRow = within(table).getByRole('row', { name: /지출 180만 원 56\.3%/ });
+    const consumptionRow = within(table).getByRole('row', { name: /지출 180만 원 56%/ });
     expect(consumptionRow).toBeVisible();
     expect(screen.getByRole('button', { name: '지출 상세 정보' })).toBeVisible();
     expect(screen.getByRole('button', { name: '저축 상세 정보' })).toBeVisible();
@@ -312,13 +312,13 @@ describe('AllocationBar', () => {
     const consumption = screen.getByRole('button', { name: '지출 상세 정보' });
 
     fireEvent.pointerEnter(consumption);
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 180만 원 · 56\.3%$/);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 180만 원 · 56%$/);
     fireEvent.pointerLeave(consumption);
     fireEvent.focus(consumption);
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 180만 원 · 56\.3%$/);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 180만 원 · 56%$/);
     fireEvent.blur(consumption);
     fireEvent.click(consumption);
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 180만 원 · 56\.3%$/);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 180만 원 · 56%$/);
     fireEvent.click(consumption);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
@@ -340,7 +340,7 @@ describe('AllocationBar', () => {
 
     fireEvent.focus(consumption);
     fireEvent.pointerLeave(consumption);
-    expect(screen.getByRole('tooltip')).toHaveTextContent('지출 · 180만 원 · 56.3%');
+    expect(screen.getByRole('tooltip')).toHaveTextContent('지출 · 180만 원 · 56%');
     fireEvent.blur(consumption);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
@@ -353,7 +353,7 @@ describe('AllocationBar', () => {
     fireEvent.pointerDown(consumption);
     fireEvent.focus(consumption);
     fireEvent.click(consumption);
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 180만 원 · 56\.3%$/);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 180만 원 · 56%$/);
 
     fireEvent.blur(consumption, { relatedTarget: outside });
     fireEvent.focus(outside);
@@ -363,17 +363,17 @@ describe('AllocationBar', () => {
   it('provides a legend-linked control for zero-width allocations', () => {
     render(<AllocationBar data={emptyFixture} />);
 
-    expect(screen.getByRole('row', { name: /지출 0원 0\.0%/ })).toBeVisible();
+    expect(screen.getByRole('row', { name: /지출 0원 0%/ })).toBeVisible();
     expect(screen.getByRole('button', { name: '지출 상세 정보' })).toBeVisible();
     expect(screen.getByRole('button', { name: '남는 돈 상세 정보' })).toBeVisible();
 
     fireEvent.focus(screen.getByRole('button', { name: '지출 상세 정보' }));
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 0원 · 0\.0%$/);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/^지출 · 0원 · 0%$/);
   });
 
   it.each([
-    ['zero-width', emptyFixture, '지출 상세 정보', '지출 · 0원 · 0.0%'],
-    ['tiny-width', tinyFixture, '투자 상세 정보', '투자 · 1,000원 · 0.0%'],
+    ['zero-width', emptyFixture, '지출 상세 정보', '지출 · 0원 · 0%'],
+    ['tiny-width', tinyFixture, '투자 상세 정보', '투자 · 1,000원 · 1% 미만'],
   ])('toggles the %s table tooltip by tap and closes it on click-away', (_case, fixture, accessibleName, tooltipText) => {
     render(<AllocationBar data={fixture} />);
     const legendTarget = screen.getByRole('button', { name: accessibleName });
@@ -407,9 +407,9 @@ describe('AllocationBar', () => {
     render(<AllocationBar data={adjacentSmallFixture} />);
 
     for (const [name, text, percentage] of [
-      ['지출 상세 정보', '지출', '5.0%'],
-      ['저축 상세 정보', '저축', '6.0%'],
-      ['투자 상세 정보', '투자', '7.0%'],
+      ['지출 상세 정보', '지출', '5%'],
+      ['저축 상세 정보', '저축', '6%'],
+      ['투자 상세 정보', '투자', '7%'],
     ] as const) {
       const target = screen.getByRole('button', { name });
       expect(target).toHaveClass('allocation-table__label-target');
@@ -419,7 +419,7 @@ describe('AllocationBar', () => {
       expect(screen.getByRole('tooltip')).toHaveTextContent(percentage);
     }
 
-    const remaining = screen.getByRole('button', { name: '남는 돈 · 820만 원 · 82.0%' });
+    const remaining = screen.getByRole('button', { name: '남는 돈 · 820만 원 · 82%' });
     expect(remaining).toHaveClass('allocation-bar__segment-target');
     expect(remaining).toHaveStyle({ left: '18%', width: '82%' });
     expect(document.querySelectorAll('.allocation-bar__segment-target')).toHaveLength(1);
@@ -432,7 +432,7 @@ describe('AllocationBar', () => {
     expect(screen.getByRole('button', { name: '저축 상세 정보' })).toBeVisible();
     expect(screen.getByRole('button', { name: '투자 상세 정보' })).toBeVisible();
     expect(screen.queryByLabelText(/남는 돈/)).not.toBeInTheDocument();
-    expect(screen.getByRole('row', { name: /초과 40만 원 12\.5%/ })).toBeVisible();
+    expect(screen.getByRole('row', { name: /초과 40만 원 12%/ })).toBeVisible();
     expect(screen.getByText('수입보다 40만 원 초과')).toBeVisible();
   });
 
@@ -444,7 +444,7 @@ describe('AllocationBar', () => {
     expect(track).toHaveAttribute('data-desired-end-percent', '137.5');
     expect(track).toHaveAttribute('data-visible-end-percent', '137.5');
     expect(track).toHaveAttribute('data-overflow-clipped', 'false');
-    expect(screen.queryByText('+37.5% 초과')).not.toBeInTheDocument();
+    expect(screen.queryByText('+37% 초과')).not.toBeInTheDocument();
     expect(screen.getByText('수입보다 120만 원 초과')).toBeVisible();
   });
 
@@ -453,14 +453,14 @@ describe('AllocationBar', () => {
     render(<AllocationBar data={actualDeficitFixture} />);
     const track = document.querySelector('.allocation-bar__segments');
 
-    expect(screen.queryByText('+37.5% 초과')).not.toBeInTheDocument();
+    expect(screen.queryByText('+37% 초과')).not.toBeInTheDocument();
     resizeTo(256);
 
     expect(track).toHaveAttribute('data-desired-end-percent', '137.5');
     expect(track).toHaveAttribute('data-visible-end-percent', '120');
     expect(track).toHaveAttribute('data-overflow-clipped', 'true');
-    expect(screen.getByText('+37.5% 초과')).toHaveAttribute('data-assembly-content');
-    expect(screen.getByRole('row', { name: /초과 120만 원 37\.5%/ })).toBeVisible();
+    expect(screen.getByText('+37% 초과')).toHaveAttribute('data-assembly-content');
+    expect(screen.getByRole('row', { name: /초과 120만 원 37%/ })).toBeVisible();
   });
 
   it('clips hit targets to the visible strip and routes hidden allocations to table buttons', () => {

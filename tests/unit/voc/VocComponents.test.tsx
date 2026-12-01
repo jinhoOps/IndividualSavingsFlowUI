@@ -155,13 +155,13 @@ describe('VocPromptCard', () => {
   it('opens with its button for focus return', () => {
     const onOpen = vi.fn();
     const {rerender} = render(<VocPromptCard userId="A" submitted={false} onOpen={onOpen} />);
-    expect(screen.getByRole('region', {name: '다음에 가장 필요한 기능을 알려주세요'})).toHaveTextContent('10초 만에');
+    expect(screen.getByRole('region', {name: '다음에 가장 필요한 기능을 알려주세요'})).toBeVisible();
     fireEvent.click(button('10초 투표하기'));
     expect(onOpen).toHaveBeenCalledExactlyOnceWith(button('10초 투표하기'));
     rerender(<VocPromptCard userId="A" submitted={false} disabled onOpen={onOpen} />);
     expect(button('10초 투표하기')).toBeDisabled(); expect(button('닫기')).toBeEnabled();
     rerender(<VocPromptCard userId="A" submitted onOpen={onOpen} />);
-    expect(screen.getByRole('region')).toHaveTextContent('보내주신 의견이 반영되었어요. 언제든 수정할 수 있어요.');
+    expect(screen.getByRole('region')).toHaveTextContent('의견을 보냈어요. 언제든 수정할 수 있어요.');
     expect(button('의견 수정하기')).toBeEnabled();
   });
   it('stays dismissed for that account only and invokes onDismiss', () => {

@@ -179,7 +179,7 @@ export function ExpectedReturnStep({
         ) : null}
       </fieldset>
       <p className="simulation-preset-note">
-        수익률 선택값은 상품 추천이나 과거 성과가 아닌 계산 가정입니다.
+        상품 추천이나 과거 성과가 아닌 계산 가정이에요.
       </p>
       <Button
         type="button"

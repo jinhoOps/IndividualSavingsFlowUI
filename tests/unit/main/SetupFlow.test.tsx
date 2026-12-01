@@ -416,7 +416,7 @@ describe('SetupFlow', () => {
 
     expect(screen.getByRole('heading', { name: '주거비로 매달 얼마가 나가나요?' })).toBeVisible();
     expect(screen.getByLabelText('월 주거 고정비')).toHaveValue('');
-    expect(screen.getByText('월세 또는 전세대출 이자, 관리비, 공과금을 합친 금액')).toBeVisible();
+    expect(screen.getByText('월세·대출 이자·관리비·공과금')).toBeVisible();
     expect(screen.queryByRole('progressbar', { name: '수입 대비 현재 계획' })).not.toBeInTheDocument();
     expect(screen.queryByText(/^월 수입 /)).not.toBeInTheDocument();
     expectOneFormWithoutLegacyControls();
@@ -428,7 +428,7 @@ describe('SetupFlow', () => {
 
     expect(screen.getByRole('heading', { name: '그 밖의 생활비는 보통 얼마인가요?' })).toBeVisible();
     expect(screen.getByLabelText('월평균 생활비')).toHaveValue('');
-    expect(screen.getByText('식비, 교통비, 경조사비 등 최근 몇 달의 평균')).toBeVisible();
+    expect(screen.getByText('식비·교통비·경조사비 등 월평균')).toBeVisible();
     expect(screen.queryByRole('progressbar', { name: '수입 대비 현재 계획' })).not.toBeInTheDocument();
     expectOneFormWithoutLegacyControls();
 
@@ -438,7 +438,7 @@ describe('SetupFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: '다음' }));
 
     expect(screen.getByRole('heading', { name: '매달 저축과 투자는 얼마나 하나요?' })).toBeVisible();
-    expect(screen.getByText('정해둔 금액이 없다면 건너뛰어도 돼요.')).toBeVisible();
+    expect(screen.getByText('없으면 비워두세요.')).toBeVisible();
     expect(screen.getByLabelText('월 저축액')).toHaveValue('');
     expect(screen.getByLabelText('월 투자액')).toHaveValue('');
     expect(screen.queryByRole('progressbar', { name: '수입 대비 현재 계획' })).not.toBeInTheDocument();

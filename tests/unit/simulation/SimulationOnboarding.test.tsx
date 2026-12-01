@@ -60,7 +60,7 @@ describe('SimulationOnboarding', () => {
 
     expect(screen.getByRole('heading', { name: '매년 어느 정도 수익을 기대하나요?' })).toBeVisible();
     expect(screen.queryByRole('slider', { name: '기간' })).not.toBeInTheDocument();
-    expect(screen.getByText('수익률 선택값은 상품 추천이나 과거 성과가 아닌 계산 가정입니다.'))
+    expect(screen.getByText('상품 추천이나 과거 성과가 아닌 계산 가정이에요.'))
       .toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: '연 기대수익률 13%' }));
 

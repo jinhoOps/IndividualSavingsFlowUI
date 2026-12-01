@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef } from 'react';
 import { animateVisualNumber } from '../../../components/motion/animateVisualNumber';
 import { createProductSpring, MOTION_DURATION } from '../../../components/motion/tokens';
 import type { CashflowSummary as CashflowTotals } from '../../domain/cashflow';
+import { cashflowPercentLabels } from '../../domain/cashflowPercent';
 
 type AllocationId = 'consumption' | 'remaining' | 'saving' | 'investment';
 
@@ -22,6 +23,7 @@ export interface CashflowSummaryProps {
 }
 
 export function CashflowSummary({ summary, selection, onExpense, expenseHint, onRemaining, onEditAmount }: CashflowSummaryProps) {
+  const percentages = cashflowPercentLabels(summary);
   const rows = [
     { id: 'consumption' as const, label: '월 지출', chartLabel: '지출', valueWon: summary.consumptionWon,
       context: `주거 ${formatDashboardWon(summary.housingWon)} · 생활 ${formatDashboardWon(summary.livingWon)}` },
@@ -34,7 +36,7 @@ export function CashflowSummary({ summary, selection, onExpense, expenseHint, on
   return (
     <section className="cashflow-summary" aria-label="월간 핵심 수치">
       {rows.map((row) => (
-        <MetricRow key={row.id} {...row} incomeWon={summary.incomeWon} selection={selection}
+        <MetricRow key={row.id} {...row} incomeWon={summary.incomeWon} percentage={percentages?.[row.id] ?? '—'} selection={selection}
           assistantHint={row.id === 'consumption' ? expenseHint : undefined}
           onEdit={onEditAmount && (row.id === 'saving' || row.id === 'investment') ? opener => onEditAmount(row.id === 'saving' ? 'monthlySavingWon' : 'monthlyInvestmentWon', opener) : undefined}
           onAssistant={row.id === 'consumption' ? onExpense : row.id === 'remaining' ? onRemaining : undefined} />
@@ -49,6 +51,7 @@ interface MetricRowProps {
   chartLabel: string;
   valueWon: number;
   incomeWon: number;
+  percentage: string;
   context?: string;
   selection?: CashflowSummaryProps['selection'];
   assistantHint?: string;
@@ -56,10 +59,9 @@ interface MetricRowProps {
   onEdit?: CashflowSummaryProps['onExpense'];
 }
 
-function MetricRow({ id, label, chartLabel, valueWon, incomeWon, context, selection, assistantHint, onAssistant, onEdit }: MetricRowProps) {
+function MetricRow({ id, label, chartLabel, valueWon, incomeWon, percentage, context, selection, assistantHint, onAssistant, onEdit }: MetricRowProps) {
   const contextId = useId();
   const onValueAction = onAssistant ?? onEdit;
-  const percentage = incomeWon > 0 ? `${(valueWon / incomeWon * 100).toFixed(1)}%` : '—';
   const selectable = selection !== undefined && valueWon >= 0 && incomeWon > 0;
   const content = (
     <>

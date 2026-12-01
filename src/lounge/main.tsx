@@ -14,8 +14,8 @@ function AccountLounge({session}: {session: AccountWorkspaceSession}) {
   return <LoungeEntry key={session.snapshot === null ? 'empty' : 'ready'} repository={repository} plan={session.snapshot?.portfolio.plans[0] ?? null} suggestedAssetBand={assetBandFromWon(session.snapshot?.simulation.draft?.initialInvestmentWon ?? null)} />;
 }
 const signInIntro = {
-  description: '로그인한 사용자들이 종목과 비율을 나누고, 내 월 투자금에 맞춰 바로 적용해 보는 공간이에요.',
-  highlights: ['정확한 금액은 공개되지 않고 비율만 공유돼요.', '닉네임 1회 설정 후 10초 만에 둘러볼 수 있어요.'],
+  description: '서로의 투자 비율을 보고 내 투자금에 적용해요.',
+  highlights: ['금액은 비공개, 비율만 공유돼요.', '닉네임만 정하면 바로 둘러볼 수 있어요.'],
 };
 const root = document.getElementById('root');
 if (!root) throw new Error('Lounge root was not found');

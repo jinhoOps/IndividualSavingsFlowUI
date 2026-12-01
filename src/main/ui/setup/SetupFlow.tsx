@@ -315,7 +315,7 @@ function WelcomeStep() {
         한 달 돈의 흐름, 2분이면 확인할 수 있어요.
       </h1>
       <p className="m-0 max-w-xl text-lg leading-8 text-slate-600" data-welcome-motion>
-        수입과 지출 규모를 간단히 입력하면 매달 남는 돈을 바로 확인할 수 있어요.
+        대략적인 금액이면 충분해요.
       </p>
     </>
   );
@@ -347,8 +347,8 @@ function HousingStep({ draft, issues, onChange }: Pick<SetupFlowProps, 'draft' |
   return (
     <>
       <StepHeading>주거비로 매달 얼마가 나가나요?</StepHeading>
-      <p className="m-0 text-slate-600">월세 또는 전세대출 이자, 관리비, 공과금을 합친 금액</p>
-      <p className="m-0 text-sm text-slate-600">대략적인 금액이어도 괜찮아요. 주거 대출 계산과 세부 내역은 계획을 적용한 뒤 바로 이용할 수 있어요.</p>
+      <p className="m-0 text-slate-600">월세·대출 이자·관리비·공과금</p>
+      <p className="m-0 text-sm text-slate-600">대략 적고 나중에 자세히 계산해도 돼요.</p>
       <MoneyField
         id="monthly-housing"
         label="월 주거 고정비"
@@ -365,8 +365,8 @@ function LivingStep({ draft, issues, onChange }: Pick<SetupFlowProps, 'draft' | 
   return (
     <>
       <StepHeading>그 밖의 생활비는 보통 얼마인가요?</StepHeading>
-      <p className="m-0 text-slate-600">식비, 교통비, 경조사비 등 최근 몇 달의 평균</p>
-      <p className="m-0 text-sm text-slate-600">어림잡은 금액으로 시작해도 괜찮아요. 항목별 지출 계산은 계획을 적용한 뒤 바로 이용할 수 있어요.</p>
+      <p className="m-0 text-slate-600">식비·교통비·경조사비 등 월평균</p>
+      <p className="m-0 text-sm text-slate-600">대략 적고 나중에 자세히 계산해도 돼요.</p>
       <MoneyField
         id="monthly-living"
         label="월평균 생활비"
@@ -387,7 +387,7 @@ function SavingInvestmentStep({
   return (
     <>
       <StepHeading>매달 저축과 투자는 얼마나 하나요?</StepHeading>
-      <p className="m-0 text-slate-600">정해둔 금액이 없다면 건너뛰어도 돼요.</p>
+      <p className="m-0 text-slate-600">없으면 비워두세요.</p>
       <MoneyField
         id="monthly-saving"
         label="월 저축액"
@@ -500,7 +500,7 @@ function setAssemblyInitialStyles(
 
 function StepHeading({ children }: { children: string }) {
   return (
-    <h1 className="m-0 text-3xl font-bold tracking-tight text-slate-950" data-setup-heading tabIndex={-1}>
+    <h1 className="m-0 text-3xl font-bold tracking-tight text-slate-950 break-keep" data-setup-heading tabIndex={-1}>
       {children}
     </h1>
   );

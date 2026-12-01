@@ -177,7 +177,7 @@ export function LoungeApp({repository, nickname, plan, suggestedAssetBand = null
       </article>)}</div>
       <nav className="lounge-feed-pages" aria-label="포트폴리오 목록 이동">{feed.batchIndex>0?<Button variant="quiet" disabled={loading || Boolean(error) || Boolean(feed.stale)} onClick={()=>void feed.previousBatch()}>이전 묶음 보기</Button>:null}
         {feed.nextCursor?<Button variant="secondary" disabled={loading || Boolean(error) || Boolean(feed.stale)} onClick={()=>posts.length>=120?void feed.nextBatch():void feed.loadMore()}>{posts.length>=120?'다음 묶음 보기':'더 보기'}</Button>:null}</nav>
-      <p className="lounge-footnote">사용자가 공유한 투자 구성입니다. 실제 수익률이나 추천 순위가 아니에요.</p>
+      <p className="lounge-footnote">사용자 공유 구성 · 수익률이나 추천 순위가 아니에요.</p>
     </AppContentFrame>
     {changingNickname ? <NicknameChangeDialog repository={repository} returnFocusRef={managementTrigger} onCurrentNickname={setCurrentNickname}
       onChanged={() => {setNotice('닉네임을 저장했어요.'); void feed.refresh();}} onClose={() => setChangingNickname(false)} /> : null}
@@ -204,12 +204,11 @@ export function LoungeApp({repository, nickname, plan, suggestedAssetBand = null
           }}>{copied ? <Check size={20} aria-hidden="true" /> : <Link size={20} aria-hidden="true" />}</Button>
         </>}</ResponsiveDialogActionRow> : undefined}>
         {detailLoading ? <p role="status">불러오는 중…</p> : null}
-        {detail ? deleteConfirm ? <p>커뮤니티에서 사라지고 기존 게시물 링크도 열 수 없어요. 내 투자 배분은 유지돼요.</p> : <div className="lounge-detail">
+        {detail ? deleteConfirm ? <p>게시물과 링크가 사라져요. 내 투자 배분은 그대로예요.</p> : <div className="lounge-detail">
           <p className="lounge-muted">{detail.alias} · {new Date(detail.updatedAt).toLocaleDateString('ko-KR')}</p>
           <AssetBandBadge band={detail.assetBand} /><AllocationSummary allocation={detail.allocation} />{detail.note ? <p className="lounge-note">{detail.note}</p> : null}
           <CommunityBar entry={community.entries[detail.id]} commentButtonRef={detailCommentsRef} onReact={(emoji,active)=>community.react(detail.id,emoji,active)}
             onComments={()=>setDetailMode('comments')} onRetry={()=>void community.load([detail.id])} />
-          <p className="lounge-muted">로그인한 사용자에게 공유된 비율이에요. 가져오기 전에 내 투자금 기준으로 확인할 수 있어요.</p>
         </div> : null}
       </ResponsiveDialogLayout>}
     </ResponsiveDialog> : null}

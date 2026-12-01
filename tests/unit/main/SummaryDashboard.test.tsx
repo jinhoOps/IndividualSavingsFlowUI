@@ -157,7 +157,7 @@ function SaveFeedbackHarness({ persist }: { persist(): Promise<void> }) {
 describe('SummaryDashboard', () => {
   it('separates allocation inspection from editing without making the plan dirty', () => {
     render(<DashboardHarness />);
-    const allocation = screen.getByRole('button', { name: '지출 · 180만 원 · 56.3%' });
+    const allocation = screen.getByRole('button', { name: '지출 · 180만 원 · 56%' });
     fireEvent.click(allocation);
 
     expect(allocation).toHaveAttribute('aria-pressed', 'true');
@@ -178,7 +178,7 @@ describe('SummaryDashboard', () => {
     const remaining = within(screen.getByRole('region', { name: '월간 핵심 수치' })).getByText('남는 돈').closest('.cashflow-metric');
     expect(remaining).toHaveTextContent('-30만 원');
     expect(remaining).toHaveTextContent('수입보다 30만 원 초과');
-    expect(remaining).toHaveTextContent('-9.4%');
+    expect(remaining).toHaveTextContent('-9%');
     expect(screen.queryByRole('button', { name: /^여윳돈 ·/ })).not.toBeInTheDocument();
     expect(screen.getByRole('img')).not.toHaveAccessibleName(/여윳돈/);
   });
@@ -259,9 +259,9 @@ describe('SummaryDashboard', () => {
   it('describes the applied primary values and consumption breakdown accessibly', () => {
     render(<DashboardHarness />);
 
-    expect(screen.getByRole('button', { name: '지출 · 180만 원 · 56.3%' }))
+    expect(screen.getByRole('button', { name: '지출 · 180만 원 · 56%' }))
       .toHaveAccessibleDescription('주거 80만 원 · 생활 100만 원');
-    expect(screen.getByRole('button', { name: '여윳돈 · 90만 원 · 28.1%' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '여윳돈 · 90만 원 · 28%' })).toBeVisible();
   });
 
   it('opens one desktop scalar editor in a modal dialog containing the five canonical fields', async () => {

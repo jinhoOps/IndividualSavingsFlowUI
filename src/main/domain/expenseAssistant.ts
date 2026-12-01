@@ -1,19 +1,19 @@
 import {loanPlanMonthTotals, parseHousingLoanPlan, type HousingLoanPlan} from './housingLoan';
 
 export const EXPENSE_ITEMS = [
-  { id: 'rent', label: '월세', question: '매달 월세로 얼마를 내나요?', hint: '월세가 없다면 입력하지 않고 다음으로 넘어가세요.', group: 'fixed', target: 'housing' },
-  { id: 'housingInterest', label: '주거 대출 이자', question: '주거 대출 이자는 얼마인가요?', hint: '전세·주택 대출의 이자만 입력해요.', group: 'fixed', target: 'housing' },
-  { id: 'maintenance', label: '공용관리비', question: '수도·전기·가스를 뺀 관리비는 얼마인가요?', hint: '공용관리비(일반관리비)만 입력해주세요. 수도·전기·가스요금은 고지서에 함께 나와도 빼고, 뒤의 공과금에서 따로 입력해요.', example: '예: 고지서 20만 원이 공용관리비 12만 원 + 사용요금 8만 원이라면, 여기에는 12만 원만 입력해요.', group: 'fixed', target: 'housing' },
-  { id: 'insurance', label: '보험료', question: '보험료로 얼마가 나가나요?', hint: '직접 내는 보험료를 모두 합쳐주세요.', group: 'fixed', target: 'living' },
-  { id: 'telecom', label: '통신비', question: '휴대폰·인터넷 요금은 얼마인가요?', hint: '휴대폰, 인터넷, TV 요금을 합쳐주세요.', group: 'fixed', target: 'living' },
-  { id: 'subscriptions', label: '정기 구독', question: '정기 구독에 얼마를 쓰나요?', hint: '영상·음악 서비스, 멤버십 등 정기 결제를 떠올려보세요.', group: 'fixed', target: 'living' },
-  { id: 'utilities', label: '공과금', question: '수도·전기·가스 등 공과금은 얼마인가요?', hint: '전기·도시가스·상하수도요금과 소득세·재산세·자동차세 등을 합쳐주세요. 관리비 고지서에 포함된 사용요금도 여기에 입력해요. 급여에서 이미 공제된 세금은 제외해주세요.', example: '앞의 예시에서 뺀 사용요금 8만 원은 여기에 입력해요. 공용관리비 12만 원은 다시 더하지 않아요.', group: 'variable', target: 'housing' },
-  { id: 'food', label: '식비', question: '식비는 한 달에 어느 정도인가요?', hint: '장보기, 외식, 배달, 카페 비용을 함께 생각해보세요.', group: 'variable', target: 'living' },
-  { id: 'transport', label: '교통비', question: '이동하는 데 얼마가 드나요?', hint: '대중교통, 택시, 주유, 주차 비용 등을 합쳐주세요.', group: 'variable', target: 'living' },
-  { id: 'occasions', label: '경조사비', question: '경조사비는 어느 정도인가요?', hint: '매달 다르다면 1년 동안의 총액으로 답해도 좋아요.', group: 'variable', target: 'living' },
-  { id: 'leisure', label: '여가비', question: '여가·여행에 얼마를 쓰나요?', hint: '취미, 문화생활, 여행 비용의 평균을 생각해보세요.', group: 'variable', target: 'living' },
-  { id: 'otherHousing', label: '그 밖의 주거비', question: '빠뜨린 주거비가 있나요?', hint: '앞에서 답한 항목과 겹치지 않는 주거비만 더해주세요.', group: 'variable', target: 'housing' },
-  { id: 'otherLiving', label: '그 밖의 생활비', question: '그 밖의 생활비도 챙겨볼까요?', hint: '의료비, 의류, 교육, 미용 등 빠뜨린 비용을 합쳐주세요.', group: 'variable', target: 'living' },
+  { id: 'rent', label: '월세', question: '매달 월세로 얼마를 내나요?', hint: '없으면 ‘없어요’를 누르세요.', group: 'fixed', target: 'housing' },
+  { id: 'housingInterest', label: '주거 대출 이자', question: '주거 대출 이자는 얼마인가요?', hint: '대출 이자만 입력해요.', group: 'fixed', target: 'housing' },
+  { id: 'maintenance', label: '공용관리비', question: '수도·전기·가스를 뺀 관리비는 얼마인가요?', hint: '공용관리비만 입력해요.', example: '고지서 20만 원이 공용관리비 12만 원 + 사용요금 8만 원이라면 12만 원만 입력해요. 8만 원은 뒤의 공과금에서 입력해요.', group: 'fixed', target: 'housing' },
+  { id: 'insurance', label: '보험료', question: '보험료로 얼마가 나가나요?', hint: '직접 내는 보험료 합계', group: 'fixed', target: 'living' },
+  { id: 'telecom', label: '통신비', question: '휴대폰·인터넷 요금은 얼마인가요?', hint: '휴대폰·인터넷·TV 합계', group: 'fixed', target: 'living' },
+  { id: 'subscriptions', label: '정기 구독', question: '정기 구독에 얼마를 쓰나요?', hint: '영상·음악·멤버십 등', group: 'fixed', target: 'living' },
+  { id: 'utilities', label: '공과금', question: '수도·전기·가스 등 공과금은 얼마인가요?', hint: '사용요금과 직접 낸 세금 합계', example: '관리비 고지서의 수도·전기·가스(앞 예시의 8만 원)와 소득세·재산세·자동차세를 합쳐요. 급여에서 뗀 세금과 공용관리비 12만 원은 빼요.', group: 'variable', target: 'housing' },
+  { id: 'food', label: '식비', question: '식비는 한 달에 어느 정도인가요?', hint: '장보기·외식·배달·카페', group: 'variable', target: 'living' },
+  { id: 'transport', label: '교통비', question: '이동하는 데 얼마가 드나요?', hint: '대중교통·택시·주유·주차 등', group: 'variable', target: 'living' },
+  { id: 'occasions', label: '경조사비', question: '경조사비는 어느 정도인가요?', hint: '1년 총액으로 입력해도 돼요.', group: 'variable', target: 'living' },
+  { id: 'leisure', label: '여가비', question: '여가·여행에 얼마를 쓰나요?', hint: '취미·문화생활·여행', group: 'variable', target: 'living' },
+  { id: 'otherHousing', label: '그 밖의 주거비', question: '빠뜨린 주거비가 있나요?', hint: '앞 항목과 겹치지 않게 입력해요.', group: 'variable', target: 'housing' },
+  { id: 'otherLiving', label: '그 밖의 생활비', question: '그 밖의 생활비도 챙겨볼까요?', hint: '의료·의류·교육·미용 등', group: 'variable', target: 'living' },
 ] as const;
 
 export type ExpenseItemId = typeof EXPENSE_ITEMS[number]['id'];

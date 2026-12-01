@@ -91,11 +91,11 @@ export function NicknameChangeDialog({repository, returnFocusRef, onCurrentNickn
             disabled={pending || loading || loadFailed || remaining > 0} aria-invalid={dirty && !nickname} aria-describedby="nickname-change-rule nickname-change-policy"
             onCompositionStart={() => {composing.current = true;}} onCompositionEnd={() => {composing.current = false;}}
             onChange={event => {edited.current = true; setRaw(event.target.value); setError('');}} />
-          <p className="lounge-muted" id="nickname-change-rule">{NICKNAME_RULE} 영문 대소문자가 달라도 같은 이름은 사용할 수 없어요.</p>
+          <p className="lounge-muted" id="nickname-change-rule">{NICKNAME_RULE} 대소문자만 다른 같은 이름은 안 돼요.</p>
           {remaining > 0 && settings.nextChangeAt ? <p role="status" className="lounge-nickname-warning">다음 변경 가능: <time dateTime={settings.nextChangeAt}>{new Date(settings.nextChangeAt).toLocaleString('ko-KR', {year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})}</time></p> : null}
         </> : null}
         <p id="nickname-change-policy" className="lounge-nickname-warning">변경하면 48시간 동안 다시 바꿀 수 없어요.</p>
-        <p className="lounge-muted">기존 공유 포트폴리오에도 새 닉네임이 적용돼요.</p>
+        <p className="lounge-muted">기존 공유에도 적용돼요.</p>
       </form>}
     </ResponsiveDialogLayout>}
   </ResponsiveDialog>;

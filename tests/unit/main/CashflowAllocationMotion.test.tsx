@@ -49,10 +49,10 @@ it('commits final geometry and ratio immediately for reduced motion and animatio
   anime.reduced = true;
   rerender(<CashflowAllocationSummary data={deficit} />);
   expect(container.querySelector('[data-segment="remaining"]')).toHaveStyle({ width: '0%' });
-  expect(container.querySelector('.cashflow-allocation__ratio [aria-hidden]')).toHaveTextContent('56.3%');
+  expect(container.querySelector('.cashflow-allocation__ratio [aria-hidden]')).toHaveTextContent('56%');
   anime.reduced = false;
   anime.animate.mockImplementation(() => { throw new Error('unavailable'); });
   rerender(<CashflowAllocationSummary data={data} />);
   expect(container.querySelector('[data-segment="investment"]')).toHaveStyle({ width: '6.25%' });
-  expect(container.querySelector('.cashflow-allocation__ratio [aria-hidden]')).toHaveTextContent('15.6%');
+  expect(container.querySelector('.cashflow-allocation__ratio [aria-hidden]')).toHaveTextContent('16%');
 });

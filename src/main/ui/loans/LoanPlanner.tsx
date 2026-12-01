@@ -3,6 +3,7 @@ import {Plus, ChevronRight, Trash2} from 'lucide-react';
 import {ResponsiveDialogActionRow, ResponsiveDialogLayout} from '../../../components/common/ResponsiveDialogLayout';
 import {useUncommittedInput} from '../../../auth/useUncommittedInput';
 import {Button} from '../common/Button';
+import { InfoTip } from '../../../components/common/InfoTip';
 import {MoneyField} from '../common/MoneyField';
 import {calculateLoanSchedule, currentLoanMonth, formatLoanPeriod, loanPlanMonthTotals, LOAN_METHOD_LABELS, LOAN_METHODS, parseHousingLoan, type HousingLoan, type HousingLoanPlan} from '../../domain/housingLoan';
 import {LoanChartLegend, LoanMethodDiagram, LoanRepaymentChart, LOAN_METHOD_HINTS} from './LoanRepaymentChart';
@@ -71,7 +72,7 @@ export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChan
         </div>)}</div>
         <Button variant="secondary" type="button" disabled={busy || value.loans.length >= 10} onClick={() => edit()}><Plus size={18} aria-hidden="true" /> 대출 추가</Button>
         {value.loans.length > 0 && <details className="loan-detail"><summary>은행 납입액과 다를 때</summary>
-          <p>선택한 달의 정기 납입액만 보정해요. 만기 원금과 예상 대출 잔액은 바뀌지 않아요.</p>
+          <p>선택한 달의 납입액만 바꿔요. <InfoTip label="납입액 보정">만기 원금과 예상 대출 잔액은 바뀌지 않아요.</InfoTip></p>
           <MoneyField id="loan-actual-payment" label="확인한 정기 납입액" valueWon={actualPayment ?? value.paymentOverrideWon ?? totals.estimatedRegularWon} disabled={busy}
             onChange={setActualPayment} />
           <Button variant="secondary" type="button" disabled={busy || actualPayment === null || actualPayment > 10_000_000_000_000} onClick={async () => {
@@ -79,16 +80,15 @@ export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChan
           }}>선택 월에 보정 적용</Button>
           {value.paymentOverrideWon !== null && <Button variant="quiet" type="button" disabled={busy} onClick={() => void onChange({...value, paymentOverrideWon: null})}>예상 금액 사용</Button>}
         </details>}
-        <p className="loan-note">조건은 저장되고, 주거비는 지출 내역의 ‘이 금액으로 반영’에서 변경돼요.</p>
+        <p className="loan-note">주거비는 지출 내역에서 반영해요.</p>
       </> : <>
         <h3 tabIndex={-1} ref={headingRef}>{step === 'method' ? '어떻게 갚고 있나요?' : step === 'terms' ? '대출 조건을 알려주세요' : editing.name}</h3>
         {step === 'method' && <>
-          <div className="loan-method-heading"><span>상환방식 개념도</span><LoanChartLegend /></div>
+          <div className="loan-method-heading"><span>상환방식 개념도 <InfoTip label="개념도">실제 금액이 아닌 구조예요. 다음 단계에서 내 조건으로 계산해요.</InfoTip></span><LoanChartLegend /></div>
           <div className="loan-methods" role="radiogroup" aria-label="대출 상환방식">{LOAN_METHODS.map(method => <label className="loan-method" data-selected={editing.method === method} key={method}>
             <LoanMethodDiagram method={method} /><span className="loan-method__label"><strong>{LOAN_METHOD_LABELS[method]}</strong><small>{LOAN_METHOD_HINTS[method]}</small></span>
             <input type="radio" name="loan-method" value={method} checked={editing.method === method} onChange={() => patch({method, ...(method === 'bullet' ? {graceMonths: 0} : {})})} />
           </label>)}</div>
-          <p className="loan-note">모양은 구조를 보여줘요. 다음 단계에서 내 조건으로 금액을 계산해요.</p>
         </>}
         {step === 'terms' && <div className="loan-fields">
           <label>대출 이름<input maxLength={40} value={editing.name} onChange={event => patch({name: event.target.value})} /></label>
@@ -101,8 +101,8 @@ export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChan
           <div className="loan-field-pair"><div className="loan-period"><label>{editing.basis === 'remaining' ? '남은 기간 (개월)' : '전체 기간 (개월)'}<input type="number" min="1" max="600" value={editing.months || ''} aria-describedby="loan-period-reading" onChange={event => patch({months: Number(event.target.value)})} /></label>
               <small id="loan-period-reading">{formatLoanPeriod(editing.months)}</small></div>
             <label>{editing.basis === 'remaining' ? '다음 납입월' : '첫 납입월'}<input type="month" value={editing.firstPaymentMonth} min="1900-01" max="9950-01" onChange={event => patch({firstPaymentMonth: event.target.value})} /></label></div>
-          {editing.method !== 'bullet' && <label>이자만 내는 남은 거치기간 (개월)<input type="number" min="0" max={Math.max(0, editing.months - 1)} value={editing.graceMonths} onChange={event => patch({graceMonths: event.target.value === '' ? -1 : Number(event.target.value)})} /><small>전체/남은 기간에 포함돼요. 거치가 없으면 0개월.</small></label>}
-          <p className="loan-note">{editing.basis === 'remaining' ? '현재 잔액을 남은 기간으로 재산정한 월 단위 예상이에요. ' : '매월 한 번 납입하는 예상이에요. '}{editing.rateType === 'variable' ? '변동금리는 현재 금리가 유지된다고 가정해요.' : '실제 청구액은 일수·반올림에 따라 달라질 수 있어요.'}</p>
+          {editing.method !== 'bullet' && <label>이자만 내는 남은 거치기간 (개월)<input type="number" min="0" max={Math.max(0, editing.months - 1)} value={editing.graceMonths} onChange={event => patch({graceMonths: event.target.value === '' ? -1 : Number(event.target.value)})} /><small>전체 기간에 포함 · 없으면 0</small></label>}
+          <p className="loan-note">월 단위 예상{editing.rateType === 'variable' ? ' · 현재 금리 유지 가정' : ''} <InfoTip label="대출 예상">{editing.basis === 'remaining' ? '현재 잔액을 남은 기간으로 다시 계산해요. ' : '매월 한 번 납입한다고 계산해요. '}실제 청구액은 일수·반올림에 따라 달라질 수 있어요.</InfoTip></p>
           {(!valid || invalidNumber) && <p className="loan-error" role="alert">원금·금리·기간·납입월을 확인해주세요. 기간은 1~600개월이고 거치기간보다 길어야 해요.</p>}
         </div>}
         {step === 'result' && row && <>
@@ -115,7 +115,7 @@ export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChan
           {showTable && <div className="loan-schedule"><label>회차 구간<select value={yearIndex} onChange={event => setYearIndex(Number(event.target.value))}>{Array.from({length: Math.ceil(rows.length / 12)}, (_, index) => <option key={index} value={index}>{index * 12 + 1}~{Math.min(rows.length, (index + 1) * 12)}회차</option>)}</select></label>
             {rows.slice(yearIndex * 12, yearIndex * 12 + 12).map(payment => <dl className="loan-schedule__row" key={payment.month}><dt>{payment.month}</dt><dd><span>원금</span>{won(payment.principalWon)}</dd><dd><span>이자</span>{won(payment.interestWon)}</dd><dd><span>합계</span><strong>{won(payment.paymentWon)}</strong></dd><dd><span>잔액</span>{won(payment.balanceWon)}</dd></dl>)}
           </div>}
-          {!plan && <label className="loan-confirm"><input type="checkbox" checked={confirmedSeparation} onChange={event => setConfirmedSeparation(event.target.checked)} /><span>월세·기타 주거비에 넣었던 대출 금액은 지출 내역에서 빼고 반영할게요.<small>기존 ‘주거 대출 이자’는 새 납입액과 중복 합산하지 않아요.</small></span></label>}
+          {!plan && <label className="loan-confirm"><input type="checkbox" checked={confirmedSeparation} onChange={event => setConfirmedSeparation(event.target.checked)} /><span>월세·기타 주거비에 넣은 대출 금액은 빼고 반영할게요.<small>기존 ‘주거 대출 이자’와 중복 합산하지 않아요.</small></span></label>}
         </>}
       </>}
     </div>

@@ -41,7 +41,7 @@ export function PublicationImport({id, repository, investmentWon, onImport, onCl
           {amounts.items.map(item => <div key={item.id}><dt>{item.name}</dt><dd>{item.amountWon.toLocaleString('ko-KR')}원</dd></div>)}
           {amounts.cashAmountWon>0 ? <div><dt>현금</dt><dd>{amounts.cashAmountWon.toLocaleString('ko-KR')}원</dd></div> : null}
         </dl></section> : null}
-        <p className="lounge-muted">현재 편집 초안을 이 비율로 대체해요. 가져온 뒤 조정하고 적용할 수 있어요. 적용 전까지 기존 투자 배분은 유지돼요.</p>
+        <p className="lounge-muted">편집 초안을 이 비율로 바꿔요. 적용 전까지 기존 배분은 그대로예요.</p>
       </div> : null}
     </ResponsiveDialogLayout>}
   </ResponsiveDialog>;

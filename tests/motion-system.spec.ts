@@ -82,14 +82,14 @@ const VIEWPORTS = [
 
 const MAIN_ALLOCATION_INITIAL = {
   activeAnimations: 0,
-  semanticName: '월수입 대비. 지출 56.3%, 저축 9.4%, 투자 6.3%, 여윳돈 28.1%',
-  ratio: '15.6%',
+  semanticName: '월수입 대비. 지출 56%, 저축 10%, 투자 6%, 여윳돈 28%',
+  ratio: '16%',
   segments: [56.25, 9.375, 6.25, 28.125],
 };
 const MAIN_ALLOCATION_AFTER_EDIT = {
   activeAnimations: 0,
-  semanticName: '월수입 대비. 지출 59.4%, 저축 9.4%, 투자 6.3%, 여윳돈 25.0%',
-  ratio: '15.6%',
+  semanticName: '월수입 대비. 지출 59%, 저축 10%, 투자 6%, 여윳돈 25%',
+  ratio: '16%',
   segments: [59.375, 9.375, 6.25, 25],
 };
 
@@ -348,7 +348,7 @@ async function captureMainReview(
     name: new RegExp(`지출.*${escapeRegExp(consumptionPercentage)}%`),
   })).toBeVisible();
   if (phase === 'normal') {
-    await expect(bar.getByRole('button', { name: /남는 돈.*28\.1%/ })).toBeVisible();
+    await expect(bar.getByRole('button', { name: /남는 돈.*28%/ })).toBeVisible();
   } else {
     await expect(bar.getByText(/수입보다 .* 초과/)).toBeVisible();
   }

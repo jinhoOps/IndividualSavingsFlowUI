@@ -24,8 +24,7 @@ export function VocPromptCard({userId, submitted, disabled = false, onOpen, onDi
   return <Surface as="section" className="voc-prompt" aria-labelledby={titleId}>
     <div className="voc-prompt__text">
       <h2 id={titleId}>다음에 가장 필요한 기능을 알려주세요</h2>
-      <p>{submitted ? '보내주신 의견이 반영되었어요. 언제든 수정할 수 있어요.'
-        : '꾸준히 쓰시면서 아쉬웠던 점이나 필요한 기능을 10초 만에 남겨주실 수 있어요.'}</p>
+      {submitted ? <p>의견을 보냈어요. 언제든 수정할 수 있어요.</p> : null}
     </div>
     <div className="voc-prompt__actions">
       <Button type="button" variant={submitted ? 'quiet' : 'secondary'} disabled={disabled} onClick={event => onOpen(event.currentTarget)}>

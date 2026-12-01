@@ -15,6 +15,7 @@ import type { MainData } from '../../domain/model';
 import { formatWonInput } from '../../domain/money';
 import type { ExpenseAssistantRepository } from '../../infrastructure/expenseAssistantRepository';
 import { Button } from '../common/Button';
+import { InfoTip } from '../../../components/common/InfoTip';
 import { SavingOverlay } from '../common/SavingOverlay';
 import { formatDashboardWon } from './CashflowSummary';
 
@@ -161,7 +162,7 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
       footer={<div className="expense-assistant__footer">
         <SavingOverlay saving={busy} />
         <div className="expense-assistant__total"><span>{item ? '지금까지 월평균' : '월 지출 합계'}</span><strong>{totals ? formatDashboardWon(totals.totalWon) : '금액 범위 초과'}</strong></div>
-        {!item && totals ? <p className="expense-assistant__hint">주거 {formatDashboardWon(totals.housingWon)} · 생활 {formatDashboardWon(totals.livingWon)}<br />직접 입력한 주거비와 생활비를 이 합계로 바꿔요.</p> : null}
+        {!item && totals ? <p className="expense-assistant__hint">주거 {formatDashboardWon(totals.housingWon)} · 생활 {formatDashboardWon(totals.livingWon)}<br />기존 주거비·생활비를 이 합계로 바꿔요.</p> : null}
         {item ? <ResponsiveDialogActionRow>
           <Button type="button" variant="secondary" disabled={busy || !!initial.error} onClick={() => next(true)}>없어요</Button>
           <Button type="button" variant="primary" disabled={busy || invalidAmount || !totals || !!initial.error} onClick={() => next()}>{returnToReview ? '내역으로' : index === EXPENSE_ITEMS.length - 1 ? '합계 확인' : '다음'}</Button>
@@ -172,25 +173,24 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
         </ResponsiveDialogActionRow>}
       </div>}
     >
-      <div className={`expense-assistant__content${item && 'example' in item ? ' expense-assistant--explained' : ''}`}>
+      <div className="expense-assistant__content">
         {item ? <>
           <div className="expense-assistant__progress">
             <Button type="button" variant="quiet" aria-label="이전 질문" disabled={busy || (index === 0 && !returnToReview)} onClick={() => {
               const step = returnToReview ? 'review' : EXPENSE_ITEMS[index - 1].id;
               void save({ ...draft, step, updatedAt: Date.now() });
             }}><ArrowLeft size={18} aria-hidden="true" /></Button>
-            <span>{item.group === 'fixed' ? '고정비' : '변동비'} <span className="expense-assistant__muted">· {index + 1} / {EXPENSE_ITEMS.length}</span></span>
+            <span>{item.group === 'fixed' ? '고정비' : '변동비'}</span>
           </div>
           <h3 tabIndex={-1} ref={headingRef}>{item.id === 'housingInterest' ? '주거 대출은 어떻게 갚고 있나요?' : item.question}</h3>
-          <p className="expense-assistant__hint" id="expense-question-hint">{item.id === 'housingInterest' ? '조건으로 원금·이자를 계산하거나, 이자만 직접 입력할 수 있어요.' : item.hint}</p>
+          <p className="expense-assistant__hint" id="expense-question-hint">{item.id === 'housingInterest' ? '대출 조건으로 계산하거나 이자만 입력해요.' : item.hint}{'example' in item ? <> <InfoTip label={item.label} id="expense-question-example">{item.example}</InfoTip></> : null}</p>
           {item.id === 'housingInterest' && <button type="button" className="loan-entry" ref={loanEntryRef} disabled={busy || !!initial.error} onClick={() => {
             expenseScroll.current = loanEntryRef.current?.closest('[data-surface-body]')?.scrollTop ?? 0;
             setLoanOpen(true);
           }}><span><strong>{draft.housingLoans ? `대출 ${draft.housingLoans.loans.length}건 · ${draft.housingLoans.month}` : '상환방식으로 대출 설정'}</strong>
             <small>{loanTotals ? `정기 납입 ${formatDashboardWon(loanTotals.regularWon)}` : '원리금균등 · 원금균등 · 만기일시'}</small></span><ChevronRight size={20} aria-hidden="true" /></button>}
-          {'example' in item ? <p className="expense-assistant__example" id="expense-question-example">{item.example}</p> : null}
           {item.id === 'housingInterest' && draft.housingLoans ? <>
-            <p className="expense-assistant__hint">선택 월의 정기 납입액을 주거비에 포함해요. 기존 이자는 중복 합산하지 않아요.</p>
+            <p className="expense-assistant__hint">정기 납입액이 주거비에 들어가요. <InfoTip label="대출 납입액">선택한 월의 금액이에요. 기존 이자는 중복 합산하지 않아요.</InfoTip></p>
             {loanTotals!.maturityWon > 0 && <div className="loan-maturity"><span>선택 월 만기 원금 · 별도 필요</span><strong>{formatDashboardWon(loanTotals!.maturityWon)}</strong></div>}
           </> : <>
           <SegmentedControl className="expense-assistant__period" label="금액 기준" value={period} disabled={busy}
@@ -215,7 +215,7 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
             <span aria-hidden="true">원</span>
           </div>
           <MoneyReading id="expense-amount-reading" className="expense-assistant__reading" valueWon={answer?.amountWon ?? 0} />
-          <p className="expense-assistant__hint" id="expense-input-note">{answer?.period === 'year' ? `월평균 약 ${formatDashboardWon(Math.round(answer.amountWon / 12))}으로 계산해요.` : '최근 몇 달의 평균을 떠올려보세요.'}</p>
+          <p className="expense-assistant__hint" id="expense-input-note">{answer?.period === 'year' ? `월평균 약 ${formatDashboardWon(Math.round(answer.amountWon / 12))}` : '최근 몇 달의 평균'}</p>
           <MoneyAdjustments className="expense-assistant__adjustments" disabled={busy || !!initial.error}
             isAdjustmentDisabled={(deltaWon) => (deltaWon < 0 && !answer?.amountWon)
               || !Number.isSafeInteger((answer?.amountWon ?? 0) + deltaWon)}
@@ -228,8 +228,8 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
           </>}
         </> : <>
           <h3 tabIndex={-1} ref={headingRef}>{expenseAnswersComplete(draft.answers, draft.housingLoans) ? '한 달 지출을 확인해보세요' : '남은 항목도 채워볼까요?'}</h3>
-          <p className="expense-assistant__hint">금액을 누르면 해당 답변을 바꿀 수 있어요.</p>
-          {draft.housingLoans && <p className="expense-assistant__hint">대출 적용 월: {draft.housingLoans.month}. 월세·기타 주거비에 대출을 합쳐 적었다면 해당 금액을 빼주세요.</p>}
+          <p className="expense-assistant__hint">금액을 눌러 수정해요.</p>
+          {draft.housingLoans && <p className="expense-assistant__hint">{draft.housingLoans.month} 대출 포함 · 월세·기타 주거비와 겹치면 빼주세요.</p>}
           {!!loanTotals?.maturityWon && <div className="loan-maturity"><span>만기 원금 {formatDashboardWon(loanTotals.maturityWon)} 별도 필요<br />정기 지출과 합계 {formatDashboardWon((totals?.totalWon ?? 0) + loanTotals.maturityWon)}</span></div>}
           <div className="expense-assistant__review">
             {([['fixed', '고정비', groupTotals?.fixedWon], ['variable', '변동비', groupTotals?.variableWon]] as const).map(([group, label, subtotalWon]) => <section key={group} aria-labelledby={`expense-group-${group}`}>
@@ -250,7 +250,7 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
       onRequestClose={() => true} onClosed={() => resolveLoanDiscard(false)}>
       <ResponsiveDialogLayout title="입력 중인 대출 조건을 버릴까요?" titleId="loan-discard-title" layout="confirm" onClose={() => resolveLoanDiscard(false)}
         footer={<ResponsiveDialogActionRow><Button type="button" variant="secondary" onClick={() => resolveLoanDiscard(false)}>계속 입력</Button><Button type="button" variant="primary" onClick={() => resolveLoanDiscard(true)}>입력 버리기</Button></ResponsiveDialogActionRow>}>
-        <p>아직 저장하지 않은 대출 입력만 버려요. 저장된 대출과 지출 내역은 유지돼요.</p>
+        <p>저장된 대출과 지출 내역은 그대로예요.</p>
       </ResponsiveDialogLayout>
     </ResponsiveDialog>}
   </>;

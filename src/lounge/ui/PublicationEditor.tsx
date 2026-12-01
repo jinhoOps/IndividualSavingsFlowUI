@@ -60,12 +60,12 @@ export function PublicationEditor({repository, nickname, existing, allocation, s
               <option value="" disabled>구간 선택</option>
               {ASSET_BANDS.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
             </select></label>
-            <p className="lounge-muted">{suggestedAssetBand ? '시작 자산 기준으로 제안해요. 직접 바꿀 수 있어요.' : '공유할 구간을 직접 선택해 주세요.'}</p>
+            <p className="lounge-muted">{suggestedAssetBand ? '시작 자산 기준 제안이에요.' : '구간을 선택해 주세요.'}</p>
             <AssetBandBadge band={assetBand} />
           </> : null}
         </section>
         <AllocationSummary allocation={allocation} />
-        <p className="lounge-muted">현재 적용한 비율을 공유해요. 이후 내 계획을 수정해도 이 게시물은 자동으로 바뀌지 않아요. 직접 삭제할 때까지 커뮤니티에 남아요.</p>
+        <p className="lounge-muted">이후 계획을 바꿔도 게시물은 그대로예요. 직접 삭제할 때까지 남아요.</p>
       </div>}
     </ResponsiveDialogLayout>}
   </ResponsiveDialog>;

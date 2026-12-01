@@ -8,8 +8,8 @@ afterEach(cleanup);
 describe('CashflowAllocationSummary', () => {
   it('shows the income basis, exact ratios and rows in allocation order', () => {
     const { container } = render(<CashflowAllocationSummary data={data} />);
-    expect(screen.getByRole('img')).toHaveAccessibleName(/월수입 대비.*지출 56.3%.*저축 9.4%.*투자 6.3%.*여윳돈 28.1%/);
-    expect(screen.getByText('15.6%', { selector: '[aria-hidden]' })).toBeVisible();
+    expect(screen.getByRole('img')).toHaveAccessibleName(/월수입 대비.*지출 56%.*저축 10%.*투자 6%.*여윳돈 28%/);
+    expect(screen.getByText('16%', { selector: '[aria-hidden]' })).toBeVisible();
     expect(screen.getByText('60 : 40')).toBeVisible();
     expect(screen.queryByText('320만 원')).toBeNull();
     expect(screen.getByRole('img')).not.toHaveAccessibleName(/320만 원/);
@@ -18,7 +18,7 @@ describe('CashflowAllocationSummary', () => {
   });
   it('keeps all over-income allocations visible on the same scale with an income marker', () => {
     const { container } = render(<CashflowAllocationSummary data={{ ...data, monthlyInvestmentWon: 1_500_000 }} />);
-    expect(screen.getByRole('img')).toHaveAccessibleName(/투자 46.9%.*40만 원 초과/);
+    expect(screen.getByRole('img')).toHaveAccessibleName(/투자 47%.*40만 원 초과/);
     expect(container.querySelector('[data-segment="investment"]')).toHaveStyle({ width: `${150 / 360 * 100}%` });
     expect(container.querySelector('[data-segment="remaining"]')).toHaveStyle({ width: '0%' });
     expect(screen.getByText('기준선: 월수입 100%')).toBeVisible();
@@ -26,13 +26,13 @@ describe('CashflowAllocationSummary', () => {
   });
   it('highlights from keyboard and touch rows without hiding figures or requiring tooltips', () => {
     const { container } = render(<CashflowAllocationSummary data={data} />);
-    const saving = screen.getByRole('button', { name: '저축 · 30만 원 · 9.4%' });
+    const saving = screen.getByRole('button', { name: '저축 · 30만 원 · 10%' });
     fireEvent.focus(saving);
     expect(container.querySelector('[data-segment="saving"]')).toHaveAttribute('data-active', 'true');
     fireEvent.click(saving);
     fireEvent.blur(saving);
     expect(saving).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('15.6%', { selector: '[aria-hidden]' })).toBeVisible();
+    expect(screen.getByText('16%', { selector: '[aria-hidden]' })).toBeVisible();
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
   it('keeps zero and tiny amounts readable and editing connected', () => {

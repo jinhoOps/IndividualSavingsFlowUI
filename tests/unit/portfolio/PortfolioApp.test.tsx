@@ -306,7 +306,7 @@ describe('PortfolioApp', () => {
     expect(screen.getByLabelText('현금 금액')).toHaveFocus();
     fireEvent.change(screen.getByLabelText('현금 금액'), { target: { value: '40000' } });
     fireEvent.blur(screen.getByLabelText('현금 금액'));
-    expect(screen.getByRole('region', { name: '현재 배분 요약' })).toHaveTextContent('아직 배분하지 않은 금액 40,000원');
+    expect(screen.getByRole('region', { name: '현재 배분 요약' })).toHaveTextContent('40,000원 남음');
     expect(screen.getByRole('button', { name: '적용' })).toBeDisabled();
     expect(screen.getByText('아직 적용하지 않은 변경이 있어요')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: '현금 자동 배분 켜기' }));

@@ -220,7 +220,7 @@ export function PortfolioEditSurface({
         <AccountProductBoundary><ResponsiveDialogLayout title="변경사항을 버릴까요?" titleId="portfolio-discard-title" layout="confirm"
           onClose={cancelDiscard} closeInitialFocus={false}
           footer={<PortfolioDiscardActions onContinue={cancelDiscard} onDiscard={discardChanges} />}>
-          <p>적용하지 않은 배분과 샘플 구성을 버리고 닫습니다.</p>
+          <p>적용하지 않은 변경은 사라져요.</p>
         </ResponsiveDialogLayout></AccountProductBoundary>
       </ResponsiveDialog> : null}
     </>

@@ -833,7 +833,7 @@ describe('MainApp', () => {
   });
 
   it.each([
-    [{}, '저축·투자 비중 22.5%로 첫 계획을 완성했어요'],
+    [{}, '저축·투자 비중 23%로 첫 계획을 완성했어요'],
     [{ monthlySavingWon: 0, monthlyInvestmentWon: 0 }, '첫 계획을 완성했어요. 매달 240만 원 남아요'],
     [{ monthlyHousingWon: 4_000_000 }, '첫 계획을 저장했어요. 배분이 수입보다 160만 원 많아요'],
   ])('confirms the first plan once with its key result %#', async (overrides, message) => {

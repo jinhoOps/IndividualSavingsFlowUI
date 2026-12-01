@@ -481,9 +481,9 @@ test('guides automatic-goal first run, supports boundary years and keeps Main re
   await conditionEditor.getByRole('button', { name: '직접 입력' }).click();
   await conditionEditor.getByRole('spinbutton', { name: '연 기대수익률 직접 입력' }).fill('8.75');
   await expect(page.getByText(/연 8.75%/)).toBeVisible();
-  await expect(conditionEditor.getByText(/백테스트나 금융 자문이 아닙니다/)).toBeHidden();
+  await expect(conditionEditor.getByText(/백테스트나 금융 자문이 아니에요/)).toBeHidden();
   await conditionEditor.getByText('목표와 가정').click();
-  await expect(conditionEditor.getByText(/백테스트나 금융 자문이 아닙니다/)).toBeVisible();
+  await expect(conditionEditor.getByText(/백테스트나 금융 자문이 아니에요/)).toBeVisible();
   expect(await page.evaluate(() => ({
     workspace: JSON.parse(localStorage.getItem('isf-workspace-v5')!),
   }))).toMatchObject({

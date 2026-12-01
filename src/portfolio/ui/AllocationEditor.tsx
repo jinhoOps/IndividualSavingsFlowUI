@@ -451,7 +451,7 @@ export function AllocationEditor({
           {draft.cashMode === 'manual' || cashError !== null ? (
             <div>
               <p role="status">{draft.cashMode === 'manual' ? '현금 직접 배분 중' : '현금 입력을 확인해 주세요'}</p>
-              <p>자동 배분을 켜면 남은 투자금을 현금으로 배분합니다</p>
+              <p>자동 배분: 남은 투자금을 현금으로</p>
               <Button type="button" variant="quiet" onClick={() => {
                 updateCashError(null);
                 setRawValues(({ cash: _cash, ...rest }) => rest);
@@ -460,7 +460,7 @@ export function AllocationEditor({
                 현금 자동 배분 켜기
               </Button>
             </div>
-          ) : <p role="status">남은 금액 자동 배분 · 현금은 안정 자산이에요</p>}
+          ) : <p role="status">남은 금액 자동 배분 · 안정 자산</p>}
         </div> : null}
       </section>
       <Button

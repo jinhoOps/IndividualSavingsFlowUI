@@ -11,6 +11,7 @@ import {
 } from '../domain/validation';
 import { formatPercent, formatWon } from './format';
 import { TargetAmountControl } from './TargetAmountControl';
+import { InfoTip } from '../../components/common/InfoTip';
 
 const initialInvestmentAdjustments = [
   { label: '-5천만', deltaWon: -50_000_000 },
@@ -122,7 +123,7 @@ export function AdvancedSettings({
                 </p>
               ) : null}
               <p className="simulation-advanced__help">
-                지금까지 모은 자산이에요. 매달 넣는 저축·투자액과 별도로 계산해요.
+                매달 넣는 저축·투자액과 별도예요.
               </p>
             </section>
           </div>
@@ -181,8 +182,7 @@ export function AdvancedSettings({
                 </label>
                 {offsetError ? <p id="simulation-inflation-offset-error" role="alert">−100%보다 크고 소수점 둘째 자리까지 입력해주세요.</p> : null}
               </div>
-              <p className="simulation-assumptions-note">전부 저축했을 때는 기준금리를, 오늘의 가치는 물가상승률을 사용해요. 물가상승률은 기준금리와 입력한 차이를 더한 값이에요.</p>
-              <p className="simulation-assumptions-note">수익을 계속 재투자한다고 가정한 계산이며, 백테스트나 금융 자문이 아닙니다.</p>
+              <p className="simulation-assumptions-note">수익 재투자 가정 · 백테스트나 금융 자문이 아니에요 <InfoTip label="금리와 물가 가정">전부 저축은 기준금리로, 오늘의 가치는 물가상승률로 계산해요. 물가상승률은 기준금리에 입력한 차이를 더한 값이에요.</InfoTip></p>
             </div>
           </section>
         </div>

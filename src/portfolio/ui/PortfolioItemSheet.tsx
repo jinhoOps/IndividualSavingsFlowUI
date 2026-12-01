@@ -402,7 +402,7 @@ export function PortfolioItemSheet({
             closeInitialFocus={false}
             footer={<PortfolioItemDiscardActions onContinue={cancelDiscard} onDiscard={discardChanges} />}
           >
-            <p>완료하지 않은 변경 내용이 사라집니다.</p>
+            <p>완료하지 않은 변경은 사라져요.</p>
           </ResponsiveDialogLayout></AccountProductBoundary>
         </ResponsiveDialog>
       ) : null}

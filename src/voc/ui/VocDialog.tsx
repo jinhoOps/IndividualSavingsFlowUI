@@ -110,7 +110,7 @@ export function VocDialog({open, repository, returnFocusRef, onClose, onSaved}: 
             {saving ? '보내는 중…' : submitted ? '의견 수정하기' : '의견 보내기'}
           </Button>}
       </ResponsiveDialogActionRow>}>
-      {loadState === 'failed' ? <p className="voc-hint">의견을 덮어쓰지 않도록 이전 의견을 먼저 확인해요.</p>
+      {loadState === 'failed' ? <p className="voc-hint">이전 의견을 먼저 불러와야 해요.</p>
         : <form id={formId} className="voc-form" onSubmit={event => {event.preventDefault(); void submit(requestClose);}}>
           {loadState === 'loading' ? <p className="voc-hint" role="status">이전 의견을 확인하고 있어요…</p> : null}
           <fieldset className="voc-needs" disabled={saving || loadState !== 'ready'}>
@@ -135,7 +135,7 @@ export function VocDialog({open, repository, returnFocusRef, onClose, onSaved}: 
               aria-describedby={`${id}-note-hint ${id}-note-count`}
               onChange={event => {setNote(event.target.value); setError('');}} />
             <div className="voc-note__meta">
-              <span id={`${id}-note-hint`}>금액이나 계좌번호 같은 개인 정보는 적지 말아 주세요.</span>
+              <span id={`${id}-note-hint`}>금액·계좌번호 등 개인정보는 적지 마세요.</span>
               <span id={`${id}-note-count`} className="voc-note__count">{note.length} / {VOC_NOTE_MAX_LENGTH}</span>
             </div>
           </div>

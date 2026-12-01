@@ -13,6 +13,7 @@ const investmentAllocation: CashflowBarAllocation = {
   label: '투자',
   amountWon: 1,
   percentage: 30,
+  percentageLabel: '30%',
   startPercent: 90,
   widthPercent: 30,
 };

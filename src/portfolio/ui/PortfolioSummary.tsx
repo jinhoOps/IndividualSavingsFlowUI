@@ -270,7 +270,7 @@ export function PortfolioSummary({
           );
         })}
       </ul>
-      {onEdit !== undefined ? <p className="portfolio-summary__edit-hint">항목을 누르면 배분을 수정해요</p> : null}
+      {onEdit !== undefined ? <p className="portfolio-summary__edit-hint">항목을 눌러 수정해요</p> : null}
       {onSave !== undefined && onShare !== undefined ? (
         <footer className="portfolio-result-actions" aria-label="계획 이미지">
           <div>
@@ -281,7 +281,7 @@ export function PortfolioSummary({
               <Share2 aria-hidden="true" size={18} />공유하기
             </button>
           </div>
-          <p>공유 링크는 최대 2일 동안 열 수 있어요.</p>
+          <p>공유 링크는 최대 2일간 볼 수 있어요.</p>
         </footer>
       ) : null}
     </Surface>

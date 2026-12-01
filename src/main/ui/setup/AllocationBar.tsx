@@ -385,7 +385,7 @@ export function AllocationBar({ data }: AllocationBarProps) {
         </div>
         {geometry.clipped ? (
           <span className="cashflow-bar__overflow-label" data-assembly-content>
-            +{formatPercentage(geometry.overflowPercent)} 초과
+            +{model.overflowLabel} 초과
           </span>
         ) : null}
         <PercentageTooltip
@@ -434,7 +434,7 @@ export function AllocationBar({ data }: AllocationBarProps) {
                   ) : allocation.label}
                 </th>
                 <td>{formatContextWon(allocation.amountWon)}</td>
-                <td>{formatPercentage(allocation.percentage)}</td>
+                <td>{allocation.percentageLabel}</td>
               </tr>
             );
           })}
@@ -442,7 +442,7 @@ export function AllocationBar({ data }: AllocationBarProps) {
             <tr className="allocation-table__overflow-row">
               <th scope="row">초과</th>
               <td>{formatContextWon(model.deficitWon)}</td>
-              <td>{formatPercentage(geometry.overflowPercent)}</td>
+              <td>{model.overflowLabel}</td>
             </tr>
           ) : null}
         </tbody>
@@ -453,7 +453,7 @@ export function AllocationBar({ data }: AllocationBarProps) {
 }
 
 function allocationText(allocation: Allocation): string {
-  return `${allocation.label} · ${formatContextWon(allocation.amountWon)} · ${formatPercentage(allocation.percentage)}`;
+  return `${allocation.label} · ${formatContextWon(allocation.amountWon)} · ${allocation.percentageLabel}`;
 }
 
 function formatContextWon(amountWon: number): string {
@@ -467,10 +467,6 @@ function formatContextWon(amountWon: number): string {
   }
 
   return `${new Intl.NumberFormat('ko-KR').format(amountWon)}원`;
-}
-
-function formatPercentage(percentage: number | null): string {
-  return `${(percentage ?? 0).toFixed(1)}%`;
 }
 
 function relativeStripWidth(desiredEndPercent: number, visibleEndPercent: number): number {

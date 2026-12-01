@@ -58,7 +58,7 @@ describe('AllocationEditor', () => {
       const summary = screen.getByRole('region', { name: '현재 배분 요약' });
       expect(summary).toHaveTextContent('주식60%');
       expect(summary).toHaveTextContent('현금10%');
-      expect(summary).toHaveTextContent('아직 배분하지 않은 금액 60,000원');
+      expect(summary).toHaveTextContent('60,000원 남음');
     });
 
     it('rejects aggregate overflow locally and allows correction before one commit', () => {
@@ -290,7 +290,7 @@ describe('AllocationEditor', () => {
     />);
     expect(screen.getByText('현금 직접 배분 중')).toBeVisible();
     expect(screen.getByRole('button', { name: '현금 자동 배분 켜기' })).toBeVisible();
-    expect(screen.getByText('자동 배분을 켜면 남은 투자금을 현금으로 배분합니다')).toBeVisible();
+    expect(screen.getByText('자동 배분: 남은 투자금을 현금으로')).toBeVisible();
   });
 
   it('provides each investment classification as an announced radio group and presents cash as stable without a control', () => {

@@ -87,11 +87,11 @@ export function PortfolioSetupFlow(props: PortfolioSetupFlowProps) {
 
       {props.step === 'welcome' ? (
         <div className="portfolio-setup__welcome">
-          <p>PORTFOLIO</p>
+          <p>투자 배분</p>
           <h1 id="portfolio-setup-title" ref={headingRef} tabIndex={-1}>
             매달 {formatPortfolioWon(props.investmentWon)}을 어디에 투자할까요?
           </h1>
-          <p>투자 대상을 정하면 남은 금액은 현금으로 자동 배분해요.</p>
+          <p>남은 금액은 현금으로 자동 배분해요.</p>
         </div>
       ) : null}
 
@@ -145,7 +145,7 @@ export function PortfolioSetupFlow(props: PortfolioSetupFlowProps) {
               footer={<PortfolioExampleDiscardActions onContinue={() => setDiscardExample(false)} onDiscard={() => {
                 setDiscardExample(false); setExamplePickerOpen(false); setExampleVisited(false);
               }} />}>
-              <p>선택한 구성을 버리고 배분 설정으로 돌아갑니다.</p>
+              <p>선택한 구성은 사라져요.</p>
             </ResponsiveDialogLayout></AccountProductBoundary>
           </ResponsiveDialog> : null}
         </div>
