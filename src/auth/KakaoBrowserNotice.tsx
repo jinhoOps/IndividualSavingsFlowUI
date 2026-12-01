@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {Button, ButtonLink} from '../components/common/Button';
 import {externalBrowserLinks} from './externalBrowser';
 
 export function KakaoBrowserNotice({reauthenticate = false}: {reauthenticate?: boolean}) {
@@ -15,8 +16,8 @@ export function KakaoBrowserNotice({reauthenticate = false}: {reauthenticate?: b
     <p>카카오톡에서는 평소 브라우저의 로그인 상태가 이어지지 않아요. 외부 브라우저에서 이 페이지를 열어 주세요.</p>
     {reauthenticate ? <p>저장하지 않은 입력은 다른 브라우저로 옮겨지지 않아요.</p> : null}
     {links ? <div className="account-browser-actions">
-      <button type="button" className="account-browser-copy" onClick={() => void copyAddress()}>주소 복사</button>
-      <a className="account-external-browser" href={links.kakao}>외부 브라우저로 열기</a>
+      <Button type="button" variant="secondary" onClick={() => void copyAddress()}>주소 복사</Button>
+      <ButtonLink variant="primary" href={links.kakao}>외부 브라우저로 열기</ButtonLink>
     </div> : null}
     <p className="account-browser-help">열리지 않으면 카카오톡 메뉴(⋯)에서 ‘다른 브라우저로 열기’를 선택하거나, 주소를 복사해 평소 쓰는 브라우저에 붙여 넣어 주세요.</p>
     {copied ? <p role="status">주소를 복사했어요.</p> : null}

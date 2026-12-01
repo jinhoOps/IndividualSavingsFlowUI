@@ -1,4 +1,4 @@
-import { useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react';
+import { useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type Ref, type RefObject } from 'react';
 import { Trash2 } from 'lucide-react';
 import { AccountDraftContext, useAccountRecovery, useInitialRecovery } from '../../auth/AccountDraftContext';
 import { AccountProductBoundary } from '../../auth/AccountManagementContext';
@@ -7,7 +7,8 @@ import { MoneyAdjustments } from '../../components/common/MoneyAdjustments';
 import { ResponsiveDialog, useResponsiveDialogClose } from '../../components/common/ResponsiveDialog';
 import { ResponsiveDialogActionRow, ResponsiveDialogLayout } from '../../components/common/ResponsiveDialogLayout';
 import { SegmentedControl } from '../../components/common/SegmentedControl';
-import { adjustWon, formatWonInput, normalizeMoneyEdit, parseWonInput } from '../../core/domain/moneyInput';
+import { useMoneyInputGuard } from '../../components/common/useMoneyInputGuard';
+import { adjustWon, formatWonInput, parsePercentText, parseWonInput } from '../../core/domain/moneyInput';
 import { normalizePortfolioName, recommendClassification } from '../domain/classification';
 import type { Classification, ClassificationOrigin, InputMode } from '../domain/model';
 import { formatAllocationPercent } from './format';
@@ -76,6 +77,18 @@ export function PortfolioItemSheet({
   const inlineCloseRequestedRef = useRef(false);
   const pendingCaretRef = useRef<number | null>(null);
   const amountWon = parseWonInput(amount);
+  const guard = useMoneyInputGuard();
+  const amountNotice = inputMode === 'amount' ? guard.notice('amount', amount) : null;
+  const amountInput = guard.bind('amount', {
+    displayValue: amount,
+    options: { zeroDisplay: 'zero' },
+    accept: (edit) => {
+      pendingCaretRef.current = edit.caret;
+      setAmountTouched(true);
+      setCommitError(null);
+      setAmount(edit.displayValue);
+    },
+  });
   const normalizedName = normalizePortfolioName(name);
   const duplicateName = normalizedName.length > 0
     && existingNames.some((candidate) => normalizePortfolioName(candidate) === normalizedName);
@@ -264,25 +277,17 @@ export function PortfolioItemSheet({
               inputMode={inputMode === 'percentage' ? 'decimal' : 'numeric'}
               aria-label={inputMode === 'percentage' ? '비율' : '금액'}
               aria-invalid={amountTouched && amountError ? 'true' : undefined}
-              aria-describedby={amountTouched && amountError ? 'portfolio-item-amount-error' : amountError ? undefined : 'portfolio-item-calculated-percentage'}
+              aria-describedby={[
+                amountNotice ? guard.noticeId('amount') : '',
+                amountTouched && amountError ? 'portfolio-item-amount-error' : amountError ? '' : 'portfolio-item-calculated-percentage',
+              ].filter(Boolean).join(' ') || undefined}
               value={inputMode === 'percentage' ? percentage : amount}
-              onChange={(event) => {
-                if (inputMode === 'percentage') {
-                  changePercentage(event.target.value);
-                  return;
-                }
-                const normalized = normalizeMoneyEdit(
-                  event.target.value,
-                  event.target.selectionStart ?? event.target.value.length,
-                  { zeroDisplay: 'zero' },
-                );
-                pendingCaretRef.current = normalized.caret;
-                setAmountTouched(true);
-                setCommitError(null);
-                setAmount(normalized.displayValue);
-              }}
+              {...(inputMode === 'percentage'
+                ? { onChange: (event: ChangeEvent<HTMLInputElement>) => changePercentage(parsePercentText(event.target.value)) }
+                : amountInput)}
             />
             <span aria-hidden="true">{inputMode === 'percentage' ? '%' : '원'}</span></span>
+            {amountNotice ? <span className="money-input-notice" id={guard.noticeId('amount')} role="alert">{amountNotice}</span> : null}
             {amountTouched && amountError ? (
               <span className="portfolio-editor__field-error" id="portfolio-item-amount-error">{amountError}</span>
             ) : amountError === null ? (

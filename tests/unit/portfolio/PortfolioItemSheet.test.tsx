@@ -50,6 +50,18 @@ function renderSheet(overrides: Partial<React.ComponentProps<typeof PortfolioIte
 }
 
 describe('PortfolioItemSheet', () => {
+  it('reads pasted ratio and unit amounts without guessing', () => {
+    renderSheet({mode:'edit',initialValue:{...blankItem,name:'인덱스',amountWon:120000}});
+    const amount=screen.getByLabelText('금액',{exact:true});
+    fireEvent.paste(amount,{clipboardData:{getData:()=>'5만 원'}});
+    expect(amount).toHaveValue('50,000');
+    fireEvent.paste(amount,{clipboardData:{getData:()=>'-5만'}});
+    expect(amount).toHaveValue('50,000');
+    expect(screen.getByRole('alert')).toHaveTextContent('이전 값을 그대로 뒀어요');
+    fireEvent.click(screen.getByRole('button',{name:'비율'}));
+    fireEvent.change(screen.getByLabelText('비율',{exact:true}),{target:{value:' 25 %'}});
+    expect(screen.getByLabelText('비율',{exact:true})).toHaveValue('25');
+  });
   it('edits a target by percentage and previews the monthly amount', () => {
     const props=renderSheet({mode:'edit',initialValue:{...blankItem,name:'인덱스',amountWon:120000}});
     fireEvent.click(screen.getByRole('button',{name:'비율'}));

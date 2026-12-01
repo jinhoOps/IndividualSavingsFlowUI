@@ -1,5 +1,6 @@
 import {useRef, useState, type FormEvent} from 'react';
 import type {SupabaseClient} from '@supabase/supabase-js';
+import {Button} from '../components/common/Button';
 import {isKakaoBrowser} from './externalBrowser';
 import {KakaoBrowserNotice} from './KakaoBrowserNotice';
 
@@ -44,16 +45,16 @@ export function AccountSignIn({client, onStart, onGoogleLogin, email: initialEma
   }
 
   return <>
-    {isKakaoBrowser(navigator.userAgent) ? <KakaoBrowserNotice reauthenticate={reauthenticate} /> : <button className="account-google-sign-in" type="button" disabled={busy} onClick={() => void signInWithGoogle()}>
+    {isKakaoBrowser(navigator.userAgent) ? <KakaoBrowserNotice reauthenticate={reauthenticate} /> : <Button variant="primary" className="account-google-sign-in" type="button" disabled={busy} onClick={() => void signInWithGoogle()}>
       {reauthenticate ? 'Google로 다시 로그인' : 'Google로 계속하기'}
-    </button>}
+    </Button>}
     <form className="account-sign-in" aria-label="이메일 로그인" aria-busy={busy} onSubmit={event => void signIn(event)}>
       <p>기존 이메일 계정으로도 로그인할 수 있어요.</p>
       <label>이메일<input type="email" name="email" autoComplete="username" autoCapitalize="none" spellCheck={false}
         required value={email} disabled={busy} onChange={event => setEmail(event.target.value)} /></label>
       <label>비밀번호<input type="password" name="password" autoComplete="current-password"
         required value={password} disabled={busy} onChange={event => setPassword(event.target.value)} /></label>
-      <button type="submit" disabled={busy}>{busy ? '로그인 중…' : '이메일로 로그인'}</button>
+      <Button variant="secondary" type="submit" disabled={busy}>{busy ? '로그인 중…' : '이메일로 로그인'}</Button>
       {error && <p role="alert">{error}</p>}
     </form>
   </>;

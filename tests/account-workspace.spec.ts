@@ -515,7 +515,7 @@ for (const width of [320, 390, 768, 1280]) {
       if (link) await navigation.getByRole('link', {name: link}).click();
       await expect(page).toHaveURL(new RegExp(`/apps/${app}/$`));
       await expect(ready).toBeVisible();
-      await expect(bar).toContainText('이 브라우저에 임시 저장 중');
+      await expect(bar).toContainText('이 브라우저에만 있는 계획이에요. 계정에 저장해 두세요.');
       const signIn = bar.getByRole('button', {name: '로그인해서 저장'});
       expect((await signIn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await expect(navigation.getByRole('link')).toHaveCount(4);
@@ -563,7 +563,7 @@ for (const width of [320, 390, 768, 1280]) {
   });
 }
 
-test('a first-time guest plans Main without login, then moves that plan into the account in the same tab', async ({page, context}) => {
+test('a first-time guest plans Main without login, then moves that plan into the account in the same tab', async ({page, context}, testInfo) => {
   const server = fakeServer();
   await server.attach(context, null, {id: userA, email: 'a@example.com', password: 'fixture-guest'});
   await page.emulateMedia({reducedMotion: 'reduce'});
@@ -571,7 +571,17 @@ test('a first-time guest plans Main without login, then moves that plan into the
   await expect(page.getByRole('heading', {name: '한 달 돈의 흐름, 2분이면 확인할 수 있어요.'})).toBeVisible();
   const next = page.getByRole('button', {name: '다음', exact: true});
   await next.click();
-  await page.getByLabel('월 실수령액').fill('3100000'); await next.click();
+  // Unit amounts are read exactly; an amount that cannot be read keeps the previous value.
+  const income = page.getByLabel('월 실수령액');
+  const paste = (text: string) => income.evaluate((input, value) => {
+    const clipboardData = new DataTransfer(); clipboardData.setData('text', value);
+    input.dispatchEvent(new ClipboardEvent('paste', {clipboardData, bubbles: true, cancelable: true}));
+  }, text);
+  await expect(page.getByText('이 브라우저에 임시 저장 중')).toBeVisible();
+  await paste('310만 원'); await expect(income).toHaveValue('3,100,000');
+  await paste('-500,000원'); await expect(income).toHaveValue('3,100,000');
+  await expect(page.getByRole('alert')).toContainText('이전 값을 그대로 뒀어요');
+  await next.click();
   await expect(page.getByText(/대략적인 금액이어도 괜찮아요/)).toBeVisible();
   await page.getByLabel('월 주거 고정비').fill('700000'); await next.click();
   await expect(page.getByText(/어림잡은 금액으로 시작해도 괜찮아요/)).toBeVisible();
@@ -596,7 +606,17 @@ test('a first-time guest plans Main without login, then moves that plan into the
   await page.getByLabel('이메일', {exact: true}).fill('a@example.com');
   await page.getByLabel('비밀번호', {exact: true}).fill('fixture-guest');
   await page.getByRole('button', {name: '이메일로 로그인'}).click();
-  await page.getByRole('button', {name: '이 브라우저 계획 가져오기'}).click();
+  const bring = page.getByRole('button', {name: '이 브라우저 계획 가져오기'});
+  await expect(bring).toBeVisible();
+  await expect(page.locator('.account-gate .ui-button--primary')).toHaveText(['이 브라우저 계획 가져오기']);
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({width, height: 844});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const button of await page.locator('.account-gate button').all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await page.screenshot({path: testInfo.outputPath(`first-plan-${width}.png`), fullPage: true});
+  }
+  await page.keyboard.press('Tab'); await expect(bring).toBeFocused();
+  await bring.click();
   await expect(page.locator('.cashflow-metric').filter({hasText: '월 지출'})).toContainText('170만 원');
   await expect(page.getByRole('complementary', {name: '체험 모드'})).toHaveCount(0);
   expect(server.operations).toEqual(['initialize_workspace']);

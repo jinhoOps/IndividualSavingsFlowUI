@@ -3,6 +3,7 @@ import {useUncommittedInput} from '../../auth/useUncommittedInput';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { MoneyAdjustments } from '../../components/common/MoneyAdjustments';
+import { parseWonText } from '../../core/domain/moneyInput';
 import { targetForInitialInvestment } from '../domain/validation';
 import { formatTargetReachDuration, formatWon } from './format';
 
@@ -27,7 +28,7 @@ export function TargetAmountControl({
 }) {
   const [raw, setRaw] = useState(() => formatInput(targetAmountWon));
   const [error, setError] = useState(false);
-  const parsedInput = parseInput(raw);
+  const parsedInput = parseWonText(raw);
   useUncommittedInput(raw !== formatInput(targetAmountWon) && (parsedInput === null || parsedInput !== targetAmountWon));
   const automaticTarget = targetForInitialInvestment(initialInvestmentWon);
   const isDefault = automaticTarget !== null && targetAmountWon === automaticTarget;
@@ -49,7 +50,7 @@ export function TargetAmountControl({
   }
 
   function commitInput(): void {
-    const value = parseInput(raw);
+    const value = parseWonText(raw);
     // Existing onboarding/imported goals may use any integer won amount.
     if (value === targetAmountWon && value !== null) {
       setRaw(formatInput(value));
@@ -59,7 +60,7 @@ export function TargetAmountControl({
   }
 
   function adjustedTarget(delta: number): number {
-    const typed = parseInput(raw);
+    const typed = parseWonText(raw);
     const base = valid(typed) ? typed : targetAmountWon ?? initialInvestmentWon;
     // Old, non-step-aligned goals move to the next/previous whole step.
     return (delta > 0 ? Math.floor(base / TARGET_STEP) : Math.ceil(base / TARGET_STEP))
@@ -100,7 +101,8 @@ export function TargetAmountControl({
         onAdjust={(delta) => { const value = adjustedTarget(delta); if (valid(value)) commit(value); }} />
     </div>
     {error ? <p id="simulation-target-error" role="alert">
-      현재 모아둔 돈보다 큰 금액을 1천만 원 단위로 입력해주세요.
+      {parsedInput === null ? '금액으로 읽을 수 없어요. 예: 120,000,000 또는 1억 2,000만'
+        : '현재 모아둔 돈보다 큰 금액을 1천만 원 단위로 입력해주세요.'}
     </p> : null}
     <p id="simulation-target-help" className="simulation-setting-help">
       {targetAmountWon !== null ? `${formatWon(targetAmountWon)} · ` : ''}1천만 원 단위로 조정
@@ -114,10 +116,4 @@ export function TargetAmountControl({
 
 function formatInput(value: number | null): string {
   return value === null ? '' : new Intl.NumberFormat('ko-KR').format(value);
-}
-
-function parseInput(raw: string): number | null {
-  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw)) return null;
-  const value = Number(raw.replaceAll(',', ''));
-  return Number.isSafeInteger(value) ? value : null;
 }

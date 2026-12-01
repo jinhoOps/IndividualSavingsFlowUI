@@ -270,6 +270,7 @@ export function PortfolioSummary({
           );
         })}
       </ul>
+      {onEdit !== undefined ? <p className="portfolio-summary__edit-hint">항목을 누르면 배분을 수정해요</p> : null}
       {onSave !== undefined && onShare !== undefined ? (
         <footer className="portfolio-result-actions" aria-label="계획 이미지">
           <div>

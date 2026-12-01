@@ -369,7 +369,7 @@ Simulation과 Portfolio는 workspace 안의 최신 Main을 읽기 전용으로 �
 - [x] 등록한 Google 테스트 계정의 실제 왕복과 이메일 로그인 전후 동일 UID·workspace 유지 확인
 - [x] 일반 Google 사용자 공개를 위한 브랜딩 설정(`jinhoOps`, `https://jinhoops.github.io/privacy/`)과 GCP `앱 게시`(`프로덕션 단계`) 완료 (2026-11-30; 임시 비밀번호 교체는 별도 운영 관리)
 - [ ] 사용할 인증 경로의 실제 로그인, 운영 base 직접 진입·새로고침, 두 기기와 다중 탭 검증 후 배포
-- [x] 비로그인 체험 모드, 런처 짧은 라벨·기본 CTA 노출, 공유 페이지 CTA, 로그인 VoC UI·DB 계약 및 mock E2E·Docker DB 검증 완료 (2026-11-30; 운영 DB `202611300001_isf_voc_feedback.sql` 적용은 [운영 안내](../../../../../docs/supabase-account-setup.md) 참조)
+- [x] 비로그인 체험 모드, 런처 짧은 라벨·기본 CTA 노출, 공유 페이지 CTA, 로그인 VoC UI·DB 계약 및 mock E2E·Docker DB 검증 완료, 운영 DB `202611300001_isf_voc_feedback.sql` 적용·권한 확인 완료 (2026-11-30; [운영 안내](../../../../../docs/supabase-account-setup.md)). 실제 계정의 제출·수정 확인은 남아 있다.
 
 2026-09-10 지출 도우미와 workspace v5를 운영에 적용했다. v4 before-image를 보관하고 답변을 null로 추가하며 기존 다섯 금액·다른 slice·revision·시각·receipt의 정확한 보존을 확인했다. 모든 RPC는 protocol 5를 요구한다. Pages 배포와 실제 계정의 중간 답변 저장·두 브라우저 재개·합계 덮어쓰기·직접 금액 수정 후 답변 재사용을 검증했다. [v5 운영 기록](../../../../superpowers/evidence/2026-09-10-expense-assistant-production-rollout.md)을 따르며 앞의 v4 증거와 구분한다.
 
@@ -392,6 +392,8 @@ Simulation과 Portfolio는 workspace 안의 최신 Main을 읽기 전용으로 �
 2026-09-28 사용자 요청: 공유 이미지의 작은 미래 그래프를 예상 자산·납입원금·예상 수익·전부 저축·비교 차이 KPI로 대체한다. 실질 모드의 원금도 같은 물가 기준으로 표시하며 금액 제외에서는 원화 값을 출력 모델에 남기지 않는다. 자산군 비중은 Portfolio 앱과 동일하게 표시한다. 기존 1MB 파일 제한·보관 기간·자동 삭제 정책을 유지한다.
 
 2026-09-22 사용자 요청에 따라 공유 이미지의 500MB 운영 예산, 자동 삭제, 필요 시 신규 링크의 24시간 보관 전환을 [저장 예산 설계](../../../../superpowers/specs/2026-09-22-result-card-storage-budget-design.md)와 [실행 계획](../../../../superpowers/plans/2026-09-22-result-card-storage-budget.md)으로 제안했다. 같은 날 사용자가 운영 적용까지 승인해 파일당 1MB·예약 400MB·기본 48시간 정책과 함수·Cron을 적용했다. 삭제 실패·미완결 업로드는 용량에 포함하며, workspace 계약은 변경하지 않는다. 실제 검증 범위와 시간 경과 관찰은 [운영 기록](../../../../superpowers/evidence/2026-09-22-result-card-storage-budget.md)을 따른다.
+
+2026-11-30 체험·VoC 배포 뒤의 우선순위는 [수요 검증 마무리와 UX 법칙 적용 계획](../../../../superpowers/plans/2026-11-30-demand-validation-and-ux-laws.md)을 따른다. 같은 날 사용자가 0~2단계(운영 VoC 적용, 입력 안전성, 로그인 전환 위계)를 승인했다. 3~4단계는 미승인 제안이며, 통장 쪼개기 흐름도는 VoC 판정과 별도 spec 승인 전에는 구현 범위가 아니다.
 
 ## 13. Success Signals
 

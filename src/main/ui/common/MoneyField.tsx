@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { adjustWon, formatWonInput, normalizeMoneyEdit } from '../../domain/money';
+import { adjustWon, formatWonInput } from '../../domain/money';
 import { MoneyAdjustments } from '../../../components/common/MoneyAdjustments';
+import { useMoneyInputGuard } from '../../../components/common/useMoneyInputGuard';
 
 export interface MoneyFieldProps {
   id: string;
@@ -28,6 +29,8 @@ export function MoneyField({
   const pendingCaretRef = useRef<number | null>(null);
   const previousValueWonRef = useRef(valueWon);
   const [displayValue, setDisplayValue] = useState(() => formatWonInput(valueWon));
+  const guard = useMoneyInputGuard();
+  const notice = guard.notice(id, displayValue);
 
   useLayoutEffect(() => {
     if (previousValueWonRef.current !== valueWon) {
@@ -63,19 +66,22 @@ export function MoneyField({
           value={displayValue}
           data-validation-path={validationPath}
           aria-invalid={error ? 'true' : undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={[error ? errorId : '', notice ? guard.noticeId(id) : ''].filter(Boolean).join(' ') || undefined}
           disabled={disabled}
-          onChange={(event) => {
-            const normalized = normalizeMoneyEdit(event.target.value, event.target.selectionStart ?? event.target.value.length);
-            pendingCaretRef.current = normalized.caret;
-            setDisplayValue(normalized.displayValue);
-            onChange(normalized.valueWon);
-          }}
+          {...guard.bind(id, {
+            displayValue,
+            accept: (edit) => {
+              pendingCaretRef.current = edit.caret;
+              setDisplayValue(edit.displayValue);
+              onChange(edit.valueWon);
+            },
+          })}
         />
         <span className="money-field__unit" aria-hidden="true">원</span>
       </div>
       <MoneyAdjustments className="money-field__adjustments" disabled={disabled}
         onAdjust={(deltaWon) => onChange(adjustWon(valueWon, deltaWon))} />
+      {notice ? <p className="money-input-notice" id={guard.noticeId(id)} role="alert">{notice}</p> : null}
       {error ? <p className="m-0 text-sm font-bold text-red-700" id={errorId} role="alert">{error}</p> : null}
     </div>
   );

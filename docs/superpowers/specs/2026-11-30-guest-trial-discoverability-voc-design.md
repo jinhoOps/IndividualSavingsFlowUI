@@ -2,7 +2,9 @@
 
 **Date:** 2026-11-30
 
-**Status:** Implemented on `main` (local & Docker PostgreSQL verified; live Supabase `202611300001_isf_voc_feedback.sql` SQL Editor execution recorded in [운영 안내](../../supabase-account-setup.md)).
+**Status:** Implemented on `main` (local & Docker PostgreSQL verified; live Supabase `202611300001_isf_voc_feedback.sql` applied 2026-11-30, recorded in [운영 안내](../../supabase-account-setup.md)).
+
+**후속 계획:** [수요 검증 마무리와 UX 법칙 적용 계획](../plans/2026-11-30-demand-validation-and-ux-laws.md) — 체험 바 문구·CTA 위계·게이트 버튼은 이 계획의 2단계가 대체한다.
 
 ## 목적
 

@@ -19,6 +19,7 @@ import type {
   WorkspaceSaveLock,
 } from '../../../src/workspace/infrastructure/workspaceSaveLock';
 import type { ValidationIssue } from '../../../src/main/application/mainSetupCommands';
+import { AccountManagementContext } from '../../../src/auth/AccountManagementContext';
 import { MainApp } from '../../../src/main/ui/MainApp';
 import { MemoryStorage } from '../simulation/MemoryStorage';
 
@@ -177,6 +178,20 @@ async function expectSetupWelcome(): Promise<void> {
 }
 
 describe('MainApp', () => {
+  it('reports trial input it could not store, and clears the report when it leaves', async () => {
+    const storage = repository({ status: 'empty', data: null, original: null });
+    storage.saveSetupProgress = vi.fn(async () => { throw new Error('blocked'); });
+    const reportUnsaved = vi.fn();
+    const view = render(
+      <AccountManagementContext.Provider value={{ items: [], readOnly: false, isGuest: true, reportUnsaved }}>
+        <MainApp repository={storage} />
+      </AccountManagementContext.Provider>,
+    );
+    await waitFor(() => expect(reportUnsaved).toHaveBeenLastCalledWith(true));
+    view.unmount();
+    expect(reportUnsaved).toHaveBeenLastCalledWith(false);
+  });
+
   it('opens setup immediately and saves fresh welcome progress once', async () => {
     const storage = repository({ status: 'empty', data: null, original: null });
     storage.saveSetupProgress = vi.fn(async () => undefined);

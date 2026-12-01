@@ -13,6 +13,8 @@ export const AccountManagementContext = createContext<{
   /** Browser-only trial: financial slices live in the local workspace, not in an account. */
   isGuest?: boolean;
   requestSignIn?: () => void;
+  /** A trial screen reports input it could not store yet, so sign-in can ask before discarding it. */
+  reportUnsaved?: (unsaved: boolean) => void;
   voc?: AccountVocControls;
 } | null>(null);
 

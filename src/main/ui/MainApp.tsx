@@ -1,4 +1,4 @@
-import { useContext, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BrandWelcome } from '../../auth/BrandWelcome';
 import { useReducedMotion } from '../../components/motion/useReducedMotion';
 import { AccountManagementContext } from '../../auth/AccountManagementContext';
@@ -70,6 +70,15 @@ export function MainApp({
     hasPendingImport: backup.pendingImport !== null,
     restorePending: backup.restorePending,
   });
+  // Setup steps are stored as they are typed; a dashboard edit or a failed write exists only on this screen.
+  const unsaved = plan.state !== null && (plan.state.saveStatus === 'error' || plan.progressWarning !== null
+    || (plan.state.mode === 'dashboard' && plan.state.dirty));
+  const reportUnsaved = account?.reportUnsaved;
+  useEffect(() => {
+    if (!unsaved) return;
+    reportUnsaved?.(true);
+    return () => reportUnsaved?.(false);
+  }, [unsaved, reportUnsaved]);
   const [initialEditPath] = useState<keyof MainData | undefined>(() => consumeEditIntent());
 
   function continueToSimulation() {

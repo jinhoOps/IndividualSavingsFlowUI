@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { AppContentFrame } from '../../components/common/AppContentFrame';
 import { AppShell } from '../../components/common/AppShell';
 import { AccountProductBoundary } from '../../auth/AccountManagementContext';
@@ -35,10 +35,12 @@ export function SimulationApp({
   mainSourceRepository: providedMainRepository,
   repository: providedRepository,
   now = Date.now,
+  navigate = (href) => window.location.assign(href),
 }: {
   mainSourceRepository?: MainSourceRepository;
   repository?: SimulationRepository;
   now?: () => number;
+  navigate?(href: string): void;
 }) {
   const accountSession = useContext(AccountDraftContext);
   const autosaveDebounceMs = accountSession === null ? 0 : 500;
@@ -71,6 +73,7 @@ export function SimulationApp({
   const bufferedAutosave = useRef<{draft: CompoundSimulationDraft; token: number} | null>(null);
   const mounted = useRef(false);
   const latestOperation = useRef(0);
+  const latestSaved = useRef(0);
   const conditionEditorOpenerRef = useRef<HTMLButtonElement>(null);
   const [conditionEditorOpen, setConditionEditorOpen] = useState(false);
 
@@ -217,9 +220,22 @@ export function SimulationApp({
       () => repository.save(next),
       (result) => {
         if (token !== latestOperation.current) return;
+        if (result?.status === 'saved') latestSaved.current = token;
         setSaveState(result?.status === 'saved' ? 'saved' : 'error');
       },
     );
+  }
+
+  /** Keeps the next step in place during autosave, and leaves only once the latest draft is stored. */
+  function continueAfterSave(event: MouseEvent<HTMLAnchorElement>): void {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const { href } = event.currentTarget;
+    const token = latestOperation.current;
+    flushAutosave();
+    void persistenceQueue.current.then(() => {
+      if (mounted.current && token === latestOperation.current && latestSaved.current === token) navigate(href);
+    });
   }
 
   function beginOperation(): number {
@@ -353,8 +369,9 @@ export function SimulationApp({
                 </div>
               </ResponsiveDialogLayout></AccountProductBoundary>
             </ResponsiveDialog>
-            {saveState === 'saved' ? (
+            {saveState !== 'error' ? (
               <SimulationPortfolioEntry
+                onNavigate={saveState === 'saving' ? continueAfterSave : undefined}
                 expectedAnnualReturnPercent={resultDraft.expectedAnnualReturnPercent}
               />
             ) : null}

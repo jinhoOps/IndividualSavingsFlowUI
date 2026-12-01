@@ -48,7 +48,7 @@ describe('TargetAmountControl', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith(150_000_000);
   });
 
-  it.each(['', '1,50,000,000', '10000001', '-10000000', '9007199254740992', 'Infinity', '5e7', '0'])
+  it.each(['', '1,5억', '10000001', '-10000000', '9007199254740992', 'Infinity', '5e7', '0'])
   ('rejects invalid or non-step-aligned goal %s without changing the stored goal', (raw) => {
     const { input, onChange } = setup();
     fireEvent.change(input, { target: { value: raw } });
@@ -59,6 +59,13 @@ describe('TargetAmountControl', () => {
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(input).toHaveValue('100,000,000');
     expect(input).toHaveAttribute('aria-invalid', 'false');
+  });
+
+  it.each(['1,50,000,000', '1억 5,000만', '150,000,000원', '1.5억'])('reads %s as one exact goal', (raw) => {
+    const { input, onChange } = setup();
+    fireEvent.change(input, { target: { value: raw } });
+    fireEvent.blur(input);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(150_000_000);
   });
 
   it('does not allow a goal at or below the starting asset', () => {

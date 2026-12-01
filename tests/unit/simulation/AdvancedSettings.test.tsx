@@ -107,7 +107,7 @@ describe('AdvancedSettings', () => {
     }));
   });
 
-  it('restores the committed accumulated amount after a blank or invalid blur without committing', () => {
+  it('restores a blank field but keeps unreadable text with its error, without committing', () => {
     const onChange = vi.fn();
     render(<AdvancedSettings
       draft={draftWithInitial(12_000_000)}
@@ -127,10 +127,14 @@ describe('AdvancedSettings', () => {
     fireEvent.change(input, { target: { value: '9007199254740992' } });
     fireEvent.blur(input);
 
-    expect(input).toHaveValue('12,000,000');
-    expect(input).toHaveAttribute('aria-invalid', 'false');
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(input).toHaveValue('9007199254740992');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toBeVisible();
     expect(onChange).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: '3,000만' } });
+    fireEvent.blur(input);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ initialInvestmentWon: 30_000_000 }));
   });
 
   it('offers accessible quick adjustments that commit their clamped next amounts', () => {

@@ -49,6 +49,7 @@
 .portfolio-allocation-bar:has(.is-active) .portfolio-allocation-bar__segment:not(.is-active) { opacity: .38; }
 .portfolio-allocation-bar .portfolio-allocation-bar__segment.is-active { opacity: 1; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 72%); }
 .portfolio-allocation-list { margin: .5rem 0 0; padding: 0; list-style: none; }
+.portfolio-summary__edit-hint { margin: .5rem 0 0; color: var(--muted); font-size: .8125rem; text-align: center; word-break: keep-all; }
 .portfolio-allocation-row { min-width: 0; }
 .portfolio-allocation-row + .portfolio-allocation-row { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
 .portfolio-allocation-row__name { display: flex; align-items: center; gap: .75rem; min-width: 0; margin: 0; overflow-wrap: anywhere; font-family: var(--font-body); font-size: 1rem; font-weight: 700; }

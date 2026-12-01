@@ -63,16 +63,55 @@ describe('MoneyField', () => {
   });
 
   it.each([
-    ['unsafe integer', '9007199254740992', 0],
-    ['decimal punctuation', '1.5', 15],
-    ['negative punctuation', '-1', 1],
-  ])('sanitizes %s input', (_label, input, expectedValueWon) => {
+    ['unsafe integer', '9007199254740992'],
+    ['decimal punctuation', '1.5'],
+    ['negative punctuation', '-1'],
+  ])('keeps the previous amount and explains %s input', (_label, input) => {
     const onChange = vi.fn();
-    render(<MoneyField id="amount" label="금액" valueWon={0} onChange={onChange} />);
+    render(<MoneyField id="amount" label="금액" valueWon={3_000} onChange={onChange} />);
 
-    fireEvent.change(screen.getByLabelText('금액'), { target: { value: input } });
+    const field = screen.getByLabelText('금액');
+    fireEvent.change(field, { target: { value: input } });
 
-    expect(onChange).toHaveBeenLastCalledWith(expectedValueWon);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(field).toHaveValue('3,000');
+    expect(screen.getByRole('alert')).toHaveTextContent('이전 값을 그대로 뒀어요');
+    expect(field).toHaveAccessibleDescription(/이전 값을 그대로 뒀어요/);
+
+    fireEvent.change(field, { target: { value: '3,0001' } });
+    expect(onChange).toHaveBeenLastCalledWith(30_001);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['350만', 3_500_000, '3,500,000'],
+    ['1억 2,000만', 120_000_000, '120,000,000'],
+    ['120,000원', 120_000, '120,000'],
+    ['120 000', 120_000, '120,000'],
+  ])('replaces the amount with a pasted %s', (text, valueWon, display) => {
+    const onChange = vi.fn();
+    render(<MoneyField id="amount" label="금액" valueWon={3_000} onChange={onChange} />);
+
+    const field = screen.getByLabelText('금액');
+    expect(fireEvent.paste(field, { clipboardData: { getData: () => text } })).toBe(false);
+
+    expect(onChange).toHaveBeenLastCalledWith(valueWon);
+    expect(field).toHaveValue(display);
+  });
+
+  it.each(['-500000', '1,200.50', '삼백만'])('never guesses a pasted %s', (text) => {
+    const onChange = vi.fn();
+    render(<MoneyField id="amount" label="금액" valueWon={3_000} onChange={onChange} />);
+
+    fireEvent.paste(screen.getByLabelText('금액'), { clipboardData: { getData: () => text } });
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeVisible();
+  });
+
+  it('leaves a plain digit paste to the native caret insertion', () => {
+    render(<MoneyField id="amount" label="금액" valueWon={3_000} onChange={vi.fn()} />);
+    expect(fireEvent.paste(screen.getByLabelText('금액'), { clipboardData: { getData: () => '500' } })).toBe(true);
   });
 
   it('restores a digit-relative caret after reformatting an edit', () => {

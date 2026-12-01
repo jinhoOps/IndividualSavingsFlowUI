@@ -7,7 +7,8 @@ import {
 import { MoneyAdjustments } from '../../components/common/MoneyAdjustments';
 import { Button } from '../../components/common/Button';
 import { Surface } from '../../components/common/Surface';
-import { adjustWon, formatWonInput, normalizeMoneyEdit, parseWonInput } from '../../core/domain/moneyInput';
+import { useMoneyInputGuard } from '../../components/common/useMoneyInputGuard';
+import { adjustWon, formatWonInput, parseWonInput } from '../../core/domain/moneyInput';
 
 const principalAdjustments = [
   { label: '-1000만', deltaWon: -10_000_000 },
@@ -50,6 +51,8 @@ export function StartingPrincipalStep({
   const [dirty, setDirty] = useState(false);
   const amount = parseWonInput(rawAmount);
   const validAmount = Number.isSafeInteger(amount) && amount > 0;
+  const guard = useMoneyInputGuard();
+  const notice = guard.notice('principal', rawAmount);
 
   useAccountRecovery(
     'simulation-onboarding-principal',
@@ -112,17 +115,18 @@ export function StartingPrincipalStep({
             inputMode="numeric"
             value={rawAmount}
             aria-invalid={rawAmount.length > 0 && !validAmount}
-            onChange={(event) => {
-              const normalized = normalizeMoneyEdit(
-                event.target.value,
-                event.target.selectionStart ?? event.target.value.length,
-                { zeroDisplay: 'zero' },
-              );
-              pendingCaretRef.current = normalized.caret;
-              setRawAmount(normalized.displayValue);
-              setDirty(true);
-            }}
+            aria-describedby={notice ? guard.noticeId('principal') : undefined}
+            {...guard.bind('principal', {
+              displayValue: rawAmount,
+              options: { zeroDisplay: 'zero' },
+              accept: (edit) => {
+                pendingCaretRef.current = edit.caret;
+                setRawAmount(edit.displayValue);
+                setDirty(true);
+              },
+            })}
           />
+          {notice ? <p className="money-input-notice" id={guard.noticeId('principal')} role="alert">{notice}</p> : null}
           <MoneyAdjustments className="simulation-principal-adjustments" label="현재 모아둔 투자금 빠른 조정"
             adjustments={principalAdjustments} onAdjust={(deltaWon) => {
               setRawAmount((value) => adjustPrincipal(value, deltaWon));

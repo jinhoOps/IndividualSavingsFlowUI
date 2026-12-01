@@ -15,6 +15,7 @@ import {accountCacheKeys, accountCachePrefix, accountRecoveryRecords, getAccount
 import {AccountSignIn} from './AccountSignIn';
 import {AccountManagementContext} from './AccountManagementContext';
 import type {AppManagementItem} from '../journey/ui/AppManagementMenu';
+import {Button} from '../components/common/Button';
 import {Toast} from '../components/common/Toast';
 import {createVocRepository} from '../voc/infrastructure/vocRepository';
 import {VocDialog} from '../voc/ui/VocDialog';
@@ -69,6 +70,14 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   // Guest edits continue in this document until sign-in, so re-read instead of freezing the first load.
   const local = useMemo(() => new BrowserWorkspaceRepository().load(), [authState, runtime, signInOpen]);
   const localCandidate = local.status === 'found' ? local.workspace : null;
+  const guestOpen = (authState === 'signed-out' || !runtime) && Boolean(renderGuest) && !signInOpen;
+  const guestUnsaved = useRef(false);
+  const [guestHasPlan, setGuestHasPlan] = useState(false);
+  useEffect(() => {
+    if (!guestOpen) return;
+    setGuestHasPlan(localCandidate?.main.applied != null);
+    return new BrowserWorkspaceRepository().subscribe(workspace => setGuestHasPlan(workspace.main.applied !== null));
+  }, [guestOpen, localCandidate]);
   const activeUserId = runtime?.user.id;
   const vocRepository = useMemo(() => (configured && activeUserId ? createVocRepository(configured.client) : null), [configured, activeUserId]);
   useEffect(() => {
@@ -221,7 +230,10 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
     }
     runtime.workspace.dispose(true); active.current = null; setRuntime(null); setSignInOpen(true); setAuthState('signed-out');
   }
-  function openSignIn() {setNotice(''); setSignInOpen(true);}
+  function openSignIn() {
+    if (guestUnsaved.current && !window.confirm('아직 저장하지 못한 입력이 있어요. 로그인 화면으로 이동하면 그 입력은 사라져요. 계속할까요?')) return;
+    setNotice(''); setSignInOpen(true);
+  }
   function closeSignIn() {setNotice(''); clearSignInRequest(); setSignInOpen(false);}
   function openVoc(trigger?: HTMLElement | null) {
     vocTriggerRef.current = trigger ?? document.querySelector<HTMLElement>('.journey-launcher__management-trigger');
@@ -263,17 +275,18 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   if (!configured) return <GatePage title="계정 저장 연결 설정이 필요합니다."><p>배포 관리자에게 연결 설정을 요청해주세요.</p></GatePage>;
   if (entryState !== 'inactive' && authState !== 'error') return <BrandWelcome onComplete={() => setEntryState('inactive')} message="한 달 돈의 흐름을 한눈에." />;
   if (authState === 'loading') return <AccountPending />;
-  if (authState === 'error') return <GatePage title="로그인 상태를 확인하지 못했습니다."><button onClick={() => setStartup(value => value + 1)}>다시 시도</button></GatePage>;
-  if ((authState === 'signed-out' || !runtime) && renderGuest && !signInOpen) {
+  if (authState === 'error') return <GatePage title="로그인 상태를 확인하지 못했습니다."><Actions><Button type="button" variant="primary" onClick={() => setStartup(value => value + 1)}>다시 시도</Button></Actions></GatePage>;
+  if (guestOpen && renderGuest) {
     const guestItems: AppManagementItem[] = [
       {kind: 'message', id: 'guest-mode-note', text: '현재 이 브라우저에만 임시 저장되고 있어요.'},
       {kind: 'action', id: 'guest-signin', label: 'Google / 이메일로 로그인', onSelect: openSignIn},
       privacyItem,
     ];
-    return <AccountManagementContext.Provider value={{items: guestItems, readOnly: false, isGuest: true, requestSignIn: openSignIn}}>
+    return <AccountManagementContext.Provider value={{items: guestItems, readOnly: false, isGuest: true, requestSignIn: openSignIn,
+      reportUnsaved: unsaved => {guestUnsaved.current = unsaved;}}}>
       <aside className="account-guest-bar" aria-label="체험 모드">
-        <p>이 브라우저에 임시 저장 중</p>
-        <button type="button" onClick={openSignIn}>로그인해서 저장</button>
+        <p>{guestHasPlan ? '이 브라우저에만 있는 계획이에요. 계정에 저장해 두세요.' : '이 브라우저에 임시 저장 중'}</p>
+        <Button type="button" variant="secondary" onClick={openSignIn}>로그인해서 저장</Button>
       </aside>
       {renderGuest()}
     </AccountManagementContext.Provider>;
@@ -288,7 +301,7 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
     <p>로그인 후 기존 브라우저 데이터를 가져올 수 있습니다.</p>
     {notice && <p role="alert">{notice}</p>}
     <div className="account-footer">
-      {renderGuest && <button type="button" className="account-guest-return" onClick={closeSignIn}>로그인 없이 체험으로 돌아가기</button>}
+      {renderGuest && <Button type="button" variant="quiet" onClick={closeSignIn}>로그인 없이 체험으로 돌아가기</Button>}
       <p className="account-legal">
         <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">개인정보처리방침</a>
         <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">이용약관</a>
@@ -299,7 +312,7 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   const status = workspace.status;
   if (status === 'expired') return <GatePage title="계획을 계속 보려면 다시 로그인해주세요.">
     <p>{workspace.cacheFailed ? '이 브라우저에 복구 기록을 보관하지 못했습니다. 로그인 전에 복구 파일을 다운로드해주세요.' : '아직 보내지 못한 입력은 이 계정의 복구 기록으로 보관합니다.'}</p>
-    <button onClick={downloadRecovery}>미전송 입력 복구 파일</button>
+    <Actions><Button type="button" variant="secondary" onClick={downloadRecovery}>미전송 입력 복구 파일</Button></Actions>
     <AccountSignIn client={configured.client} email={runtime.user.email} reauthenticate
       onStart={() => {explicitLogout.current = false; setNotice('');}} onGoogleLogin={login} />
     {notice && <p role="alert">{notice}</p>}
@@ -307,16 +320,24 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   const browseWithoutPlan = allowEmptyWorkspace && status === 'empty';
   if (!browseWithoutPlan && !workspace.snapshot && (status === 'empty' || status === 'saving' || status === 'uncertain')) return <GatePage title="계정에서 사용할 계획을 선택해주세요." busy={status === 'saving'}>
     <p>{runtime.user.email}</p>
-    {hasAccountRecovery(accountStorage(), accountCachePrefix(configured.config, runtime.user.id)) && <button onClick={downloadRecovery}>미전송 입력 복구 파일</button>}
-    {localCandidate && <><p>{workspaceSummary(localCandidate)}</p><button onClick={() => downloadWorkspace(localCandidate)}>브라우저 계획 백업 다운로드</button><button disabled={status !== 'empty'} onClick={() => void initialize(true)}>이 브라우저 계획 가져오기</button></>}
-    {local.status === 'invalid' && <><p role="alert">브라우저 데이터가 손상되어 가져올 수 없습니다. 원본을 보관한 뒤 복구해주세요.</p><button onClick={() => downloadText('isf-browser-original.json', local.raw)}>브라우저 원본 다운로드</button></>}
-    <button disabled={status !== 'empty'} onClick={() => void initialize(false)}>새로 시작</button>
-    {status === 'uncertain' && <><p role="alert">서버 저장 결과를 확인하지 못했습니다.</p><button onClick={() => void retry()}>저장 결과 다시 확인</button></>}
-    <button onClick={() => void logout()}>로그아웃</button>
+    {localCandidate && <p>{workspaceSummary(localCandidate)}</p>}
+    {local.status === 'invalid' && <p role="alert">브라우저 데이터가 손상되어 가져올 수 없습니다. 원본을 보관한 뒤 복구해주세요.</p>}
+    {status === 'uncertain' && <p role="alert">서버 저장 결과를 확인하지 못했습니다.</p>}
+    <Actions>
+      {status === 'uncertain' && <Button type="button" variant="primary" onClick={() => void retry()}>저장 결과 다시 확인</Button>}
+      {localCandidate && <Button type="button" variant={status === 'uncertain' ? 'secondary' : 'primary'} disabled={status !== 'empty'} onClick={() => void initialize(true)}>이 브라우저 계획 가져오기</Button>}
+      {/* A damaged browser plan is kept first, so starting over is never the recommended action there. */}
+      {local.status === 'invalid' && <Button type="button" variant={status === 'uncertain' ? 'secondary' : 'primary'} onClick={() => downloadText('isf-browser-original.json', local.raw)}>브라우저 원본 다운로드</Button>}
+      <Button type="button" variant={localCandidate || local.status === 'invalid' || status === 'uncertain' ? 'secondary' : 'primary'} disabled={status !== 'empty'} onClick={() => void initialize(false)}>새로 시작</Button>
+    </Actions>
+    <Actions secondary>
+      {localCandidate && <Button type="button" variant="quiet" onClick={() => downloadWorkspace(localCandidate)}>브라우저 계획 백업 다운로드</Button>}
+      {hasAccountRecovery(accountStorage(), accountCachePrefix(configured.config, runtime.user.id)) && <Button type="button" variant="quiet" onClick={downloadRecovery}>미전송 입력 복구 파일</Button>}
+      <Button type="button" variant="quiet" onClick={() => void logout()}>로그아웃</Button>
+    </Actions>
   </GatePage>;
   if ((!workspace.snapshot && !browseWithoutPlan) || status === 'unsupported' || status === 'invalid') return <GatePage title={status === 'unsupported' ? '새 버전의 앱이 필요합니다.' : '계획을 불러오지 못했습니다.'}>
     <p>현재 데이터를 초기화하지 않았습니다. 연결을 확인하고 다시 시도해주세요.</p>
-    {workspace.rawRemote !== null && <button onClick={() => downloadText('isf-server-original.json', JSON.stringify(workspace.rawRemote))}>서버 원본 다운로드</button>}
     {status === 'invalid' && <label>검증된 백업으로 전체 복원<input type="file" accept=".json,application/json" onChange={event => {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -333,7 +354,11 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
       });
     }}/></label>}
     {notice && <p role="alert">{notice}</p>}
-    <button onClick={() => void workspace.refresh()}>다시 불러오기</button><button onClick={() => void logout()}>로그아웃</button>
+    <Actions>
+      <Button type="button" variant="primary" onClick={() => void workspace.refresh()}>다시 불러오기</Button>
+      {workspace.rawRemote !== null && <Button type="button" variant="secondary" onClick={() => downloadText('isf-server-original.json', JSON.stringify(workspace.rawRemote))}>서버 원본 다운로드</Button>}
+    </Actions>
+    <Actions secondary><Button type="button" variant="quiet" onClick={() => void logout()}>로그아웃</Button></Actions>
   </GatePage>;
   const accountItems: AppManagementItem[] = [
     {kind: 'message', id: 'account-email', text: runtime.user.email ?? '내 계정'},
@@ -353,13 +378,15 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
     {status === 'offline' && <div className="account-offline" role="status">오프라인 · 마지막 저장 계획</div>}
     {(status === 'uncertain' || status === 'conflict' || notice || workspace.cacheFailed) && <section className="account-panel account-feedback" role="status">
       <p>{status === 'conflict' ? '다른 기기에서 변경되었습니다. 작성 중 입력은 보존되어 있습니다.' : status === 'uncertain' ? '저장 결과를 확인하지 못했습니다. 아직 다른 기기에 반영되지 않았을 수 있습니다.' : notice || '계정 저장은 유지되지만 이 브라우저에 복구 기록을 보관하지 못했습니다.'}</p>
-      {status === 'uncertain' && <button onClick={() => void retry()}>저장 결과 다시 확인</button>}
-      {status === 'conflict' && workspace.pending && workspace.pending.operation !== 'save_account_map' && <button onClick={() => void retry(true)}>최신 상태에서 다시 적용</button>}
-      <button disabled={status === 'saving'} onClick={() => {
+      <Actions>
+      {status === 'uncertain' && <Button type="button" variant="primary" onClick={() => void retry()}>저장 결과 다시 확인</Button>}
+      {status === 'conflict' && workspace.pending && workspace.pending.operation !== 'save_account_map' && <Button type="button" variant="secondary" onClick={() => void retry(true)}>최신 상태에서 다시 적용</Button>}
+      <Button type="button" variant={workspace.pending || workspace.localEdits ? 'quiet' : 'secondary'} disabled={status === 'saving'} onClick={() => {
         if ((workspace.pending || workspace.localEdits) && !window.confirm('작성 중 입력을 버리고 최신 저장 계획을 볼까요?')) return;
         for (const key of Object.keys(workspace.recoveryDrafts)) workspace.recordRecoveryDraft(key, null);
         workspace.discardPending(); setNotice(''); setAppGeneration(value => value + 1);
-      }}>최신 저장 계획 보기</button>
+      }}>최신 저장 계획 보기</Button>
+      </Actions>
     </section>}
     <fieldset key={`${runtime.user.id}:${runtime.generation}:${appGeneration}`}
       className="account-product">
@@ -399,6 +426,9 @@ function clearSignInRequest(): void {
   const url = new URL(window.location.href);
   url.searchParams.delete('auth');
   window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+}
+function Actions({secondary = false, children}: {secondary?: boolean; children: ReactNode}) {
+  return <div className={secondary ? 'account-actions account-actions--secondary' : 'account-actions'}>{children}</div>;
 }
 function GatePage({title, eyebrow = 'Individual Savings Flow', busy = false, children}: {title: string; eyebrow?: string; busy?: boolean; children?: ReactNode}) {
   const heading = useRef<HTMLHeadingElement>(null);

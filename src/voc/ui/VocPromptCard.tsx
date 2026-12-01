@@ -28,7 +28,7 @@ export function VocPromptCard({userId, submitted, disabled = false, onOpen, onDi
         : '꾸준히 쓰시면서 아쉬웠던 점이나 필요한 기능을 10초 만에 남겨주실 수 있어요.'}</p>
     </div>
     <div className="voc-prompt__actions">
-      <Button type="button" variant={submitted ? 'quiet' : 'primary'} disabled={disabled} onClick={event => onOpen(event.currentTarget)}>
+      <Button type="button" variant={submitted ? 'quiet' : 'secondary'} disabled={disabled} onClick={event => onOpen(event.currentTarget)}>
         {submitted ? '의견 수정하기' : '10초 투표하기'}
       </Button>
       <Button type="button" variant="quiet" onClick={() => {

@@ -4,6 +4,8 @@ import {useUncommittedInput} from '../../../auth/useUncommittedInput';
 import { AccountProductBoundary } from '../../../auth/AccountManagementContext';
 import { ResponsiveDialog, type DialogCloseReason } from '../../../components/common/ResponsiveDialog';
 import { ResponsiveDialogActionRow, ResponsiveDialogLayout } from '../../../components/common/ResponsiveDialogLayout';
+import { MONEY_INPUT_NOTICE, useMoneyInputGuard } from '../../../components/common/useMoneyInputGuard';
+import { formatWonInput } from '../../domain/money';
 import type { MainState } from '../../application/mainReducer';
 import type { MainData } from '../../domain/model';
 import { allocateRemaining, availableRemainingWon } from '../../domain/remainingAllocation';
@@ -30,6 +32,7 @@ export function RemainingAllocationDialog({ applied, dirty, saveStatus, returnFo
   const [savingWon, setSavingWon] = useState(0);
   const [investmentWon, setInvestmentWon] = useState(0);
   const [inputError, setInputError] = useState('');
+  const guard = useMoneyInputGuard();
   const [recovering, setRecovering] = useState(false);
   const submitted = useRef(false);
   const submitting = useRef(false);
@@ -114,16 +117,16 @@ export function RemainingAllocationDialog({ applied, dirty, saveStatus, returnFo
               <label htmlFor={`remaining-${field.id}`}>{field.label}</label>
               <div className="remaining-allocation__input">
                 <input id={`remaining-${field.id}`} type="text" inputMode="numeric" autoComplete="off" disabled={busy || pending}
-                  value={field.value === 0 ? '' : field.value.toLocaleString('ko-KR')} placeholder="0" aria-invalid={!!error}
+                  value={formatWonInput(field.value)} placeholder="0" aria-invalid={!!error}
                   aria-describedby={`remaining-input-hint remaining-${field.id}-preview${error ? ' remaining-allocation-error' : ''}`}
-                  onChange={event => {
-                    const raw = event.target.value.replaceAll(',', '');
-                    if (!/^\d*$/.test(raw) || !Number.isSafeInteger(Number(raw))) {
+                  {...guard.bind(field.id, {
+                    displayValue: formatWonInput(field.value),
+                    reject: () => {
                       if (!dirty) onDraftChange(base);
-                      setInputError('0 이상의 원 단위 금액을 입력해주세요.'); return;
-                    }
-                    change(field.id === 'saving' ? Number(raw) : savingWon, field.id === 'investment' ? Number(raw) : investmentWon);
-                  }} /><span aria-hidden="true">원</span>
+                      setInputError(MONEY_INPUT_NOTICE);
+                    },
+                    accept: ({ valueWon }) => change(field.id === 'saving' ? valueWon : savingWon, field.id === 'investment' ? valueWon : investmentWon),
+                  })} /><span aria-hidden="true">원</span>
               </div>
               <p id={`remaining-${field.id}-preview`} className="remaining-allocation__preview">현재 {won(field.before)}<span>반영 후 <strong>{proposal ? won(field.before + field.value) : '금액 확인 필요'}</strong></span></p>
             </div>)}

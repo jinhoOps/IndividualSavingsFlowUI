@@ -51,7 +51,7 @@ describe('SimulationOnboarding', () => {
     expect(target).toHaveValue('250million');
     expect(target).toHaveAttribute('aria-describedby', 'goal-amount-error');
     expect(screen.getByRole('alert')).toHaveTextContent(
-      '숫자는 쉼표를 포함한 원 단위로 입력해주세요.',
+      '금액으로 읽을 수 없어요. 예: 120,000,000 또는 1억 2,000만',
     );
 
     fireEvent.change(target, { target: { value: '250,000,000' } });

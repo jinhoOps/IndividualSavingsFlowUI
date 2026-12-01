@@ -4,7 +4,8 @@ import { createProductSpring, MOTION_DURATION } from '../../components/motion/to
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { Button } from '../../components/common/Button';
 import { Surface } from '../../components/common/Surface';
-import { formatWonInput, normalizeMoneyEdit, parseWonInput } from '../../core/domain/moneyInput';
+import { useMoneyInputGuard } from '../../components/common/useMoneyInputGuard';
+import { formatWonInput, parseWonInput } from '../../core/domain/moneyInput';
 import type { PortfolioAction } from '../application/portfolioReducer';
 import { materializeAllocation, normalizePortfolioName, setCashAmount, setItemAmount } from '../domain/allocation';
 import type { Classification, PortfolioDraft } from '../domain/model';
@@ -55,6 +56,7 @@ export function AllocationEditor({
       : allocation.items.find(item => item.id === id)?.amountWon;
     return savedAmount !== undefined && parseWonInput(raw) !== savedAmount;
   }));
+  const guard = useMoneyInputGuard();
   const [cashError, setCashError] = useState<string | null>(null);
   const activeFieldError = cashError ?? fieldError;
   const [cashExpanded, setCashExpanded] = useState(false);
@@ -146,6 +148,28 @@ export function AllocationEditor({
       setTimeout(restoreScroll, 50);
     }
   });
+
+  const amountDisplay = (id: string, valueWon: number) =>
+    rawValues[id] ?? formatWonInput(valueWon, { zeroDisplay: 'zero' });
+  const amountNotice = (id: string, valueWon: number) => guard.notice(id, amountDisplay(id, valueWon));
+
+  function bindAmount(id: string, valueWon: number) {
+    return guard.bind(id, {
+      displayValue: amountDisplay(id, valueWon),
+      options: { zeroDisplay: 'zero' },
+      accept: (edit) => {
+        pendingCaretRef.current = { id, caret: edit.caret };
+        setRawValues((current) => ({ ...current, [id]: edit.displayValue }));
+      },
+    });
+  }
+
+  function renderAmountNotice(id: string, valueWon: number) {
+    const notice = amountNotice(id, valueWon);
+    return notice === null ? null : (
+      <span className="money-input-notice" id={guard.noticeId(id)} role="alert">{notice}</span>
+    );
+  }
 
   function updateCashError(error: string | null): void {
     setCashError(error);
@@ -340,19 +364,13 @@ export function AllocationEditor({
                   aria-label={inputLabel}
                   inputMode="numeric"
                   value={rawValues[item.id] ?? formatWonInput(editableValue, { zeroDisplay: 'zero' })}
-                  onChange={(event) => {
-                    const normalized = normalizeMoneyEdit(
-                      event.target.value,
-                      event.target.selectionStart ?? event.target.value.length,
-                      { zeroDisplay: 'zero' },
-                    );
-                    pendingCaretRef.current = { id: item.id, caret: normalized.caret };
-                    setRawValues((current) => ({ ...current, [item.id]: normalized.displayValue }));
-                  }}
+                  aria-describedby={amountNotice(item.id, editableValue) ? guard.noticeId(item.id) : undefined}
+                  {...bindAmount(item.id, editableValue)}
                   onBlur={() => {
                     commitItem(item.id, editableValue);
                   }}
                 />
+                {renderAmountNotice(item.id, editableValue)}
               </label>
               <div className="portfolio-editor__computed" aria-label={`${item.name || `투자 대상 ${index + 1}`} 계산 결과`}>
                 <span>{formatPortfolioWon(result.amountWon)}</span><span>{formatAllocationPercent(result.percentage)}</span>
@@ -406,18 +424,13 @@ export function AllocationEditor({
             ref={(input) => { inputRefs.current.cash = input; }}
             aria-label="현금 금액"
             aria-invalid={isFocused && activeFieldError ? true : undefined}
-            aria-describedby={isFocused && activeFieldError ? "portfolio-cash-error" : undefined}
+            aria-describedby={[
+              isFocused && activeFieldError ? 'portfolio-cash-error' : '',
+              amountNotice('cash', allocation.cashAmountWon) ? guard.noticeId('cash') : '',
+            ].filter(Boolean).join(' ') || undefined}
             inputMode="numeric"
             value={rawValues.cash ?? formatWonInput(allocation.cashAmountWon, { zeroDisplay: 'zero' })}
-            onChange={(event) => {
-              const normalized = normalizeMoneyEdit(
-                event.target.value,
-                event.target.selectionStart ?? event.target.value.length,
-                { zeroDisplay: 'zero' },
-              );
-              pendingCaretRef.current = { id: 'cash', caret: normalized.caret };
-              setRawValues((current) => ({ ...current, cash: normalized.displayValue }));
-            }}
+            {...bindAmount('cash', allocation.cashAmountWon)}
             onBlur={() => {
               const amountWon = parseWonInput(rawValues.cash ?? allocation.cashAmountWon);
               try {
@@ -431,6 +444,7 @@ export function AllocationEditor({
               setRawValues(({cash: _cash, ...rest}) => rest);
             }}
           />
+          {renderAmountNotice('cash', allocation.cashAmountWon)}
           </label>
           <span>{formatPortfolioWon(allocation.cashAmountWon)}</span>
           <span>{formatAllocationPercent(allocation.cashPercentage)}</span>

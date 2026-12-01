@@ -3,6 +3,7 @@ import {useUncommittedInput} from '../../auth/useUncommittedInput';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { MoneyAdjustments } from '../../components/common/MoneyAdjustments';
 import { Surface } from '../../components/common/Surface';
+import { parseWonText } from '../../core/domain/moneyInput';
 import type { CompoundSimulationDraft } from '../domain/model';
 import { findTargetReachMonth } from '../domain/projection';
 import {
@@ -33,7 +34,7 @@ export function AdvancedSettings({
   const [offsetError, setOffsetError] = useState(false);
   const [initialError, setInitialError] = useState(false);
   useUncommittedInput(baseError || offsetError || initialError
-    || parseMoneyInput(initialRaw) !== draft.initialInvestmentWon);
+    || parseWonText(initialRaw) !== draft.initialInvestmentWon);
 
   useEffect(() => setBaseRaw(String(draft.baseRatePercent)), [draft.baseRatePercent]);
   useEffect(
@@ -94,12 +95,14 @@ export function AdvancedSettings({
                     onChange={(event) => {
                       const raw = event.target.value;
                       setInitialRaw(raw);
-                      setInitialError(parseMoneyInput(raw) === null);
+                      setInitialError(parseWonText(raw) === null);
                     }}
                     onBlur={(event) => {
                       const raw = event.currentTarget.value;
-                      const value = parseMoneyInput(raw);
+                      const value = parseWonText(raw);
                       if (value === null) {
+                        // Unreadable text stays visible with its error; only an emptied field returns to the saved amount.
+                        if (raw.trim() !== '') return;
                         setInitialRaw(formatMoneyInput(draft.initialInvestmentWon));
                         setInitialError(false);
                         return;
@@ -115,7 +118,7 @@ export function AdvancedSettings({
                 onAdjust={(deltaWon) => commitInitialInvestment(adjustInitialInvestment(draft.initialInvestmentWon, deltaWon))} />
               {initialError ? (
                 <p id="simulation-initial-investment-error" role="alert">
-                  0원 이상 안전한 정수로 입력해주세요.
+                  금액으로 읽을 수 없어요. 예: 30,000,000 또는 3,000만
                 </p>
               ) : null}
               <p className="simulation-advanced__help">
@@ -195,13 +198,6 @@ function validRate(raw: string, value: number): boolean {
 function formatMoneyInput(valueWon: number): string {
   if (!Number.isSafeInteger(valueWon) || valueWon < 0) return String(valueWon);
   return new Intl.NumberFormat('ko-KR').format(valueWon);
-}
-
-function parseMoneyInput(raw: string): number | null {
-  const digits = raw.replaceAll(',', '');
-  if (!/^\d+$/.test(digits)) return null;
-  const value = Number(digits);
-  return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
 function adjustInitialInvestment(value: number, deltaWon: number): number {

@@ -4,12 +4,14 @@ import {LoanPlanner} from '../loans/LoanPlanner';
 import {loanPlanMonthTotals, type HousingLoanPlan} from '../../domain/housingLoan';
 import { AccountProductBoundary } from '../../../auth/AccountManagementContext';
 import { MoneyAdjustments } from '../../../components/common/MoneyAdjustments';
+import { MONEY_INPUT_NOTICE, useMoneyInputGuard } from '../../../components/common/useMoneyInputGuard';
 import { SegmentedControl } from '../../../components/common/SegmentedControl';
 import { ResponsiveDialog, type DialogCloseReason } from '../../../components/common/ResponsiveDialog';
 import { ResponsiveDialogActionRow, ResponsiveDialogLayout } from '../../../components/common/ResponsiveDialogLayout';
 import { AccountDraftContext, AccountWriteRecoveryContext, useAccountRecovery, useInitialRecovery } from '../../../auth/AccountDraftContext';
 import { createExpenseDraft, expenseAnswersComplete, expenseTotals, EXPENSE_ITEMS, parseExpenseDraft, type ExpenseAssistantDraft } from '../../domain/expenseAssistant';
 import type { MainData } from '../../domain/model';
+import { formatWonInput } from '../../domain/money';
 import type { ExpenseAssistantRepository } from '../../infrastructure/expenseAssistantRepository';
 import { Button } from '../common/Button';
 import { SavingOverlay } from '../common/SavingOverlay';
@@ -36,6 +38,7 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
   const busyRef = useRef(false);
   const [error, setError] = useState(initial.error);
   const [invalidAmount, setInvalidAmount] = useState(false);
+  const guard = useMoneyInputGuard();
   const [returnToReview, setReturnToReview] = useState(() => expenseAnswersComplete((recovered ?? initial.draft).answers, (recovered ?? initial.draft).housingLoans));
   const [loanOpen, setLoanOpen] = useState(initialLoanOpen);
   const [loanEditorDirty, setLoanEditorDirty] = useState(false);
@@ -197,12 +200,16 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
           <label className="sr-only" htmlFor="expense-answer">{item.label} 금액</label>
           <div className="expense-assistant__amount">
             <input id="expense-answer" type="text" inputMode="numeric" autoComplete="off" placeholder="0" disabled={busy || !!initial.error}
-              value={answer === null ? '' : answer.amountWon.toLocaleString('ko-KR')} aria-describedby={`expense-question-hint${'example' in item ? ' expense-question-example' : ''} expense-input-note`} aria-invalid={!!error}
-              onChange={event => {
-                const raw = event.target.value.replaceAll(',', '');
-                if (!/^\d*$/.test(raw) || (raw && !Number.isSafeInteger(Number(raw)))) { setInvalidAmount(true); setError('0 이상의 원 단위 금액을 입력해주세요.'); return; }
-                setInvalidAmount(false); setError(''); setDraft({ ...draft, updatedAt: Date.now(), answers: { ...draft.answers, [item.id]: raw === '' ? null : { amountWon: Number(raw), period } } });
-              }} />
+              value={answer === null ? '' : formatWonInput(answer.amountWon, { zeroDisplay: 'zero' })} aria-describedby={`expense-question-hint${'example' in item ? ' expense-question-example' : ''} expense-input-note`} aria-invalid={!!error}
+              {...guard.bind(item.id, {
+                displayValue: answer === null ? '' : formatWonInput(answer.amountWon, { zeroDisplay: 'zero' }),
+                options: { zeroDisplay: 'zero' },
+                reject: () => { setInvalidAmount(true); setError(MONEY_INPUT_NOTICE); },
+                accept: ({ valueWon, displayValue }) => {
+                  setInvalidAmount(false); setError('');
+                  setDraft({ ...draft, updatedAt: Date.now(), answers: { ...draft.answers, [item.id]: displayValue === '' ? null : { amountWon: valueWon, period } } });
+                },
+              })} />
             <span aria-hidden="true">원</span>
           </div>
           <p className="expense-assistant__hint" id="expense-input-note">{answer?.period === 'year' ? `월평균 약 ${formatDashboardWon(Math.round(answer.amountWon / 12))}으로 계산해요.` : '최근 몇 달의 평균을 떠올려보세요.'}</p>

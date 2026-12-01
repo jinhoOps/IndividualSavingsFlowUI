@@ -34,6 +34,8 @@ The shared helper owns:
 
 The helper must distinguish empty input from a displayed zero so each existing surface can preserve its current empty/zero behavior. It must never use `Number('1,000')` for calculation or validation.
 
+> **2026-11-30 갱신:** 숫자가 아닌 문자를 지워 값을 만드는 규칙은 폐기했다. 정확히 읽을 수 있는 금액만 받고(`parseWonText`), 나머지는 이전 값을 유지하며 안내한다. 커서·빈 값·0 표시와 저장값 계약은 유지한다. [적용 계획](../plans/2026-11-30-demand-validation-and-ux-laws.md) 1단계를 따른다.
+
 ## Surface behavior
 
 - Portfolio item and cash inputs format on every edit and parse only at action/blur/submit boundaries.

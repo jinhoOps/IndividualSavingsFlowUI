@@ -5,6 +5,7 @@ import {
   useInitialRecovery,
 } from '../../auth/AccountDraftContext';
 import { Button } from '../../components/common/Button';
+import { parseWonText } from '../../core/domain/moneyInput';
 import { Surface } from '../../components/common/Surface';
 
 interface GoalRecoveryDraft {
@@ -33,10 +34,9 @@ export function GoalAmountStep({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [rawAmount, setRawAmount] = useState(() => recovered?.rawAmount ?? '');
   const [dirty, setDirty] = useState(false);
-  const acceptedFormat = /^\d+$|^\d{1,3}(?:,\d{3})+$/.test(rawAmount);
-  const targetAmountWon = acceptedFormat ? Number(rawAmount.replaceAll(',', '')) : Number.NaN;
-  const validAmount = acceptedFormat && Number.isSafeInteger(targetAmountWon)
-    && targetAmountWon > initialInvestmentWon;
+  const targetAmountWon = parseWonText(rawAmount) ?? Number.NaN;
+  const acceptedFormat = !Number.isNaN(targetAmountWon);
+  const validAmount = acceptedFormat && targetAmountWon > initialInvestmentWon;
   const showFormatError = rawAmount.length > 0 && !acceptedFormat;
   const showRangeError = rawAmount.length > 0 && acceptedFormat && !validAmount;
   const showError = showFormatError || showRangeError;
@@ -75,7 +75,7 @@ export function GoalAmountStep({
         {showError ? (
           <p id="goal-amount-error" role="alert">
             {showFormatError
-              ? '숫자는 쉼표를 포함한 원 단위로 입력해주세요.'
+              ? '금액으로 읽을 수 없어요. 예: 120,000,000 또는 1억 2,000만'
               : '현재 모아둔 투자금보다 큰 금액을 입력해주세요.'}
           </p>
         ) : null}

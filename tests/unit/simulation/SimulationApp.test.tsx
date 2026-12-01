@@ -103,6 +103,38 @@ describe('SimulationApp', () => {
     expect(repository.save).not.toHaveBeenCalled();
   });
 
+  it('keeps the next step in place during autosave and leaves only after the latest draft is stored', async () => {
+    const saved = createDefaultSimulationDraft(source, 456);
+    const repository = simulationRepository({ status: 'found', draft: saved, migration: null });
+    let finish!: (result: { status: string }) => void;
+    vi.mocked(repository.save).mockImplementation(() => new Promise((resolve) => { finish = resolve as never; }) as never);
+    const navigate = vi.fn();
+    render(<SimulationApp mainSourceRepository={mainRepository(source)} repository={repository} navigate={navigate} />);
+
+    const editor = openConditionEditor();
+    fireEvent.change(within(editor).getByRole('spinbutton', { name: '기간 숫자' }), { target: { value: '7' } });
+    const link = screen.getByRole('link', { name: '포트폴리오 샘플 보기', hidden: true });
+    expect(fireEvent.click(link)).toBe(false);
+    await waitFor(() => expect(repository.save).toHaveBeenCalled());
+    expect(navigate).not.toHaveBeenCalled();
+    finish({ status: 'saved' });
+    await waitFor(() => expect(navigate).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/apps/portfolio/')));
+  });
+
+  it('stays on the result when that autosave fails', async () => {
+    const saved = createDefaultSimulationDraft(source, 456);
+    const repository = simulationRepository({ status: 'found', draft: saved, migration: null });
+    vi.mocked(repository.save).mockResolvedValue({ status: 'error' } as never);
+    const navigate = vi.fn();
+    render(<SimulationApp mainSourceRepository={mainRepository(source)} repository={repository} navigate={navigate} />);
+
+    const editor = openConditionEditor();
+    fireEvent.change(within(editor).getByRole('spinbutton', { name: '기간 숫자' }), { target: { value: '7' } });
+    fireEvent.click(screen.getByRole('link', { name: '포트폴리오 샘플 보기', hidden: true }));
+    await waitFor(() => expect(screen.queryByRole('link', { name: '포트폴리오 샘플 보기', hidden: true })).not.toBeInTheDocument());
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('keeps result conditions in a separate modal editor', () => {
     const saved = createDefaultSimulationDraft(source, 456);
     render(<SimulationApp

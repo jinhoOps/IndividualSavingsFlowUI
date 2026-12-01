@@ -169,6 +169,16 @@ body,
     background-color: transparent;
   }
 
+  .money-input-notice {
+    display: block;
+    margin: 0.25rem 0 0;
+    color: #b91c1c;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+
   /* Utility adjustments and persistent choices have distinct shared surfaces. */
   .ui-money-adjustments,
   .ui-segmented-control {

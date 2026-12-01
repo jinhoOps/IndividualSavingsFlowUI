@@ -425,7 +425,7 @@ export function PortfolioApp({
                     setResultCardIntent('share');
                   }}
                 />
-                <div className="portfolio-lounge-entry"><ButtonLink variant="quiet" href={appPath('lounge')}>커뮤니티에서 포트폴리오 보기</ButtonLink></div>
+                <div className="portfolio-lounge-entry"><ButtonLink variant="secondary" href={appPath('lounge')}>커뮤니티에서 포트폴리오 보기</ButtonLink></div>
                 {account?.voc && !account.isGuest ? (
                   <VocPromptCard
                     userId={account.voc.userId}

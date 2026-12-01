@@ -1,9 +1,10 @@
-import React, {useContext} from 'react';
+import React, {useContext, useEffect} from 'react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {AccountWorkspaceGate} from '../../../src/auth/AccountWorkspaceGate';
 import {AccountManagementContext} from '../../../src/auth/AccountManagementContext';
+import {BrowserWorkspaceRepository} from '../../../src/workspace/infrastructure/workspaceRepository';
 import {createEmptyWorkspace, WORKSPACE_STORAGE_KEY} from '../../../src/workspace/domain/model';
 
 const config = {url: 'https://example.supabase.co', publishableKey: 'sb_publishable_public', projectRef: 'example'};
@@ -94,6 +95,45 @@ describe('quiet account transition', () => {
   });
 });
 
+const guestPlan = () => JSON.stringify({...createEmptyWorkspace(1000), revision: 1, main: {expenseAssistant: null, applied: {
+  schemaVersion: 2, updatedAt: 1000, monthlyNetIncomeWon: 3200000, monthlyHousingWon: 800000,
+  monthlyLivingWon: 1000000, monthlySavingWon: 300000, monthlyInvestmentWon: 200000,
+}, setupProgress: null}});
+const emphasized = () => screen.getAllByRole('button').filter(button => button.classList.contains('ui-button--primary')).map(button => button.textContent);
+
+describe('gate button hierarchy', () => {
+  const firstPlan = () => render(<AccountWorkspaceGate config={config} client={client(true, async () => ({data: null, error: null}))}>{() => <p>Financial data</p>}</AccountWorkspaceGate>);
+  it('recommends bringing the browser plan, never its backup download', async () => {
+    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, guestPlan());
+    firstPlan();
+    const bring = await screen.findByRole('button', {name: '이 브라우저 계획 가져오기'});
+    expect(emphasized()).toEqual(['이 브라우저 계획 가져오기']);
+    expect(screen.getAllByRole('button')[0]).toBe(bring);
+    expect(screen.getByRole('button', {name: '새로 시작'}).classList.contains('ui-button--secondary')).toBe(true);
+    expect(screen.getByRole('button', {name: '브라우저 계획 백업 다운로드'}).classList.contains('ui-button--quiet')).toBe(true);
+  });
+  it('recommends starting only when there is no browser plan', async () => {
+    firstPlan();
+    await screen.findByRole('button', {name: '새로 시작'});
+    expect(emphasized()).toEqual(['새로 시작']);
+  });
+  it('keeps a damaged browser original ahead of starting over', async () => {
+    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, '{broken');
+    firstPlan();
+    await screen.findByRole('button', {name: '브라우저 원본 다운로드'});
+    expect(emphasized()).toEqual(['브라우저 원본 다운로드']);
+  });
+  it('recommends retrying a failed read and Google on sign-in', async () => {
+    const view = render(<AccountWorkspaceGate config={config} client={client(true, async () => ({data: null, error: {status: 503}}))}>{() => <p>Financial data</p>}</AccountWorkspaceGate>);
+    await screen.findByRole('button', {name: '다시 불러오기'});
+    expect(emphasized()).toEqual(['다시 불러오기']);
+    view.unmount();
+    render(<AccountWorkspaceGate config={config} client={client(false, async () => ({data: null, error: null}))}>{() => <p>Financial data</p>}</AccountWorkspaceGate>);
+    await screen.findByRole('button', {name: 'Google로 계속하기'});
+    expect(emphasized()).toEqual(['Google로 계속하기']);
+  });
+});
+
 describe('guest trial', () => {
   const empty = async () => ({data: null, error: null});
   function GuestApp() {
@@ -126,6 +166,34 @@ describe('guest trial', () => {
     expect(screen.getByRole('button', {name: 'Google로 계속하기'})).toBeTruthy();
   });
 
+  it('asks to keep the plan in an account once one exists, including a plan made after mount', async () => {
+    const first = render(gate(client(false, empty)));
+    expect(await screen.findByText('이 브라우저에 임시 저장 중')).toBeTruthy();
+    await act(async () => {
+      await new BrowserWorkspaceRepository().update(0, current => ({...current, main: JSON.parse(guestPlan()).main}));
+    });
+    expect(await screen.findByText('이 브라우저에만 있는 계획이에요. 계정에 저장해 두세요.')).toBeTruthy();
+    first.unmount();
+    render(gate(client(false, empty)));
+    expect(await screen.findByText('이 브라우저에만 있는 계획이에요. 계정에 저장해 두세요.')).toBeTruthy();
+  });
+
+  it('asks before sign-in discards input the trial could not store', async () => {
+    function Unsaved() {
+      const account = useContext(AccountManagementContext);
+      useEffect(() => {account?.reportUnsaved?.(true); return () => account?.reportUnsaved?.(false);}, []);
+      return <p>Guest app</p>;
+    }
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    render(gate(client(false, empty), {renderGuest: () => <Unsaved />}));
+    fireEvent.click(await screen.findByRole('button', {name: '로그인해서 저장'}));
+    expect(screen.getByText('Guest app')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: '로그인해서 저장'}));
+    expect(screen.getByRole('heading', {name: '로그인'})).toBeTruthy();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    confirm.mockRestore();
+  });
+
   it('honors ?auth=signin once and preserves the rest of the URL', async () => {
     window.history.replaceState(null, '', '/apps/main/?auth=signin&edit=investment#top');
     render(gate(client(false, empty)));
@@ -153,10 +221,7 @@ describe('guest trial', () => {
     render(gate(supplied));
     expect(await screen.findByText('Guest app')).toBeTruthy();
     // Nothing was stored when the gate mounted; the guest plan appears only now.
-    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify({...createEmptyWorkspace(1000), revision: 1, main: {expenseAssistant: null, applied: {
-      schemaVersion: 2, updatedAt: 1000, monthlyNetIncomeWon: 3200000, monthlyHousingWon: 800000,
-      monthlyLivingWon: 1000000, monthlySavingWon: 300000, monthlyInvestmentWon: 200000,
-    }, setupProgress: null}}));
+    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, guestPlan());
     fireEvent.click(screen.getByRole('button', {name: '로그인해서 저장'}));
     supplied.auth.getSession = client(true, empty).auth.getSession;
     act(() => change('SIGNED_IN', {user: {id: 'user-a', email: 'a@example.com'}, access_token: 'token-a'}));
