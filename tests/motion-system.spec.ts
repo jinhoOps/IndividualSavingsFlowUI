@@ -1,4 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { calculateCashflow } from '../src/main/domain/cashflow';
+import { cashflowPercentLabels } from '../src/main/domain/cashflowPercent';
 
 const MAIN = {
   schemaVersion: 2 as const,
@@ -334,18 +336,15 @@ async function captureMainReview(
   expect(geometry.desiredEndPercent).toBeCloseTo(expectedDesiredEndPercent, 3);
   expect(geometry.visibleEndPercent).toBeCloseTo(expectedVisibleEndPercent, 3);
   expect(geometry.clipped).toBe(expectedClipped);
-  const overflowPercent = Math.max(0, expectedDesiredEndPercent - 100);
+  const percentLabels = cashflowPercentLabels(calculateCashflow(draft))!;
   if (expectedClipped) {
     await expect(bar.locator('.cashflow-bar__overflow-label'))
-      .toHaveText(`+${overflowPercent.toFixed(1)}% 초과`);
+      .toHaveText(`+${percentLabels.overflow} 초과`);
   } else {
     await expect(bar.locator('.cashflow-bar__overflow-label')).toHaveCount(0);
   }
-  const consumptionPercentage = (
-    (draft.monthlyHousingWon + draft.monthlyLivingWon) / draft.monthlyNetIncomeWon * 100
-  ).toFixed(1);
   await expect(bar.getByRole('button', {
-    name: new RegExp(`지출.*${escapeRegExp(consumptionPercentage)}%`),
+    name: new RegExp(`지출.*${percentLabels.consumption}$`),
   })).toBeVisible();
   if (phase === 'normal') {
     await expect(bar.getByRole('button', { name: /남는 돈.*28%/ })).toBeVisible();
@@ -651,8 +650,4 @@ async function screenshot(
 ): Promise<void> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.screenshot({ fullPage: true, path: outputPath(name) });
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
