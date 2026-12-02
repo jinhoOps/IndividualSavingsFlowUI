@@ -315,19 +315,10 @@ test('groups icon navigation and management in a compact dock across viewports',
       }));
     expect(appTargets).toHaveLength(4);
     await expect(launcher.getByRole('button', { name: '앱 더보기' })).toHaveCount(0);
-    const labels = launcher.locator('.journey-launcher__short-label');
-    await expect(labels).toHaveText(['자금 흐름', '미래 성장', '투자 배분', '커뮤니티']);
-    for (const label of await labels.all()) {
-      await expect(label).toBeVisible();
-      expect(await label.evaluate((element) => {
-        const rect = element.getBoundingClientRect();
-        const parent = element.parentElement!.getBoundingClientRect();
-        return rect.left >= parent.left && rect.right <= parent.right && rect.bottom <= parent.bottom;
-      })).toBe(true);
-    }
+    await expect(launcher.locator('.journey-launcher__short-label')).toHaveCount(0);
     for (const target of appTargets) {
-      expect(target.width).toBe(viewport.width === 320 ? 48 : 64);
-      expect(target.height).toBe(48);
+      expect(target.width).toBe(44);
+      expect(target.height).toBe(44);
       expect(target.top).toBe(appTargets[0].top);
     }
 
@@ -346,7 +337,7 @@ test('groups icon navigation and management in a compact dock across viewports',
         borderColor: style.borderLeftColor,
       };
     }, [await launcherRoot.elementHandle(), await tools.elementHandle(), await management.elementHandle()] as const);
-    expect(geometry.trigger).toEqual({ width: 44, height: 44, top: appTargets[0].top + 2 });
+    expect(geometry.trigger).toEqual({ width: 44, height: 44, top: appTargets[0].top });
     // The management tool sits inside the dock's 6px padding and 1px border.
     expect(geometry.rightDelta).toBe(7);
     const dockBox = await launcherRoot.boundingBox();
@@ -388,7 +379,7 @@ test('keeps all app icons visible while launcher geometry is unresolved', async 
   await unresolvedGeometry.evaluate((style) => style.remove());
   await expect(links).toHaveCount(4);
   await expect.poll(async () => links.first().evaluate((link) => link.getBoundingClientRect().width))
-    .toBe(64);
+    .toBe(44);
 });
 
 test('dock preview follows pointer and keyboard without changing the current app or target geometry', async ({ page }) => {

@@ -32,8 +32,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: var(--journey-link-width, 64px);
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--tone-accent) 12%, transparent);
   pointer-events: none;
@@ -75,12 +75,9 @@
 .journey-launcher__app-link {
   position: relative;
   display: grid;
-  width: var(--journey-link-width, 64px);
-  min-height: 48px;
-  padding-bottom: 2px;
-  align-content: center;
-  justify-items: center;
-  gap: 4px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
   border: 1px solid transparent;
   border-radius: 16px;
   color: color-mix(in srgb, var(--ink) 66%, transparent);
@@ -89,16 +86,9 @@
   transition: color 120ms ease;
 }
 
-.journey-launcher__short-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
 .journey-launcher__app-link svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   transition: transform 180ms cubic-bezier(.22, .8, .25, 1), stroke-width 120ms ease;
 }
 
@@ -233,7 +223,7 @@
 .journey-launcher__current-line {
   position: absolute;
   right: 16px;
-  bottom: 0;
+  bottom: 3px;
   left: 16px;
   height: 2px;
   border-radius: 999px;
@@ -400,12 +390,6 @@
   .journey-action {
     width: 100%;
   }
-}
-
-@media (max-width: 382px) {
-  .journey-launcher__navigation { --journey-link-width: 48px; }
-  /* 12px labels fit the 48px links only with Korean-tight tracking. */
-  .journey-launcher__short-label { letter-spacing: -0.05em; }
 }
 
 /* Touch navigation can unload the page mid-transition: keep feedback immediate. */

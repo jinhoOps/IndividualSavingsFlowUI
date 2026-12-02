@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Toast } from '../../../src/components/common/Toast';
 import { MOTION_DISTANCE_PX, MOTION_DURATION, MOTION_EASE } from '../../../src/components/motion/tokens';
 import type { JourneyApp } from '../../../src/journey/routes';
+import { AccountManagementContext } from '../../../src/auth/AccountManagementContext';
 import { AppLauncher } from '../../../src/journey/ui/AppLauncher';
 import { ManagementConfirmationDialog } from '../../../src/journey/ui/ManagementConfirmationDialog';
 
@@ -77,26 +78,43 @@ describe('AppLauncher', () => {
     },
   );
 
-  it('shows short labels without changing accessible link names', () => {
+  it('shows icons only and keeps full accessible link names', () => {
     const { container } = render(<AppLauncher currentApp="main" />);
-    const labels = [...container.querySelectorAll('.journey-launcher__short-label')];
-    expect(labels.map((label) => label.textContent)).toEqual(['자금 흐름', '미래 성장', '투자 배분', '커뮤니티']);
-    for (const label of labels) expect(label).toHaveAttribute('aria-hidden', 'true');
+    const navigation = screen.getByRole('navigation', { name: 'ISF 앱' });
+    expect(navigation).toHaveTextContent('');
+    expect(container.querySelector('.journey-launcher__short-label')).toBeNull();
     expect(screen.getByRole('link', { name: '미래 성장 (Simulation)' })).toBeVisible();
   });
 
+  it('leaves Lounge out of the browser-only trial and offers it after sign-in', () => {
+    const { rerender } = render(
+      <AccountManagementContext.Provider value={{ items: [], readOnly: false, isGuest: true }}>
+        <AppLauncher currentApp="main" />
+      </AccountManagementContext.Provider>,
+    );
+    const navigation = screen.getByRole('navigation', { name: 'ISF 앱' });
+    expect(within(navigation).getAllByRole('link')).toHaveLength(3);
+    expect(screen.queryByRole('link', { name: /커뮤니티 \(Lounge\)/ })).not.toBeInTheDocument();
+    expect(navigation).toHaveStyle({ width: '140px' });
+
+    rerender(
+      <AccountManagementContext.Provider value={{ items: [], readOnly: false }}>
+        <AppLauncher currentApp="main" />
+      </AccountManagementContext.Provider>,
+    );
+    expect(within(navigation).getAllByRole('link')).toHaveLength(4);
+    expect(screen.getByRole('link', { name: '커뮤니티 (Lounge)' })).toBeVisible();
+  });
+
   it.each([
-    [268, '64px', 4],
-    [245, '48px', 4],
-    [205, '48px', 4],
-    [160, '48px', 2],
-  ])('fits %ipx with %s links and %i direct apps', async (width, linkWidth, visibleCount) => {
+    [188, 4],
+    [160, 2],
+  ])('fits %ipx with %i direct 44px apps', async (width, visibleCount) => {
     const viewport = mockLauncherViewport(width);
     render(<AppLauncher currentApp="main" />);
     viewport.flushMeasurement();
     const navigation = screen.getByRole('navigation', { name: 'ISF 앱' });
-    await waitFor(() => expect(navigation.style.getPropertyValue('--journey-link-width')).toBe(linkWidth));
-    expect(within(navigation).getAllByRole('link')).toHaveLength(visibleCount);
+    await waitFor(() => expect(within(navigation).getAllByRole('link')).toHaveLength(visibleCount));
     expect(within(navigation).queryAllByRole('button', { name: '앱 더보기' })).toHaveLength(visibleCount === 4 ? 0 : 1);
   });
 

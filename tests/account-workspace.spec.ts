@@ -518,9 +518,11 @@ for (const width of [320, 390, 768, 1280]) {
       await expect(bar).toContainText('계획이 이 브라우저에만 있어요');
       const signIn = bar.getByRole('button', {name: '로그인해서 저장'});
       expect((await signIn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      await expect(navigation.getByRole('link')).toHaveCount(4);
+      // Lounge needs an account, so the trial launcher offers only the three trial apps, icon-only.
+      await expect(navigation.getByRole('link')).toHaveCount(3);
+      await expect(navigation.getByRole('link', {name: /커뮤니티 \(Lounge\)/})).toHaveCount(0);
       await expect(navigation.getByRole('button', {name: '앱 더보기'})).toHaveCount(0);
-      await expect(navigation.locator('.journey-launcher__short-label')).toHaveText(['자금 흐름', '미래 성장', '투자 배분', '커뮤니티']);
+      await expect(navigation.locator('.journey-launcher__short-label')).toHaveCount(0);
       for (const target of await navigation.getByRole('link').all()) {
         const box = (await target.boundingBox())!;
         expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);

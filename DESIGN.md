@@ -87,7 +87,7 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 
 ### Current Journey
 
-- 앱 런처는 `자금 흐름 (Main)`, `미래 성장 (Simulation)`, `투자 배분 (Portfolio)`, `커뮤니티 (Lounge)`를 아이콘과 짧은 이름 라벨(`자금 흐름`, `미래 성장`, `투자 배분`, `커뮤니티`)로 표시합니다. `320px`~`382px`에서는 `48px`, `383px` 이상에서는 `64×48px` 링크 폭으로 네 앱을 `더보기` 없이 직접 표시하며 전체 접근 가능 이름과 hover/focus/long-press 설명은 유지합니다.
+- 앱 런처는 `자금 흐름 (Main)`, `미래 성장 (Simulation)`, `투자 배분 (Portfolio)`, `커뮤니티 (Lounge)`를 이름표 없이 44×44px 아이콘으로 표시합니다. 이름은 접근 가능 이름과 hover/focus/long-press 설명으로만 제공합니다. 로그인 전 체험에서는 계정이 필요한 `커뮤니티 (Lounge)`를 런처에 두지 않고 세 앱만 표시합니다.
 - 현재 위치는 아이콘 아래 선과 `aria-current`로 표시합니다.
 - 런처가 보이는 화면의 첫 Tab 위치는 `본문으로 건너뛰기`입니다. focus를 받을 때만 화면 왼쪽 위에 보이고 누르면 화면의 `main`으로 focus를 옮깁니다. 화면이 열리며 이미 본문 안으로 focus를 옮긴 경우(Lounge 제목 등)는 그대로 둡니다.
 - 앱 런처와 CTA는 URL 탐색만 수행하며 데이터를 전달하거나 저장하지 않습니다. 결과 화면의 다음 단계 CTA와 VoC 카드는 secondary이며 결과 → 다음 단계 → VoC 순서를 유지합니다. Simulation의 `포트폴리오 샘플 보기`는 자동 저장 중에도 자리를 유지하고, 최신 조건의 저장을 확인한 뒤 이동합니다.
@@ -245,7 +245,7 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 ### App Launcher
 
 - 상단 중앙의 작은 둥근 도크 안에 `ISF 앱` 탐색과 `앱 도구` 그룹을 모으고 짧은 간격과 세로 hairline으로 구분합니다. 도크는 아이콘 수에 맞는 폭을 사용하며 페이지와 함께 스크롤합니다. 앱 이름은 기본으로 숨기며 기존 아이콘 의미를 유지합니다. 앱 링크와 톱니는 모두 44×44px 선택 영역을 유지합니다.
-- Main, Simulation, Portfolio, Lounge를 한 줄의 아이콘으로 보여주되, 가용 폭이 부족할 때만 `더보기`에 원래 순서대로 이동합니다. 현재 앱은 항상 직접 표시하고 네 앱이 모두 들어가면 `더보기`를 렌더링하지 않습니다.
+- Main, Simulation, Portfolio, Lounge(로그인 후)를 한 줄의 아이콘으로 보여주되, 가용 폭이 부족할 때만 `더보기`에 원래 순서대로 이동합니다. 현재 앱은 항상 직접 표시하고 네 앱이 모두 들어가면 `더보기`를 렌더링하지 않습니다.
 - 현재 목적지는 안정적인 아이콘 아래 선과 `aria-current`로 분명히 표시합니다.
 - 옅은 청록 배경은 hover·keyboard focus·길게 누른 아이콘을 따라 180ms로 이동하고 상호작용이 끝나면 현재 앱으로 돌아옵니다. 이 미리보기는 현재 위치나 실제 URL을 바꾸지 않습니다. fine pointer에서는 아이콘만 2px 이내로 떠오르고 touch pressed에서는 아이콘만 작게 눌립니다. 선택 영역의 크기와 위치는 움직이지 않습니다.
 - pointer hover와 keyboard focus는 동일한 한글·영문 툴팁을 제공하고, touch는 450ms 길게 누르면 같은 정보를 표시하되 해당 탭의 탐색과 context menu를 한 번 억제합니다.
