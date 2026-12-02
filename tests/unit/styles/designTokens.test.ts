@@ -90,3 +90,18 @@ describe('status color contrast', () => {
     expect(contrast(text, surface)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('cashflow series colors', () => {
+  it('give the result-card image the same values as the screen tokens', async () => {
+    const { CASHFLOW_COLORS } = await import('../../../src/styles/cashflowColors');
+    const token = (name: string) => foundation.match(new RegExp(`--data-${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+    expect({
+      consumption: token('consumption'),
+      saving: token('saving'),
+      investment: token('investment'),
+      remaining: token('remaining-swatch'),
+    }).toEqual(CASHFLOW_COLORS);
+    const resultCard = tsx.filter(({ path }) => path.includes('result-card')).map(({ text }) => text).join('\n');
+    expect(resultCard).not.toMatch(/#d48658|#6f9d8c|#5874a8|#a4b0b6/i);
+  });
+});

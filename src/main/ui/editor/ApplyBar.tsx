@@ -20,6 +20,7 @@ export function ApplyBar({ dirty, saveStatus, embedded = false, onApply, onCance
       aria-busy={saving ? 'true' : undefined}
       aria-label="변경 적용"
     >
+      {/* `적용` keeps its short label and width, so slow saves still read `저장 중` after 600ms. */}
       <SavingOverlay saving={saving} />
       <p
         className={`main-apply-bar__status${failed ? ' main-apply-bar__status--error' : ''}`}
@@ -34,7 +35,7 @@ export function ApplyBar({ dirty, saveStatus, embedded = false, onApply, onCance
       </p>
       <ResponsiveDialogActionRow className="main-apply-bar__actions">
         <Button type="button" variant="secondary" disabled={saving} onClick={onCancel}>취소</Button>
-        <Button type="button" variant="primary" disabled={!dirty || saving} onClick={onApply}>
+        <Button type="button" variant="primary" pending={saving} disabled={!saving && !dirty} onClick={onApply}>
           {failed ? '다시 시도' : '적용'}
         </Button>
       </ResponsiveDialogActionRow>

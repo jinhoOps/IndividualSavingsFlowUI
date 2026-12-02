@@ -17,6 +17,7 @@ import {AssetBandBadge} from './AssetBandBadge';
 import {PublicationEditor} from './PublicationEditor';
 import {NicknameChangeDialog} from './NicknameChangeDialog';
 import {CommunityBar} from './CommunityBar';
+import {LoungeCardPlaceholder} from './LoungeCardPlaceholder';
 import {PublicationComments, type CommentNavigation} from './PublicationComments';
 import {useLoungeCommunity} from './useLoungeCommunity';
 import {useLoungeRefresh} from './useLoungeRefresh';
@@ -37,6 +38,13 @@ export function LoungeApp({repository, nickname, plan, suggestedAssetBand = null
   useEffect(() => {headingRef.current?.focus();}, []);
   const feed=usePublicationFeed(repository);
   const {posts,setPosts,loading}=feed;
+  const placeholders=loading && posts.length===0 && !feed.error && !feed.stale;
+  // The pressed paging button keeps focus and shows that the next cards are on their way.
+  const [paging,setPaging]=useState<'previous'|'next'|null>(null);
+  async function page(direction:'previous'|'next',load:()=>Promise<void>) {
+    setPaging(direction);
+    try {await load();} finally {setPaging(null);}
+  }
   const mine=feed.query.scope==='mine';
   const [actionError,setActionError]=useState('');
   const error=actionError||feed.error;
@@ -164,11 +172,11 @@ export function LoungeApp({repository, nickname, plan, suggestedAssetBand = null
       </header>
       {plan && !allocation ? <p role="status" className="lounge-muted">공유하려면 투자 대상 이름을 40자 이내로 정리해 주세요.</p> : null}
       <DiscoveryToolbar query={feed.query} loading={loading} rankedAt={feed.rankedAt} onApply={query=>{setActionError('');feed.apply(query);}}/>
-      <div aria-live="polite">{notice ? <p className="lounge-notice">{notice}</p> : null}{loading && posts.length===0 ? <p className="lounge-muted" role="status">포트폴리오를 불러오고 있어요…</p> : null}</div>
+      <div aria-live="polite">{notice ? <p className="lounge-notice">{notice}</p> : null}{placeholders ? <p className="lounge-loading-status" role="status">포트폴리오를 불러오고 있어요…</p> : null}</div>
       {error ? <div className="lounge-empty" role="alert"><p>{error}</p><Button variant="secondary" onClick={() => {setActionError('');void feed.refresh();}}>다시 불러오기</Button></div> : null}
       {feed.stale?<div className="lounge-empty" role="status"><p>{feed.stale==='cursor-expired'?'목록의 기준 시각이 만료됐어요. 읽던 카드는 그대로 두었어요.':'아직 정렬 집계를 불러올 수 없어요.'}</p><Button variant="secondary" onClick={()=>feed.stale==='ranking-unavailable'?feed.apply({...feed.query,sort:'updated'}):void feed.refresh()}>{feed.stale==='ranking-unavailable'?'최근 수정순으로 보기':'최신 순서로 다시 보기'}</Button></div>:null}
       {!loading && !error && !feed.stale && posts.length===0 ? <section className="lounge-empty"><h2>{feed.query.q?'검색 결과가 없어요':feed.query.period!=='all' || feed.query.hasCash || feed.query.assetBands.length?'조건에 맞는 포트폴리오가 없어요':mine?'아직 공유한 포트폴리오가 없어요':'첫 포트폴리오를 공유해 보세요'}</h2><p>종목과 비율로 서로의 투자 구성을 살펴봐요.</p>{feed.query.q || feed.query.period!=='all' || feed.query.hasCash || feed.query.assetBands.length?<Button variant="quiet" onClick={()=>feed.apply({...DEFAULT_FEED_QUERY})}>전체 보기</Button>:null}{!allocation ? <ButtonLink variant="quiet" href={appPath('portfolio')}>투자 배분 시작하기 <ArrowUpRight size={18} /></ButtonLink> : null}</section> : null}
-      <div ref={gridRef} className="lounge-grid">{posts.map(post => <article key={post.id} className="lounge-card" data-post-id={post.id}>
+      <div ref={gridRef} className="lounge-grid">{placeholders ? [0,1,2,3].map(key=><LoungeCardPlaceholder key={key} />) : null}{posts.map(post => <article key={post.id} className="lounge-card" data-post-id={post.id}>
         <button className="lounge-card__open" aria-label={`${post.title} 상세 보기`} aria-describedby={post.assetBand ? `lounge-asset-${post.id}` : undefined} onClick={event => {trigger.current=event.currentTarget;feed.savePosition();void loadDetail(post.id);}}>
           <span className="lounge-card__meta"><span>{post.alias}{post.isMine ? ' · 내 공유' : ''}</span><time dateTime={post.updatedAt}>{new Date(post.updatedAt).toLocaleDateString('ko-KR',{month:'short',day:'numeric'})}</time></span>
           <span className="lounge-card__title">{post.title}<ArrowUpRight size={20} aria-hidden="true" /></span>
@@ -176,8 +184,10 @@ export function LoungeApp({repository, nickname, plan, suggestedAssetBand = null
         <CommunityBar entry={community.entries[post.id]} onReact={(emoji,active)=>community.react(post.id,emoji,active)}
           onComments={button=>{trigger.current=button;feed.savePosition();void loadDetail(post.id,'comments');}} onRetry={()=>void community.load([post.id])} />
       </article>)}</div>
-      <nav className="lounge-feed-pages" aria-label="포트폴리오 목록 이동">{feed.batchIndex>0?<Button variant="quiet" disabled={loading || Boolean(error) || Boolean(feed.stale)} onClick={()=>void feed.previousBatch()}>이전 묶음 보기</Button>:null}
-        {feed.nextCursor?<Button variant="secondary" disabled={loading || Boolean(error) || Boolean(feed.stale)} onClick={()=>posts.length>=120?void feed.nextBatch():void feed.loadMore()}>{posts.length>=120?'다음 묶음 보기':'더 보기'}</Button>:null}</nav>
+      <nav className="lounge-feed-pages" aria-label="포트폴리오 목록 이동">{feed.batchIndex>0?<Button variant="quiet" pending={paging==='previous'} pendingLabel="불러오는 중"
+          disabled={paging!=='previous' && (loading || Boolean(error) || Boolean(feed.stale))} onClick={()=>void page('previous',feed.previousBatch)}>이전 묶음 보기</Button>:null}
+        {feed.nextCursor?<Button variant="secondary" pending={paging==='next'} pendingLabel={posts.length>=120?'불러오는 중':undefined}
+          disabled={paging!=='next' && (loading || Boolean(error) || Boolean(feed.stale))} onClick={()=>void page('next',posts.length>=120?feed.nextBatch:feed.loadMore)}>{posts.length>=120?'다음 묶음 보기':'더 보기'}</Button>:null}</nav>
       <p className="lounge-footnote">사용자 공유 구성 · 수익률이나 추천 순위가 아니에요.</p>
     </AppContentFrame>
     {changingNickname ? <NicknameChangeDialog repository={repository} returnFocusRef={managementTrigger} onCurrentNickname={setCurrentNickname}

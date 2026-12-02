@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import type {CommunitySummary, EmojiId} from '../domain/community';
+import {applyReaction, type CommunitySummary, type EmojiId} from '../domain/community';
 import {loungeErrorMessage, type LoungeRepository} from '../infrastructure/loungeRepository';
 
 export interface CommunityEntry {summary?: CommunitySummary; loading?: boolean; pending?: boolean; error?: string}
@@ -8,6 +8,8 @@ export function useLoungeCommunity(repository: LoungeRepository) {
   const tokens = useRef<Record<string,number>>({});
   const sequence = useRef(0);
   const locks = useRef(new Set<string>());
+  // The reaction each locked post is showing before the server confirms it.
+  const shown = useRef<Record<string,{emoji:EmojiId;active:boolean}>>({});
   const mounted = useRef(true);
   const currentEntries=useRef(entries);
   currentEntries.current=entries;
@@ -48,7 +50,9 @@ export function useLoungeCommunity(repository: LoungeRepository) {
   const accept = useCallback((summary:CommunitySummary)=>{
     next(summary.postId);
     if (!mounted.current) return;
-    setEntries(previous=>({...previous,[summary.postId]:{summary,pending:locks.current.has(summary.postId)}}));
+    const reaction=shown.current[summary.postId];
+    setEntries(previous=>({...previous,[summary.postId]:{summary:reaction?applyReaction(summary,reaction.emoji,reaction.active):summary,
+      pending:locks.current.has(summary.postId)}}));
     // A delayed comment response can also arrive after a newer reaction response.
     // Read after it settles; an in-flight reaction performs its own final read.
     if(!locks.current.has(summary.postId)) void load([summary.postId]);
@@ -56,8 +60,14 @@ export function useLoungeCommunity(repository: LoungeRepository) {
   const react = useCallback(async (postId:string,emoji:EmojiId,active:boolean) => {
     if (locks.current.has(postId)) return false;
     locks.current.add(postId); const token=next(postId);
-    let reconcile=false;
-    setEntries(previous=>({...previous,[postId]:{...previous[postId],pending:true,error:''}}));
+    const base=currentEntries.current[postId]?.summary;
+    shown.current[postId]={emoji,active};
+    let reconcile=false,failure='';
+    // Show the pressed emoji now; the server summary replaces it or the old one returns on failure.
+    setEntries(previous=>{
+      const entry=previous[postId];
+      return {...previous,[postId]:{...entry,summary:entry?.summary && applyReaction(entry.summary,emoji,active),pending:true,error:''}};
+    });
     try {
       const result=await repository.setReaction(postId,emoji,active);
       if (!mounted.current) return false;
@@ -71,12 +81,17 @@ export function useLoungeCommunity(repository: LoungeRepository) {
         error:result.status==='reaction-limit'?'이미 8가지 이모지가 있어요. 표시된 이모지에 공감해 주세요.':''}}));
       return result.status==='saved';
     } catch(error) {
+      failure=loungeErrorMessage(error);
       reconcile=mounted.current && tokens.current[postId]!==token;
-      if (mounted.current && tokens.current[postId]===token) setEntries(previous=>({...previous,[postId]:{...previous[postId],pending:false,error:loungeErrorMessage(error)}}));
+      if (mounted.current && tokens.current[postId]===token) setEntries(previous=>({...previous,[postId]:{...previous[postId],summary:base,pending:false,error:failure}}));
       return false;
     } finally {
+      delete shown.current[postId];
       locks.current.delete(postId);
-      if(reconcile && mounted.current) await load([postId]);
+      if(reconcile && mounted.current) {
+        await load([postId]);
+        if(failure && mounted.current) setEntries(previous=>previous[postId]?.summary?{...previous,[postId]:{...previous[postId],error:failure}}:previous);
+      }
     }
   },[repository,load]);
   return {entries,load,accept,react};

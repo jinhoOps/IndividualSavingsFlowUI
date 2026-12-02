@@ -44,6 +44,17 @@ export function parseCommunitySummary(value: unknown): CommunitySummary | null {
   if (value.uniqueReactors < Math.max(0,...reactions.map(r=>r.count)) || value.uniqueReactors > reactions.reduce((n,r)=>n+r.count,0)) return null;
   return {postId:value.postId,reactions,commentCount:value.commentCount,uniqueReactors:value.uniqueReactors};
 }
+/** The summary the server is expected to return, shown while the reaction request is in flight. */
+export function applyReaction(summary: CommunitySummary, emoji: EmojiId, active: boolean): CommunitySummary {
+  const current = summary.reactions.find(r => r.emoji === emoji);
+  if (Boolean(current?.mine) === active || (active && !current && summary.reactions.length >= MAX_REACTION_TYPES)) return summary;
+  const hadMine = summary.reactions.some(r => r.mine);
+  const reactions = active
+    ? current ? summary.reactions.map(r => r === current ? {...r,count:r.count+1,mine:true} : r) : [...summary.reactions,{emoji,count:1,mine:true}]
+    : summary.reactions.flatMap(r => r !== current ? [r] : r.count > 1 ? [{...r,count:r.count-1,mine:false}] : []);
+  const hasMine = reactions.some(r => r.mine);
+  return {...summary,reactions,uniqueReactors:summary.uniqueReactors+(hasMine===hadMine?0:hasMine?1:-1)};
+}
 export function parseComment(value: unknown): LoungeComment | null {
   if (!record(value) || !keys(value,['id','nickname','body','createdAt','isMine']) || !publicationId(value.id)
     || typeof value.nickname !== 'string' || parseNickname(value.nickname) !== value.nickname

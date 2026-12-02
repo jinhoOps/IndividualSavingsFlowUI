@@ -1,6 +1,5 @@
 import { animate, createTimeline, stagger } from 'animejs';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
-import { SavingOverlay } from '../common/SavingOverlay';
 import { attemptMotion } from '../../../components/motion/attemptMotion';
 import { createProductSpring, MOTION_DISTANCE_PX, MOTION_DURATION } from '../../../components/motion/tokens';
 import { useAnimeScope } from '../../../components/motion/useAnimeScope';
@@ -277,7 +276,6 @@ export function SetupFlow({
           </div>
 
           <nav className="relative mt-auto flex justify-end gap-3 pt-6" aria-label="설정 이동">
-            <SavingOverlay saving={saving} />
             {previousStep ? (
               <Button
                 className="px-5 py-3"
@@ -292,6 +290,8 @@ export function SetupFlow({
               className="px-6 py-3 shadow-lg shadow-primary/10"
               type="submit"
               variant="primary"
+              pending={saving}
+              pendingLabel="저장 중"
             >
               {step === 'review' ? '계획 적용' : '다음'}
             </Button>

@@ -168,7 +168,9 @@ export function PortfolioSetupFlow(props: PortfolioSetupFlowProps) {
           <Button
             type="button"
             variant="primary"
-            disabled={props.applying || itemEditing || (props.step !== 'welcome' && (activeFieldError !== null || !validateApplicableDraft(props.draft)))}
+            pending={props.applying && props.step === 'review'}
+            pendingLabel={props.step === 'review' ? '저장 중' : undefined}
+            disabled={!(props.applying && props.step === 'review') && (props.applying || itemEditing || (props.step !== 'welcome' && (activeFieldError !== null || !validateApplicableDraft(props.draft))))}
             onClick={props.step === 'review' ? props.onApply : props.onNext}
           >
             {props.step === 'welcome' ? '배분 시작하기' : props.step === 'review' ? '이대로 시작' : '배분 확인'}

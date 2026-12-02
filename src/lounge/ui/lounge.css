@@ -6,7 +6,7 @@
 .lounge-header .ui-button { flex-shrink:0; margin-left:auto; font-size:.875rem; gap:.35rem; }
 .lounge-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.2rem; }
 .lounge-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
-.lounge-card { background:var(--panel); border:1px solid var(--line); border-radius:var(--ui-surface-radius); padding:1.25rem; min-width:0; }
+.lounge-card, .lounge-card-placeholder { background:var(--panel); border:1px solid var(--line); border-radius:var(--ui-surface-radius); padding:1.25rem; min-width:0; }
 .lounge-card__open { display:block; width:100%; min-height:80px; text-align:left; background:none; border:0; padding:0 0 1.1rem; color:var(--ink); }
 .lounge-card__meta { display:flex; justify-content:space-between; gap:1rem; color:var(--muted); font-size:.75rem; }
 .lounge-card__meta > span { overflow-wrap:anywhere; }
@@ -26,6 +26,15 @@
 .lounge-allocation__items > div { display:flex; justify-content:space-between; gap:1rem; font-size:1rem; }
 .lounge-allocation__items dd { font-weight:700; }
 .lounge-muted { font-size:.875rem; color:var(--muted); line-height:1.65; }
+.lounge-loading-status { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.lounge-placeholder { display:inline-block; width:60%; border-radius:var(--ui-radius-small); background:var(--sunken); color:transparent; }
+.lounge-card__meta > .lounge-placeholder { width:40%; }
+.lounge-allocation__groups > .lounge-placeholder { width:50%; }
+.lounge-allocation__items > div:nth-child(2) > .lounge-placeholder { width:45%; }
+.lounge-allocation__items > div:nth-child(3) > .lounge-placeholder { width:35%; }
+.lounge-placeholder--control { display:block; width:96px; height:44px; }
+.lounge-card-placeholder .lounge-allocation__bar { background:var(--sunken); }
+.lounge-card-placeholder__community { margin-top:1.2rem; border-top:1px solid var(--line); padding-top:.7rem; }
 .lounge-empty { text-align:center; padding:3.5rem 1rem; border:1px dashed var(--line-strong); border-radius:var(--ui-surface-radius); margin-bottom:1rem; }
 .lounge-empty h2 { font-size:1.25rem; margin-bottom:.6rem; }
 .lounge-empty p { color:var(--muted); margin-bottom:1.3rem; }
@@ -54,7 +63,7 @@
 .portfolio-lounge-entry { display:flex; justify-content:center; margin:2rem 0; }
 @media(max-width:767px) {
   .lounge-grid { grid-template-columns:1fr; }
-  .lounge-card { padding:1.25rem; }
+  .lounge-card, .lounge-card-placeholder { padding:1.25rem; }
 }
 .lounge-welcome { max-width:760px; margin:1.5rem auto 3rem; display:grid; gap:1.8rem; }
 .lounge-welcome h1 { font-size:clamp(1.7rem,4vw,2.7rem); line-height:1.25; letter-spacing:-.04em; margin:.8rem 0; }

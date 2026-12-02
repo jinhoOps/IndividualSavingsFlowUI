@@ -1862,7 +1862,7 @@ test('a newly opened tab gets its own launch landing even with cloned session st
 
 for (const width of [390, 768, 1280]) {
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    test(`Main saving overlay preserves layout at ${width}px with ${reducedMotion}`, async ({page, context}, testInfo) => {
+    test(`Main apply answers the press at once, shows delayed saving copy and keeps layout at ${width}px with ${reducedMotion}`, async ({page, context}, testInfo) => {
       await page.setViewportSize({width, height: 900});
       await page.emulateMedia({reducedMotion});
       const server = fakeServer(); server.rows.set(userA, plan());
@@ -1870,7 +1870,9 @@ for (const width of [390, 768, 1280]) {
       await page.goto('apps/main/');
       await page.getByRole('button', {name: '월 금액 편집'}).click();
       await page.getByLabel('월평균 생활비').fill('1100000');
-      const apply = page.getByRole('button', {name: '적용', exact: true});
+      const footer = page.locator('.main-apply-bar');
+      const apply = footer.locator('.ui-button--primary');
+      await expect(apply).toHaveAccessibleName('적용');
       await apply.focus();
       const editor = width < 768
         ? page.locator('dialog[data-presentation="sheet"]')
@@ -1882,27 +1884,33 @@ for (const width of [390, 768, 1280]) {
       ))).toBe(true);
       await page.evaluate(() => document.fonts.ready);
       const before = await apply.boundingBox();
-      const footer = page.locator('.main-apply-bar');
       const footerBefore = await footer.boundingBox();
       const release = server.holdWrites();
       try {
-        await apply.click();
-        await expect(apply).toBeDisabled();
+        const pressedAt = await page.evaluate(() => performance.now());
+        await page.keyboard.press('Enter');
+        await expect(apply).toHaveAttribute('aria-busy', 'true');
+        // Doherty: a pressed save answers within 400ms; the write itself is still held.
+        expect(await page.evaluate(() => performance.now()) - pressedAt).toBeLessThan(400);
+        // `적용` keeps its label and width; slow saves read `저장 중` from the delayed overlay.
+        await expect(apply).toHaveText('적용');
+        await expect(apply).toHaveAttribute('aria-disabled', 'true');
+        await expect(apply).toBeFocused();
         const overlay = footer.getByRole('status');
         await expect(overlay).toHaveText('저장 중');
         await expect(overlay).toHaveCSS('opacity', '1');
         expect(await apply.boundingBox()).toEqual(before);
         expect(await footer.boundingBox()).toEqual(footerBefore);
+        expect(before!.height).toBeGreaterThanOrEqual(44);
         const box = (await overlay.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.y).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(width);
         expect(box.y + box.height).toBeLessThanOrEqual(900);
-        expect(before!.height).toBeGreaterThanOrEqual(44);
+        expect(await overlay.evaluate(element => element.contains(document.activeElement))).toBe(false);
         await expect(page.locator('.cashflow-allocation__chart')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        expect(await overlay.evaluate(element => element.contains(document.activeElement))).toBe(false);
-        await page.screenshot({path: testInfo.outputPath('main-saving-overlay.png'), fullPage: true});
+        await page.screenshot({path: testInfo.outputPath('main-apply-pending.png'), fullPage: true});
       } finally { release(); }
       await expect(page.locator('.main-saving-overlay')).toHaveCount(0);
       await expect(page.locator('.cashflow-metric').filter({hasText: '월 지출'})).toContainText('190만 원');
@@ -2460,7 +2468,7 @@ for (const width of [390,768,1280]) {
     await expect(card.getByRole('button',{name:'이모지 추가'})).toHaveCount(0);
     await card.getByRole('button',{name:'좋아요 1명',exact:true}).click();
     await expect(card.getByRole('button',{name:'좋아요 2명',exact:true})).toHaveAttribute('aria-pressed','true');
-    expect(server.community.summary(sharedPortfolio.id,userA).uniqueReactors).toBe(2);
+    await expect.poll(()=>server.community.summary(sharedPortfolio.id,userA).uniqueReactors).toBe(2);
     await card.getByRole('button',{name:'좋아요 2명',exact:true}).click();
     await expect(card.getByRole('button',{name:'좋아요 1명',exact:true})).toHaveAttribute('aria-pressed','false');
     if(width<768){await card.getByRole('button',{name:'나머지 이모지 4개 보기'}).click();await expect(card.locator('.community-reaction:visible')).toHaveCount(8);}
@@ -2556,6 +2564,66 @@ for(const delayedComment of [false,true]) test(`Lounge community reconciles over
   await dialog.getByRole('button',{name:'닫기',exact:true}).click();
   await expect(page.getByRole('button',{name:'좋아요 2명',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByRole('button',{name:'댓글 1개 보기'})).toBeVisible();
+});
+
+for(const width of [390,768,1280]) test(`Lounge feed holds card-sized placeholders while the first page loads at ${width}px`,async({page,context},testInfo)=>{
+  const server=fakeServer();
+  for(let i=0;i<12;i++){
+    const id=`eeeeeeee-eeee-4eee-8eee-${String(i+1).padStart(12,'0')}`;
+    server.publications.set(id,{owner:userB,post:{...sharedPortfolio,id,title:`공유 ${i+1}`,assetBand:null,updatedAt:new Date(Date.UTC(2026,8,28,1,0,59-i)).toISOString(),
+      allocation:{items:[{name:'SCHD',shareUnits:500000},{name:'금',shareUnits:300000},{name:'VOO',shareUnits:200000}],cashShareUnits:0}}});
+  }
+  await server.attach(context,userA);
+  let release!:()=>void;const gate=new Promise<void>(r=>{release=r;});
+  await context.route('**/rest/v1/rpc/search_lounge_portfolios',async route=>{await gate;await route.fallback();});
+  await page.addInitScript(()=>{
+    const scope=window as unknown as {layoutShift:number};scope.layoutShift=0;
+    new PerformanceObserver(list=>{for(const entry of list.getEntries() as unknown as Array<{value:number;hadRecentInput:boolean}>)if(!entry.hadRecentInput)scope.layoutShift+=entry.value;})
+      .observe({type:'layout-shift',buffered:true});
+  });
+  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('apps/lounge/');
+  const placeholders=page.locator('.lounge-card-placeholder');await expect(placeholders).toHaveCount(4);
+  await expect(placeholders.first()).toHaveAttribute('aria-hidden','true');
+  await expect(page.getByRole('status').filter({hasText:'포트폴리오를 불러오고 있어요'})).toHaveCount(1);
+  await page.evaluate(()=>document.fonts.ready);
+  const before=(await placeholders.first().boundingBox())!;
+  expect(await page.locator('html').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:testInfo.outputPath(`lounge-placeholder-${width}.png`)});
+  const shiftBefore=await page.evaluate(()=>(window as unknown as {layoutShift:number}).layoutShift);
+  release();
+  await expect(page.locator('.lounge-card')).toHaveCount(12);await expect(placeholders).toHaveCount(0);
+  await expect(page.locator('.lounge-card').first().locator('.community-comments')).toHaveAccessibleName('댓글 0개 보기');
+  const after=(await page.locator('.lounge-card').first().boundingBox())!;
+  const shift=await page.evaluate(()=>(window as unknown as {layoutShift:number}).layoutShift)-shiftBefore;
+  testInfo.annotations.push({type:'layout',description:JSON.stringify({width,placeholder:before.height,card:after.height,shift})});
+  expect(after.x).toBe(before.x);expect(after.y).toBe(before.y);expect(after.width).toBe(before.width);
+  // The optional asset badge adds one line; a card without it fills the placeholder.
+  expect(Math.abs(after.height-before.height)).toBeLessThanOrEqual(1);
+  expect(shift).toBeLessThan(0.001);
+});
+
+test('Lounge reaction shows the pressed emoji at once and restores it with the reason when saving fails',async({page,context})=>{
+  const server=fakeServer();server.publications.set(sharedPortfolio.id,{owner:userB,post:sharedPortfolio});
+  server.community.reactions.set(sharedPortfolio.id,new Map([['like',new Set([userB])]]));await server.attach(context,userA);
+  let release!:()=>void;const gate=new Promise<void>(r=>{release=r;});
+  await context.route('**/rest/v1/rpc/set_lounge_reaction',async route=>{await gate;await route.fallback();});
+  await page.setViewportSize({width:390,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('apps/lounge/');
+  const like=page.getByRole('button',{name:'좋아요 1명',exact:true});await like.focus();
+  const pressedAt=await page.evaluate(()=>performance.now());await page.keyboard.press('Enter');
+  const shown=page.getByRole('button',{name:'좋아요 2명',exact:true});
+  await expect(shown).toHaveAttribute('aria-pressed','true');
+  // The request is still held, so this is the client's own answer to the press.
+  expect(await page.evaluate(()=>performance.now())-pressedAt).toBeLessThan(400);
+  await expect(shown).toBeFocused();await expect(shown).toHaveCSS('opacity','1');
+  await expect(page.getByRole('button',{name:'이모지 추가'})).toHaveCSS('opacity','1');
+  expect(server.community.summary(sharedPortfolio.id,userA).reactions[0].count).toBe(1);
+  await page.keyboard.press('Enter');
+  await expect(shown).toHaveAttribute('aria-pressed','true');
+  server.community.writeFailure=true;release();
+  await expect(like).toHaveAttribute('aria-pressed','false');await expect(like).toBeFocused();
+  await expect(page.locator('.community').getByRole('alert')).toBeVisible();
+  expect(server.community.summary(sharedPortfolio.id,userA).reactions[0].count).toBe(1);
+  expect(server.community.requests.filter(r=>r.operation==='set_lounge_reaction')).toHaveLength(1);
 });
 
 test('Lounge community recovers reads and reaction races without showing a ninth emoji',async({page,context})=>{

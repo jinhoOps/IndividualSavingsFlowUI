@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {EMOJIS, parseCommentBody, parseCommunitySummary, parseCommentPage} from '../../../src/lounge/domain/community';
+import {EMOJIS, applyReaction, parseCommentBody, parseCommunitySummary, parseCommentPage} from '../../../src/lounge/domain/community';
 
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const summary = {postId:id, reactions:[{emoji:'like',count:2,mine:true}], commentCount:1, uniqueReactors:2};
@@ -13,6 +13,17 @@ describe('Lounge community boundary', () => {
       {...summary,commentCount:501},{...summary,uniqueReactors:1},{...summary,uniqueReactors:3}]) {
       expect(parseCommunitySummary(value)).toBeNull();
     }
+  });
+  it('predicts the server summary for an optimistic reaction without exceeding eight emoji',()=>{
+    const base={postId:id,reactions:[{emoji:'like' as const,count:2,mine:false},{emoji:'heart' as const,count:1,mine:true}],commentCount:0,uniqueReactors:3};
+    expect(applyReaction(base,'like',true)).toEqual({...base,reactions:[{emoji:'like',count:3,mine:true},base.reactions[1]],uniqueReactors:3});
+    expect(applyReaction(base,'heart',false)).toEqual({...base,reactions:[base.reactions[0]],uniqueReactors:2});
+    expect(applyReaction({...base,reactions:[base.reactions[0]],uniqueReactors:2},'fire',true))
+      .toEqual({...base,reactions:[base.reactions[0],{emoji:'fire',count:1,mine:true}],uniqueReactors:3});
+    expect(applyReaction(base,'heart',true)).toBe(base);
+    const full={...base,reactions:EMOJIS.slice(0,8).map(e=>({emoji:e.id,count:1,mine:false})),uniqueReactors:1};
+    expect(applyReaction(full,'seed',true)).toBe(full);
+    for(const next of [applyReaction(base,'like',true),applyReaction(base,'heart',false)]) expect(parseCommunitySummary(next)).toEqual(next);
   });
   it('keeps multiline Korean, emoji and code-looking comments as literal bounded text', () => {
     expect(parseCommentBody('  한글\r\n😀  ')).toBe('한글\n😀');

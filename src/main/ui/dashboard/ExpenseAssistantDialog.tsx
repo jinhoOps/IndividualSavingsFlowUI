@@ -37,6 +37,7 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
   const [draft, setDraft] = useState(recovered ?? initial.draft);
   const [persisted, setPersisted] = useState(initial.draft);
   const [busy, setBusy] = useState(false);
+  const [applying, setApplying] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState(initial.error);
   const [invalidAmount, setInvalidAmount] = useState(false);
@@ -108,7 +109,7 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
   async function save(next: ExpenseAssistantDraft, complete = false): Promise<boolean> {
     if (busyRef.current || initial.error) return false;
     busyRef.current = true;
-    setBusy(true); setError('');
+    setBusy(true); setApplying(complete); setError('');
     try {
       const result = await repository.save(next, complete);
       setDraft(result.assistant.draft); setPersisted(result.assistant.draft);
@@ -119,7 +120,7 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '답변을 저장하지 못했습니다. 다시 시도해주세요.');
       return false;
-    } finally { busyRef.current = false; setBusy(false); }
+    } finally { busyRef.current = false; setBusy(false); setApplying(false); }
   }
 
   async function requestClose(_reason: DialogCloseReason): Promise<boolean> {
@@ -160,14 +161,14 @@ export function ExpenseAssistantDialog({ repository, returnFocusRef, onClose, on
       onClose={() => undefined}
       status={saveStatus}
       footer={<div className="expense-assistant__footer">
-        <SavingOverlay saving={busy} />
+        <SavingOverlay saving={busy && !applying} />
         <div className="expense-assistant__total"><span>{item ? '지금까지 월평균' : '월 지출 합계'}</span><strong>{totals ? formatDashboardWon(totals.totalWon) : '금액 범위 초과'}</strong></div>
         {!item && totals ? <p className="expense-assistant__hint">주거 {formatDashboardWon(totals.housingWon)} · 생활 {formatDashboardWon(totals.livingWon)}<br />기존 주거비·생활비를 이 합계로 바꿔요.</p> : null}
         {item ? <ResponsiveDialogActionRow>
           <Button type="button" variant="secondary" disabled={busy || !!initial.error} onClick={() => next(true)}>없어요</Button>
           <Button type="button" variant="primary" disabled={busy || invalidAmount || !totals || !!initial.error} onClick={() => next()}>{returnToReview ? '내역으로' : index === EXPENSE_ITEMS.length - 1 ? '합계 확인' : '다음'}</Button>
         </ResponsiveDialogActionRow> : <ResponsiveDialogActionRow>
-          <Button type="button" variant="primary" disabled={busy || !expenseAnswersComplete(draft.answers, draft.housingLoans) || !totals || !!initial.error} onClick={async () => {
+          <Button type="button" variant="primary" pending={applying} pendingLabel="저장 중" disabled={!applying && (busy || !expenseAnswersComplete(draft.answers, draft.housingLoans) || !totals || !!initial.error)} onClick={async () => {
             if (await save(draft, true)) closeDialog('button');
           }}>이 금액으로 반영</Button>
         </ResponsiveDialogActionRow>}

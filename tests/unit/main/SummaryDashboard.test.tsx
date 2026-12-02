@@ -298,7 +298,7 @@ describe('SummaryDashboard', () => {
     expect(screen.getByText('월 지출').closest('.cashflow-metric')).toHaveTextContent('180만 원');
   });
 
-  it('blocks an explicit apply immediately but delays progress copy and leaves no success label', async () => {
+  it('marks an explicit apply pending at once, delays progress copy and leaves no success label', async () => {
     vi.useFakeTimers();
     let resolvePersist: (() => void) | undefined;
     const persist = vi.fn(() => new Promise<void>((resolve) => {
@@ -307,10 +307,16 @@ describe('SummaryDashboard', () => {
     render(<SaveFeedbackHarness persist={persist} />);
     fireEvent.click(screen.getByRole('button', { name: '월 금액 편집' }));
 
-    fireEvent.click(screen.getByRole('button', { name: '적용' }));
+    const apply = screen.getByRole('button', { name: '적용' });
+    apply.focus();
+    fireEvent.click(apply);
+    fireEvent.click(apply);
 
     expect(persist).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: '적용' })).toBeDisabled();
+    expect(apply).toHaveAccessibleName('적용');
+    expect(apply).toHaveAttribute('aria-disabled', 'true');
+    expect(apply).toHaveAttribute('aria-busy', 'true');
+    expect(apply).toHaveFocus();
     expect(screen.getByRole('dialog', { name: '월 자금 계획 편집' }))
       .toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByText(/저장 중/)).not.toBeInTheDocument();
@@ -318,10 +324,9 @@ describe('SummaryDashboard', () => {
 
     act(() => vi.advanceTimersByTime(599));
     expect(screen.queryByText(/저장 중/)).not.toBeInTheDocument();
-
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole('status')).toHaveTextContent('저장 중');
-    expect(screen.getByRole('button', { name: '적용' })).toBeDisabled();
+    expect(apply).toHaveFocus();
     expect(screen.getByText('저장하지 않은 변경사항이 있습니다.')).toBeVisible();
 
     await act(async () => resolvePersist?.());

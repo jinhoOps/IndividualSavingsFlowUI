@@ -1,3 +1,4 @@
+import { CASHFLOW_COLORS } from '../../styles/cashflowColors';
 import { calculateCashflow } from '../../main/domain/cashflow';
 import { cashflowPercentLabels } from '../../main/domain/cashflowPercent';
 import { materializeAllocation, orderedResultItems } from '../../portfolio/domain/allocation';
@@ -128,10 +129,10 @@ export function buildResultCardModel(workspace: WorkspaceDocument, options: Resu
         headline: includeAmounts ? `월 수입 ${formatPortfolioWon(cashflow.incomeWon)}` : '비율로 보는 이번 달',
         rows: monthlyRows,
         segments: [
-          { id: 'consumption', ratio: ratio(cashflow.consumptionWon, cashflow.incomeWon), color: '#d48658' },
-          { id: 'saving', ratio: ratio(cashflow.savingWon, cashflow.incomeWon), color: '#6f9d8c' },
-          { id: 'investment', ratio: ratio(cashflow.investmentWon, cashflow.incomeWon), color: '#5874a8' },
-          { id: 'remaining', ratio: Math.max(0, ratio(cashflow.remainingWon, cashflow.incomeWon)), color: '#a4b0b6' },
+          { id: 'consumption', ratio: ratio(cashflow.consumptionWon, cashflow.incomeWon), color: CASHFLOW_COLORS.consumption },
+          { id: 'saving', ratio: ratio(cashflow.savingWon, cashflow.incomeWon), color: CASHFLOW_COLORS.saving },
+          { id: 'investment', ratio: ratio(cashflow.investmentWon, cashflow.incomeWon), color: CASHFLOW_COLORS.investment },
+          { id: 'remaining', ratio: Math.max(0, ratio(cashflow.remainingWon, cashflow.incomeWon)), color: CASHFLOW_COLORS.remaining },
         ],
       },
       growth: {

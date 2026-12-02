@@ -84,12 +84,12 @@ export function RemainingAllocationDialog({ applied, dirty, saveStatus, returnFo
         {pending && session?.status === 'conflict' && <Button type="button" variant="secondary" onClick={() => closeDialog('button')}>닫고 저장 상태 확인</Button>}
       </div> : undefined}
       footer={<div className="expense-assistant__footer">
-        <SavingOverlay saving={busy} />
+        <SavingOverlay saving={recovering} />
         {available > 0 ? <>
           <div className="expense-assistant__total" aria-live="polite"><span>나눈 뒤 남는 돈</span><strong>{proposal ? won(available - total) : '금액 확인 필요'}</strong></div>
           <ResponsiveDialogActionRow>
             <Button type="button" variant="secondary" disabled={busy} onClick={() => closeDialog('button')}>나중에</Button>
-            <Button type="button" variant="primary" disabled={busy || pending || !!error || total <= 0} onClick={() => {
+            <Button type="button" variant="primary" pending={saveStatus === 'saving'} pendingLabel="저장 중" disabled={saveStatus !== 'saving' && (recovering || pending || !!error || total <= 0)} onClick={() => {
               if (submitting.current || !proposal) return;
               submitting.current = true; submitted.current = true; onApply();
             }}>이렇게 나누기</Button>

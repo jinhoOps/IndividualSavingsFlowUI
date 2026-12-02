@@ -551,12 +551,12 @@ describe('SetupFlow', () => {
       expect(button).toBeDisabled();
     }
 
-    fireEvent.click(screen.getByRole('button', { name: '계획 적용' }));
+    fireEvent.click(screen.getByRole('button', { name: '저장 중' }));
     expect(onApply).not.toHaveBeenCalled();
     expect(onStepChange).not.toHaveBeenCalled();
   });
 
-  it('shows setup apply progress only after 600ms and leaves no success copy', () => {
+  it('shows setup apply progress on the pressed button at once and leaves no success copy', () => {
     vi.useFakeTimers();
     const draft = { ...createEmptyMainData(), monthlyNetIncomeWon: 3_200_000 };
     const props = {
@@ -572,16 +572,16 @@ describe('SetupFlow', () => {
 
     rerender(<SetupFlow {...props} saving />);
     expect(screen.getByRole('form')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('button', { name: '계획 적용' })).toBeDisabled();
-    expect(screen.queryByText('저장 중')).not.toBeInTheDocument();
+    const apply = screen.getByRole('button', { name: '저장 중' });
+    expect(apply).toHaveAttribute('data-reserve', '계획 적용');
+    expect(apply).toBeDisabled();
 
-    act(() => vi.advanceTimersByTime(599));
-    expect(screen.queryByText('저장 중')).not.toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(1));
-    expect(within(screen.getByRole('navigation', { name: '설정 이동' })).getByRole('status')).toHaveTextContent('저장 중');
-    expect(screen.getByRole('button', { name: '계획 적용' })).toBeDisabled();
+    act(() => vi.advanceTimersByTime(600));
+    expect(within(screen.getByRole('navigation', { name: '설정 이동' })).queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getAllByText('저장 중')).toHaveLength(1);
 
     rerender(<SetupFlow {...props} />);
+    expect(screen.getByRole('button', { name: '계획 적용' })).toBeEnabled();
     expect(screen.queryByText('저장 중')).not.toBeInTheDocument();
     expect(screen.queryByText('저장됨')).not.toBeInTheDocument();
   });

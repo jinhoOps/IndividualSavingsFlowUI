@@ -119,12 +119,12 @@ export function PortfolioApp({
   const editTriggerRef = useRef<HTMLButtonElement>(null);
   const resultCardTriggerRef = useRef<HTMLButtonElement>(null);
   const resultControlsRef = useRef<HTMLDivElement>(null);
-  const delayedApply = useDelayedPending(applyPending, 600);
   const delayedAutomaticSaving = useDelayedPending(
     state?.saveState === 'saving' && !applyPending,
     600,
   );
-  const showSaving = applyPending ? delayedApply : delayedAutomaticSaving;
+  // A pressed apply shows its progress on the button at once; only automatic saves wait 600ms.
+  const showSaving = !applyPending && delayedAutomaticSaving;
   const sampleIntentHandledRef = useRef(false);
   const openSamplePicker = sampleIntent !== null && !sampleIntentHandledRef.current;
 

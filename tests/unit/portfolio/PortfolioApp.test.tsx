@@ -358,7 +358,7 @@ describe('PortfolioApp', () => {
     expect(repository.draft).toBeNull();
   });
 
-  it('blocks duplicate setup apply synchronously and delays progress copy until 600ms', async () => {
+  it('blocks duplicate setup apply synchronously and shows progress on the pressed button at once', async () => {
     vi.useFakeTimers();
     const repository = createMemoryPortfolioRepository();
     let settleApplied: ((result: { status: 'saved' }) => void) | undefined;
@@ -384,17 +384,16 @@ describe('PortfolioApp', () => {
     fireEvent.click(apply);
     fireEvent.click(apply);
 
-    expect(apply).toBeDisabled();
+    expect(apply).toHaveAccessibleName('저장 중');
+    expect(apply).toHaveAttribute('aria-disabled', 'true');
     expect(apply.closest('section')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.queryByText('저장 중')).not.toBeInTheDocument();
     await act(async () => undefined);
     expect(repository.saveApplied).toHaveBeenCalledOnce();
     expect(repository.clearDraft).not.toHaveBeenCalled();
 
-    act(() => vi.advanceTimersByTime(599));
-    expect(screen.queryByText('저장 중')).not.toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByText('저장 중', { selector: '[role="status"]' })).toBeVisible();
+    act(() => vi.advanceTimersByTime(600));
+    expect(screen.queryByText('저장 중', { selector: '[role="status"]' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('저장 중')).toHaveLength(1);
 
     await act(async () => {
       settleApplied?.({ status: 'saved' });

@@ -146,7 +146,9 @@ describe('Portfolio shared dialogs', () => {
     const dialog = screen.getByRole('dialog', { name: '투자 배분을 적용할까요?' });
     expect(bar).toHaveAttribute('aria-busy', 'true');
     expect(within(dialog).getByRole('button', { name: '계속 수정' })).toBeDisabled();
-    expect(within(dialog).getByRole('button', { name: '배분 적용' })).toBeDisabled();
+    const apply = within(dialog).getByRole('button', { name: '저장 중' });
+    expect(apply).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(apply);
     fireEvent.keyDown(dialog, { key: 'Escape' });
     expect(dialog).toBeInTheDocument();
     expect(onCancel).not.toHaveBeenCalled();

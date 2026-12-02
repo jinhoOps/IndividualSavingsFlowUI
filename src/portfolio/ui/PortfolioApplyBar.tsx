@@ -139,7 +139,7 @@ function PortfolioApplyConfirmationActions({
         if (requestDialogClose) requestDialogClose('button');
         else onClose();
       }}>계속 수정</Button>
-      <Button type="button" variant="primary" disabled={applying || !canApply} onClick={onApply}>배분 적용</Button>
+      <Button type="button" variant="primary" pending={applying} pendingLabel="저장 중" disabled={!applying && !canApply} onClick={onApply}>배분 적용</Button>
     </ResponsiveDialogActionRow>
   );
 }

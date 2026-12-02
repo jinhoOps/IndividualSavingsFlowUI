@@ -1,3 +1,4 @@
+import { CASHFLOW_COLORS } from '../../styles/cashflowColors';
 import type { ResultCardModel } from './model';
 
 const width = 1080;
@@ -34,7 +35,7 @@ export function renderResultCardSvg(model: ResultCardModel): string {
   <text x="50" y="76" class="title">ISF / 나의 자금 계획</text><text x="1030" y="76" text-anchor="end" class="section">${escapeXml(model.basisDate)}</text>
   <line x1="50" x2="1030" y1="116" y2="116" class="line"/>
   <text x="50" y="158" class="section">01 이번 달</text><text x="1030" y="158" text-anchor="end" class="body">${escapeXml(model.monthly.headline)}</text>
-  <rect x="50" y="168" width="980" height="32" rx="16" fill="#a4b0b6"/>${bar}${monthlyRows}
+  <rect x="50" y="168" width="980" height="32" rx="16" fill="${CASHFLOW_COLORS.remaining}"/>${bar}${monthlyRows}
   <line x1="50" x2="1030" y1="510" y2="510" class="line"/>
   <text x="50" y="560" class="section">02 미래 자산</text><text x="1030" y="560" text-anchor="end" class="detail">${escapeXml(model.growth.context)}</text>
   <text x="50" y="608" class="body">${escapeXml(model.growth.label)}</text><text x="50" y="663" class="headline">${escapeXml(model.growth.headline)}</text>
