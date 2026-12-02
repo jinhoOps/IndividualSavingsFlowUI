@@ -286,7 +286,7 @@ body,
     background-color: transparent;
   }
 
-  /* One line stays reserved, so reading an amount never moves the next control. */
+  /* One line stays reserved, so a reading appearing at 1억 원 never moves the next control. */
   .money-reading {
     min-height: 1.125rem;
     margin: 0;

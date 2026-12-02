@@ -72,7 +72,8 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   const localCandidate = local.status === 'found' ? local.workspace : null;
   const guestOpen = (authState === 'signed-out' || !runtime) && Boolean(renderGuest) && !signInOpen;
   const guestUnsaved = useRef(false);
-  const [guestHasPlan, setGuestHasPlan] = useState(false);
+  // Read synchronously so a returning guest's bar is there on the first paint instead of pushing the page down.
+  const [guestHasPlan, setGuestHasPlan] = useState(() => localCandidate?.main.applied != null);
   useEffect(() => {
     if (!guestOpen) return;
     setGuestHasPlan(localCandidate?.main.applied != null);
@@ -278,16 +279,16 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   if (authState === 'error') return <GatePage title="로그인 상태를 확인하지 못했습니다."><Actions><Button type="button" variant="primary" onClick={() => setStartup(value => value + 1)}>다시 시도</Button></Actions></GatePage>;
   if (guestOpen && renderGuest) {
     const guestItems: AppManagementItem[] = [
-      {kind: 'message', id: 'guest-mode-note', text: '현재 이 브라우저에만 임시 저장되고 있어요.'},
       {kind: 'action', id: 'guest-signin', label: 'Google / 이메일로 로그인', onSelect: openSignIn},
       privacyItem,
     ];
     return <AccountManagementContext.Provider value={{items: guestItems, readOnly: false, isGuest: true, requestSignIn: openSignIn,
       reportUnsaved: unsaved => {guestUnsaved.current = unsaved;}}}>
-      <aside className="account-guest-bar" aria-label="체험 모드">
-        <p>{guestHasPlan ? '계획이 이 브라우저에만 있어요' : '이 브라우저에 임시 저장 중'}</p>
+      {/* Before a plan exists there is nothing to keep yet; sign-in stays in the management menu. */}
+      {guestHasPlan && <aside className="account-guest-bar" aria-label="체험 모드">
+        <p>계획이 이 브라우저에만 있어요</p>
         <Button type="button" variant="secondary" onClick={openSignIn}>로그인해서 저장</Button>
-      </aside>
+      </aside>}
       {renderGuest()}
     </AccountManagementContext.Provider>;
   }
@@ -296,7 +297,6 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
       <p>{signInIntro.description}</p>
       {signInIntro.highlights && signInIntro.highlights.length > 0 && <ul>{signInIntro.highlights.map(text => <li key={text}>{text}</li>)}</ul>}
     </div>}
-    <p>Google 계정 또는 이메일로 로그인하세요.</p>
     <AccountSignIn client={configured.client} onStart={() => {explicitLogout.current = false; setNotice('');}} onGoogleLogin={login} />
     <p>로그인 후 기존 브라우저 데이터를 가져올 수 있습니다.</p>
     {notice && <p role="alert">{notice}</p>}

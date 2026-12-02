@@ -49,7 +49,6 @@ export function AccountSignIn({client, onStart, onGoogleLogin, email: initialEma
       {reauthenticate ? 'Google로 다시 로그인' : 'Google로 계속하기'}
     </Button>}
     <form className="account-sign-in" aria-label="이메일 로그인" aria-busy={busy} onSubmit={event => void signIn(event)}>
-      <p>이메일 계정으로 로그인</p>
       <label>이메일<input type="email" name="email" autoComplete="username" autoCapitalize="none" spellCheck={false}
         required value={email} disabled={busy} onChange={event => setEmail(event.target.value)} /></label>
       <label>비밀번호<input type="password" name="password" autoComplete="current-password"

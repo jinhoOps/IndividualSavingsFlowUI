@@ -86,8 +86,9 @@ export function CashflowAllocationSummary({ data, ...actions }: Props) {
   return (
     <section ref={motionRef} className="cashflow-allocation" aria-label="월 수입 배분">
       <div className="cashflow-allocation__overview">
-        <div className="cashflow-allocation__ratio"><span>저축·투자 비중</span><strong><span className="sr-only">{formatRatio(target.ratio)}</span><span aria-hidden="true" data-visual-ratio>{formatRatio(target.ratio)}</span></strong><small>월수입 대비</small></div>
-        <div className="cashflow-allocation__split"><span>저축 : 투자</span><strong><span className="sr-only">{savingShare === null ? '저축·투자 미설정' : `저축 ${wholeSplit(savingShare)[0]}%, 투자 ${wholeSplit(savingShare)[1]}%`}</span><span aria-hidden="true" data-visual-split>{split}</span></strong><small>저축·투자 합계 기준</small></div>
+        {/* The ratio leads as the one KPI; the split only describes how that share is divided. */}
+        <div className="cashflow-allocation__ratio"><span>저축·투자 비중</span><p><strong><span className="sr-only">{formatRatio(target.ratio)}</span><span aria-hidden="true" data-visual-ratio>{formatRatio(target.ratio)}</span></strong><small>월수입 대비</small></p></div>
+        <p className="cashflow-allocation__split"><span>저축 : 투자</span><strong><span className="sr-only">{savingShare === null ? '저축·투자 미설정' : `저축 ${wholeSplit(savingShare)[0]}%, 투자 ${wholeSplit(savingShare)[1]}%`}</span><span aria-hidden="true" data-visual-split>{split}</span></strong></p>
       </div>
       {summary.incomeWon > 0 ? (
         <div className="cashflow-allocation__visual">

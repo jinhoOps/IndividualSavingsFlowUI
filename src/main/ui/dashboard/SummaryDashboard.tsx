@@ -173,7 +173,6 @@ export function SummaryDashboard({
         inert={expenseOpen || remainingOpen || undefined}
       >
         <header className="main-dashboard__header">
-          <p className="main-eyebrow">자금 흐름</p>
           <h1 className="main-page-title" id="summary-dashboard-title" tabIndex={-1} ref={summaryHeadingRef}>이번 달 자금 흐름</h1>
         </header>
 

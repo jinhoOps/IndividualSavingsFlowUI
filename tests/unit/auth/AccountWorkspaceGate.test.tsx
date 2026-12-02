@@ -149,10 +149,11 @@ describe('guest trial', () => {
     render(gate(client(false, empty)));
     expect(await screen.findByText('Guest app')).toBeTruthy();
     expect(screen.getByText('guest')).toBeTruthy();
-    expect(screen.getByText('guest-mode-note,guest-signin,privacy-policy')).toBeTruthy();
-    expect(screen.getByText('이 브라우저에 임시 저장 중')).toBeTruthy();
+    expect(screen.getByText('guest-signin,privacy-policy')).toBeTruthy();
+    // Nothing is worth saving before a plan exists, so the trial bar waits for one.
+    expect(screen.queryByRole('complementary', {name: '체험 모드'})).toBeNull();
     expect(screen.queryByText('Account app')).toBeNull();
-    fireEvent.click(screen.getByRole('button', {name: '로그인해서 저장'}));
+    fireEvent.click(screen.getByRole('button', {name: '앱 안 로그인'}));
     expect(screen.getByRole('heading', {name: '로그인'})).toBeTruthy();
     expect(screen.queryByText('Guest app')).toBeNull();
     for (const [name, href] of [['개인정보처리방침', 'https://jinhoops.github.io/privacy/'], ['이용약관', 'https://jinhoops.github.io/terms/']]) {
@@ -168,11 +169,13 @@ describe('guest trial', () => {
 
   it('asks to keep the plan in an account once one exists, including a plan made after mount', async () => {
     const first = render(gate(client(false, empty)));
-    expect(await screen.findByText('이 브라우저에 임시 저장 중')).toBeTruthy();
+    expect(await screen.findByText('Guest app')).toBeTruthy();
+    expect(screen.queryByRole('complementary', {name: '체험 모드'})).toBeNull();
     await act(async () => {
       await new BrowserWorkspaceRepository().update(0, current => ({...current, main: JSON.parse(guestPlan()).main}));
     });
     expect(await screen.findByText('계획이 이 브라우저에만 있어요')).toBeTruthy();
+    expect(screen.getByRole('complementary', {name: '체험 모드'})).toBeTruthy();
     first.unmount();
     render(gate(client(false, empty)));
     expect(await screen.findByText('계획이 이 브라우저에만 있어요')).toBeTruthy();
@@ -182,13 +185,13 @@ describe('guest trial', () => {
     function Unsaved() {
       const account = useContext(AccountManagementContext);
       useEffect(() => {account?.reportUnsaved?.(true); return () => account?.reportUnsaved?.(false);}, []);
-      return <p>Guest app</p>;
+      return <><p>Guest app</p><button onClick={account?.requestSignIn}>앱 안 로그인</button></>;
     }
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     render(gate(client(false, empty), {renderGuest: () => <Unsaved />}));
-    fireEvent.click(await screen.findByRole('button', {name: '로그인해서 저장'}));
+    fireEvent.click(await screen.findByRole('button', {name: '앱 안 로그인'}));
     expect(screen.getByText('Guest app')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', {name: '로그인해서 저장'}));
+    fireEvent.click(screen.getByRole('button', {name: '앱 안 로그인'}));
     expect(screen.getByRole('heading', {name: '로그인'})).toBeTruthy();
     expect(confirm).toHaveBeenCalledTimes(2);
     confirm.mockRestore();
@@ -222,7 +225,7 @@ describe('guest trial', () => {
     expect(await screen.findByText('Guest app')).toBeTruthy();
     // Nothing was stored when the gate mounted; the guest plan appears only now.
     window.localStorage.setItem(WORKSPACE_STORAGE_KEY, guestPlan());
-    fireEvent.click(screen.getByRole('button', {name: '로그인해서 저장'}));
+    fireEvent.click(screen.getByRole('button', {name: '앱 안 로그인'}));
     supplied.auth.getSession = client(true, empty).auth.getSession;
     act(() => change('SIGNED_IN', {user: {id: 'user-a', email: 'a@example.com'}, access_token: 'token-a'}));
     expect(await screen.findByRole('button', {name: '이 브라우저 계획 가져오기'})).toBeTruthy();

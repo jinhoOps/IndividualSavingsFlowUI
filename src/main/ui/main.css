@@ -51,13 +51,6 @@
     .main-dashboard__header .main-page-title { font-size: 1.625rem; }
   }
 
-  .main-eyebrow {
-    margin: 0;
-    color: var(--tone-accent);
-    font-size: .875rem;
-    font-weight: 700;
-  }
-
   .main-page-title {
     margin: 0;
     color: var(--ink);
@@ -268,6 +261,8 @@
   /* The reading shares the label's column, so the five rows keep their height. */
   .main-plan-editor .money-field > label { align-self: end; color: var(--ink); word-break: keep-all; }
   .main-plan-editor .money-field__reading { grid-area: 2 / 1; align-self: start; }
+  /* Without a reading (under 1억 원) the label centers beside its input instead of floating above it. */
+  .main-plan-editor .money-field:has(> .money-field__reading:empty) > label { grid-area: 1 / 1 / 3 / 2; align-self: center; }
   .main-plan-editor .money-field__input-row { grid-area: 1 / 2 / 3 / 3; position: relative; min-width: 0; }
   .main-plan-editor .money-field__input { min-width: 0; padding-right: 2.25rem; text-align: right; font-variant-numeric: tabular-nums; }
   .main-plan-editor .money-field__unit { position: absolute; right: .75rem; pointer-events: none; font-size: .875rem; font-weight: 400; }
@@ -496,14 +491,15 @@
     gap: 1.5rem;
     min-width: 0;
   }
-  .cashflow-allocation__overview { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
-  .cashflow-allocation__overview > div { display: grid; gap: .375rem; min-width: 0; }
-  .cashflow-allocation__overview > div > span { color: var(--muted); font-size: .875rem; }
-  .cashflow-allocation__overview strong { color: var(--ink); font-family: var(--font-display); line-height: 1.25; overflow-wrap: anywhere; }
-  .cashflow-allocation__ratio strong { font-size: clamp(1.75rem, 6.5vw, 2.5rem); }
-  .cashflow-allocation__split { text-align: right; }
-  .cashflow-allocation__split strong { font-size: clamp(1.5rem, 5.5vw, 2rem); }
-  .cashflow-allocation__overview small { color: var(--muted); font-size: .75rem; word-break: keep-all; }
+  .cashflow-allocation__overview { display: grid; gap: .5rem; min-width: 0; }
+  .cashflow-allocation__overview strong { color: var(--ink); font-family: var(--font-display); overflow-wrap: anywhere; }
+  .cashflow-allocation__ratio { display: grid; gap: .25rem; min-width: 0; }
+  .cashflow-allocation__ratio > span { color: var(--muted); font-size: .875rem; font-weight: 700; }
+  .cashflow-allocation__ratio > p { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; margin: 0; }
+  .cashflow-allocation__ratio strong { font-size: clamp(2.5rem, 9vw, 3.5rem); line-height: 1.1; }
+  .cashflow-allocation__ratio small { color: var(--muted); font-size: .875rem; word-break: keep-all; }
+  .cashflow-allocation__split { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; margin: 0; color: var(--muted); font-size: .875rem; }
+  .cashflow-allocation__split strong { font-size: 1rem; line-height: 1.5; }
   .cashflow-allocation__chart { position: relative; height: 32px; }
   .cashflow-allocation__track { display: flex; height: 100%; overflow: hidden; border-radius: 8px; background: var(--data-remaining); }
   .cashflow-allocation__segment { flex: none; min-width: 0; transition: filter 160ms ease-out; }

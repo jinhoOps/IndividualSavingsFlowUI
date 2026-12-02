@@ -1784,7 +1784,12 @@ test('금액 칸에 초점이 있어도 모바일 편집 시트를 한 번에 �
   await expectDialogMotionSettled(sheet);
   const rows = await sheet.locator('.money-field').evaluateAll(fields => fields.map(field => field.getBoundingClientRect().height));
   expect(Math.max(...rows)).toBeLessThanOrEqual(69);
-  await expect(sheet.getByLabel('월 실수령액')).toHaveAccessibleDescription(/만 원$/);
+  // Amounts under 1억 원 read at a glance, so no reading repeats them; the label centers beside its input.
+  const income = sheet.getByLabel('월 실수령액');
+  await expect(income).toHaveAccessibleDescription('');
+  await expect(sheet.locator('.money-field__reading').first()).toBeEmpty();
+  const [labelBox, inputBox] = [(await sheet.locator('.money-field > label').first().boundingBox())!, (await income.boundingBox())!];
+  expect(Math.abs((labelBox.y + labelBox.height / 2) - (inputBox.y + inputBox.height / 2))).toBeLessThanOrEqual(2);
 
   await sheet.getByLabel('월 투자액').focus();
   const close = sheet.getByRole('button', { name: '닫기', exact: true });

@@ -832,35 +832,16 @@ describe('MainApp', () => {
       .closest('.setup-flow-surface')).not.toBeNull();
   });
 
-  it.each([
-    [{}, '저축·투자 비중 23%로 첫 계획을 완성했어요'],
-    [{ monthlySavingWon: 0, monthlyInvestmentWon: 0 }, '첫 계획을 완성했어요. 매달 240만 원 남아요'],
-    [{ monthlyHousingWon: 4_000_000 }, '첫 계획을 저장했어요. 배분이 수입보다 160만 원 많아요'],
-  ])('confirms the first plan once with its key result %#', async (overrides, message) => {
+  it('opens the first plan on the dashboard without a toast that repeats and covers its result', async () => {
     const storage = repository({ status: 'empty', data: null, original: null });
-    storage.save = vi.fn(async () => data(4_000_000, overrides));
+    storage.save = vi.fn(async () => data(4_000_000));
     render(<MainApp repository={storage} />);
     await expectSetupWelcome();
     fireEvent.click(screen.getByRole('button', { name: 'change-income' }));
     fireEvent.click(screen.getByRole('button', { name: 'apply-setup' }));
-    expect(await screen.findByText(message)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: '알림 닫기' }));
-    fireEvent.click(screen.getByRole('button', { name: 'edit-draft' }));
-    fireEvent.click(screen.getByRole('button', { name: 'apply-dashboard' }));
-    await waitFor(() => expect(storage.save).toHaveBeenCalledTimes(2));
-    expect(screen.queryByText(/첫 계획을/)).not.toBeInTheDocument();
-  });
-
-  it('does not confirm a plan that existed before', async () => {
-    const storage = repository({ status: 'current', data: data(3_000_000), original: {} });
-    storage.save = vi.fn(async (draft: MainData) => draft);
-    render(<MainApp repository={storage} />);
     await screen.findByRole('heading', { name: 'dashboard' });
-    fireEvent.click(screen.getByRole('button', { name: 'edit-draft' }));
-    fireEvent.click(screen.getByRole('button', { name: 'apply-dashboard' }));
-    await waitFor(() => expect(screen.getByLabelText('applied-income')).toHaveTextContent('4000000'));
     expect(screen.queryByText(/첫 계획을/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '알림 닫기' })).not.toBeInTheDocument();
   });
 
   it('waits for the latest setup-progress write before applying the draft', async () => {

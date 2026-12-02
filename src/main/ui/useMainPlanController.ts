@@ -37,9 +37,6 @@ export interface MainPlanController {
   validationAttempt: number;
   progressWarning: string | null;
   introEntry: MainIntroEntry;
-  /** Set once, when the very first plan is applied on this screen. */
-  firstPlan: MainData | null;
-  dismissFirstPlan(): void;
   acceptBootstrapResult(result: MainBootstrapResult): void;
   clearValidationIssues(): void;
   changeDraft(draft: MainData): void;
@@ -72,8 +69,6 @@ export function useMainPlanController({
   const [validationAttempt, setValidationAttempt] = useState(0);
   const [progressWarning, setProgressWarning] = useState<string | null>(null);
   const [introEntry, setIntroEntry] = useState<MainIntroEntry>({ id: 0, reason: 'none' });
-  const [firstPlan, setFirstPlan] = useState<MainData | null>(null);
-  const dismissFirstPlan = useCallback(() => setFirstPlan(null), []);
   const initialBootstrapRequestRef = useRef<{
     repository: MainRepository;
     promise: Promise<MainBootstrapResult>;
@@ -222,7 +217,6 @@ export function useMainPlanController({
         await clearSetupProgress();
         setIssues([]);
         dispatch({ type: 'save-succeeded', data: result.data });
-        if (state.applied === null) setFirstPlan(result.data);
         planActionNotifications.notify('apply');
         return;
       }
@@ -358,8 +352,6 @@ export function useMainPlanController({
     validationAttempt,
     progressWarning,
     introEntry,
-    firstPlan,
-    dismissFirstPlan,
     acceptBootstrapResult,
     clearValidationIssues,
     changeDraft,

@@ -305,7 +305,6 @@ export function SetupFlow({
 function WelcomeStep() {
   return (
     <>
-      <p className="main-eyebrow">자금 흐름</p>
       <h1
         className="main-page-title max-w-xl"
         data-setup-heading

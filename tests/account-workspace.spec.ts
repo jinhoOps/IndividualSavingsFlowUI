@@ -532,7 +532,7 @@ for (const width of [320, 390, 768, 1280]) {
     }
     await page.getByRole('button', {name: '관리 메뉴', exact: true}).click();
     const menu = page.getByRole('dialog', {name: '관리 메뉴'});
-    await expect(menu).toContainText('현재 이 브라우저에만 임시 저장되고 있어요.');
+    await expect(menu).not.toContainText('이 브라우저에만');
     const privacy = menu.getByRole('link', {name: '개인정보처리방침'});
     await expect(privacy).toHaveAttribute('href', 'https://jinhoops.github.io/privacy/');
     await expect(privacy).toHaveAttribute('rel', 'noopener noreferrer');
@@ -577,7 +577,8 @@ test('a first-time guest plans Main without login, then moves that plan into the
     const clipboardData = new DataTransfer(); clipboardData.setData('text', value);
     input.dispatchEvent(new ClipboardEvent('paste', {clipboardData, bubbles: true, cancelable: true}));
   }, text);
-  await expect(page.getByText('이 브라우저에 임시 저장 중')).toBeVisible();
+  // Before any plan there is nothing to keep, so the trial bar does not push the first input down.
+  await expect(page.getByRole('complementary', {name: '체험 모드'})).toHaveCount(0);
   await paste('310만 원'); await expect(income).toHaveValue('3,100,000');
   await paste('-500,000원'); await expect(income).toHaveValue('3,100,000');
   await expect(page.getByRole('alert')).toContainText('이전 값을 그대로 뒀어요');

@@ -114,14 +114,14 @@ describe('MoneyField', () => {
     expect(fireEvent.paste(screen.getByLabelText('금액'), { clipboardData: { getData: () => '500' } })).toBe(true);
   });
 
-  it('reads the stored amount in Korean units and keeps its line for small amounts', () => {
+  it('reads only amounts of 1억 원 or more, where the digits stop reading at a glance', () => {
     const { rerender } = render(<MoneyField id="amount" label="금액" valueWon={120_000_000} onChange={vi.fn()} />);
     const input = screen.getByLabelText('금액');
     expect(input).toHaveAccessibleDescription('1억 2,000만 원');
 
-    rerender(<MoneyField id="amount" label="금액" valueWon={5_000} onChange={vi.fn()} />);
+    rerender(<MoneyField id="amount" label="금액" valueWon={99_990_000} onChange={vi.fn()} />);
     expect(input).toHaveAccessibleDescription('');
-    expect(document.getElementById('amount-reading')).toBeInTheDocument();
+    expect(document.getElementById('amount-reading')).toBeEmptyDOMElement();
   });
 
   it('restores a digit-relative caret after reformatting an edit', () => {
