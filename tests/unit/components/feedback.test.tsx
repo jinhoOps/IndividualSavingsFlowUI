@@ -31,7 +31,7 @@ describe('Toast timing', () => {
   it('closes after its duration but waits while the user reads or reaches for it', () => {
     const onClose = vi.fn();
     render(<Toast message="저장했어요" duration={3000} onClose={onClose} />);
-    const toast = screen.getByRole('status').closest('[data-toast-motion]')!;
+    const toast = screen.getByText('저장했어요').closest('[data-toast-motion]')!;
 
     fireEvent.pointerEnter(toast);
     advance(10_000);
@@ -52,9 +52,28 @@ describe('Toast timing', () => {
     render(<Toast type="error" message="저장하지 못했어요" onClose={onClose} />);
 
     advance(60_000);
-    expect(screen.getByRole('alert')).toHaveTextContent('저장하지 못했어요');
+    expect(screen.getByText('저장하지 못했어요').closest('[aria-live]')).toHaveAttribute('aria-live', 'assertive');
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: '알림 닫기' }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('keeps both live regions mounted before and after a message', () => {
+    const onClose = vi.fn();
+    const { container, rerender } = render(<Toast message="" onClose={onClose} />);
+    const polite = container.querySelector('[aria-live="polite"]')!;
+    const assertive = container.querySelector('[aria-live="assertive"]')!;
+    expect(polite).toBeEmptyDOMElement();
+    expect(assertive).toBeEmptyDOMElement();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    rerender(<Toast message="저장했어요" onClose={onClose} />);
+    expect(container.querySelector('[aria-live="polite"]')).toBe(polite);
+    expect(polite).toHaveTextContent('저장했어요');
+
+    rerender(<Toast message="" onClose={onClose} />);
+    expect(container.querySelector('[aria-live="polite"]')).toBe(polite);
+    expect(polite).toBeEmptyDOMElement();
+    expect(screen.queryByRole('button', { name: '알림 닫기' })).not.toBeInTheDocument();
   });
 });

@@ -112,7 +112,7 @@
   align-items: center;
   gap: .45rem;
   margin: 0;
-  font-size: .85rem;
+  font-size: .875rem;
 }
 
 .simulation-save-indicator span {
@@ -202,7 +202,7 @@
 
 .simulation-projection__amount-mode {
   color: var(--muted);
-  font-size: .8125rem;
+  font-size: .875rem;
   font-weight: 700;
 }
 
@@ -222,7 +222,7 @@
 }
 
 .simulation-projection .simulation-comparison div { padding: 0; border: 0; }
-.simulation-projection .simulation-comparison dt { font-size: .8125rem; }
+.simulation-projection .simulation-comparison dt { font-size: .875rem; }
 .simulation-projection .simulation-comparison dd { font-size: clamp(1rem, 3.5vw, 1.375rem); }
 .simulation-comparison__period { display: none; }
 
@@ -305,7 +305,7 @@
 
 .growth-chart__legend {
   color: var(--muted);
-  font-size: .85rem;
+  font-size: .75rem;
 }
 
 .growth-chart__legend i {
@@ -459,7 +459,7 @@
 
 .growth-chart__tooltip p span {
   color: var(--muted);
-  font-size: .76rem;
+  font-size: .75rem;
 }
 
 .growth-chart__tooltip-primary {
@@ -470,7 +470,7 @@
 .growth-chart__tooltip-primary b {
   margin-top: .15rem;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
 }
 
 .growth-chart__tooltip-grid {
@@ -593,7 +593,7 @@
 
 .simulation-preset-note {
   color: var(--muted);
-  font-size: .85rem;
+  font-size: .875rem;
 }
 
 .simulation-calculation-settings {
@@ -722,7 +722,7 @@
 .simulation-settings-disclosure > summary::-webkit-details-marker { display: none; }
 .simulation-settings-disclosure > summary > svg { flex-shrink: 0; transition: transform 160ms ease; }
 .simulation-settings-disclosure[open] > summary > svg { transform: rotate(180deg); }
-.simulation-settings-disclosure > summary:focus-visible { outline: 2px solid var(--tone-accent); outline-offset: 4px; border-radius: 4px; }
+.simulation-settings-disclosure > summary:focus-visible { outline: 2px solid var(--tone-accent); outline-offset: 4px; border-radius: var(--ui-radius-small); }
 
 .simulation-settings-heading__copy { display: grid; gap: .25rem; flex: 1; min-width: 0; }
 .simulation-settings-disclosure__content { display: grid; gap: 1.5rem; padding-top: 1.5rem; }
@@ -736,7 +736,7 @@
 
 .simulation-advanced__summary-copy > span {
   color: var(--muted);
-  font-size: .8125rem;
+  font-size: .875rem;
 }
 
 .simulation-advanced {

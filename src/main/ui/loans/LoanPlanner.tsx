@@ -6,11 +6,28 @@ import {useUncommittedInput} from '../../../auth/useUncommittedInput';
 import {Button} from '../common/Button';
 import { InfoTip } from '../../../components/common/InfoTip';
 import {MoneyField} from '../common/MoneyField';
-import {calculateLoanSchedule, currentLoanMonth, formatLoanPeriod, loanPlanMonthTotals, LOAN_METHOD_LABELS, LOAN_METHODS, parseHousingLoan, type HousingLoan, type HousingLoanPlan} from '../../domain/housingLoan';
+import {FieldError} from '../../../components/common/FieldError';
+import {calculateLoanSchedule, currentLoanMonth, formatLoanPeriod, loanPlanMonthTotals, LOAN_METHOD_LABELS, LOAN_METHODS, monthIndex, parseHousingLoan, type HousingLoan, type HousingLoanPlan} from '../../domain/housingLoan';
 import {LoanChartLegend, LoanMethodDiagram, LoanRepaymentChart, LOAN_METHOD_HINTS} from './LoanRepaymentChart';
 import './loans.css';
 
 const won = (value: number) => `${value.toLocaleString('ko-KR')}원`;
+const whole = (value: number, min: number, max: number) => Number.isSafeInteger(value) && value >= min && value <= max;
+/** One message per invalid field, in DOM order, so the first one can take focus. */
+function loanFieldErrors(loan: HousingLoan, invalidRate: boolean): Record<string, string> {
+  const month = monthIndex(loan.firstPaymentMonth);
+  const monthsValid = whole(loan.months, 1, 600);
+  const entries: [string, string | false][] = [
+    ['loan-name', loan.name.trim() === '' && '이름을 입력해주세요.'],
+    ['loan-principal', !whole(loan.principalWon, 1, 1_000_000_000_000) && '1원부터 1조 원까지 입력해주세요.'],
+    ['loan-rate', (invalidRate || !whole(loan.annualRateBps, 0, 10000)) && '0~100%, 소수 둘째 자리까지 입력해주세요.'],
+    ['loan-months', !monthsValid && '1~600개월로 입력해주세요.'],
+    ['loan-first-month', (month === null || (monthsValid && month + loan.months > 120000)) && '납입월을 확인해주세요.'],
+    ['loan-grace', loan.method !== 'bullet' && monthsValid && !whole(loan.graceMonths, 0, loan.months - 1) && '0부터 기간보다 짧게 입력해주세요.'],
+  ];
+  return Object.fromEntries(entries.filter((entry): entry is [string, string] => entry[1] !== false));
+}
+const described = (...ids: (string | false | undefined)[]) => ids.filter(Boolean).join(' ') || undefined;
 export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChange}: {
   plan: HousingLoanPlan | null; busy: boolean; status?: ReactNode;
   onChange(plan: HousingLoanPlan): Promise<boolean>; onBack(): void; onEditingChange(dirty: boolean): void;
@@ -32,6 +49,15 @@ export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChan
   useEffect(() => { onEditingChange(dirty); return () => onEditingChange(false); }, [dirty, onEditingChange]);
   useLayoutEffect(() => { headingRef.current?.focus(); }, [step, editing?.id]);
   const valid = editing && parseHousingLoan(editing);
+  const errors = editing && step === 'terms' ? loanFieldErrors(editing, invalidNumber) : {};
+  const fieldError = (id: string) => errors[id] ? <FieldError id={`${id}-error`}>{errors[id]}</FieldError> : null;
+  const invalid = (id: string) => ({id, 'aria-invalid': errors[id] ? true : undefined});
+  function confirmTerms() {
+    const first = Object.keys(errors)[0];
+    const field = first ? document.getElementById(first) : null;
+    if (field) { field.focus({preventScroll: true}); field.scrollIntoView?.({block: 'center'}); }
+    else if (valid && !invalidNumber) setStep('result');
+  }
   const rows = valid ? calculateLoanSchedule(valid) : [];
   const row = rows[Math.min(monthIndex, rows.length - 1)];
   const totals = loanPlanMonthTotals(value);
@@ -56,8 +82,8 @@ export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChan
         <Button variant="secondary" type="button" disabled={busy} onClick={() => {
           if (step === 'result') setStep('terms'); else if (step === 'terms') setStep('method'); else onBack();
         }}>이전</Button>
-        <Button variant="primary" type="button" disabled={busy || (step !== 'method' && (!valid || invalidNumber)) || (step === 'result' && !plan && !confirmedSeparation)}
-          onClick={() => step === 'result' ? void saveLoan() : setStep(step === 'method' ? 'terms' : 'result')}>{step === 'result' ? '대출 조건 저장' : step === 'terms' ? '상환 일정 확인' : '조건 입력'}</Button>
+        <Button variant="primary" type="button" disabled={busy || (step === 'result' && (!valid || invalidNumber || (!plan && !confirmedSeparation)))}
+          onClick={() => step === 'result' ? void saveLoan() : step === 'terms' ? confirmTerms() : setStep('terms')}>{step === 'result' ? '대출 조건 저장' : step === 'terms' ? '상환 일정 확인' : '조건 입력'}</Button>
       </> : <Button variant="primary" type="button" disabled={busy} onClick={onBack}>지출 내역으로</Button>}
     </ResponsiveDialogActionRow>}>
     <div className="loan-planner">
@@ -92,19 +118,18 @@ export function LoanPlanner({plan, busy, status, onChange, onBack, onEditingChan
           </label>)}</div>
         </>}
         {step === 'terms' && <div className="loan-fields">
-          <label>대출 이름<input maxLength={40} value={editing.name} onChange={event => patch({name: event.target.value})} /></label>
+          <div className="loan-field"><label>대출 이름<input {...invalid('loan-name')} aria-describedby={described(errors['loan-name'] && 'loan-name-error')} maxLength={40} value={editing.name} onChange={event => patch({name: event.target.value})} /></label>{fieldError('loan-name')}</div>
           <fieldset><legend>계산 시작점</legend><div className="loan-choice"><label><input type="radio" name="loan-basis" checked={editing.basis === 'remaining'} onChange={() => patch({basis: 'remaining'})} />이미 갚고 있어요</label><label><input type="radio" name="loan-basis" checked={editing.basis === 'new'} onChange={() => patch({basis: 'new'})} />새 대출이에요</label></div></fieldset>
           <MoneyField id="loan-principal" label={editing.basis === 'remaining' ? '현재 남은 원금' : '빌릴 원금'} valueWon={editing.principalWon} onChange={principalWon => patch({principalWon})}
-            error={editing.principalWon <= 0 || editing.principalWon > 1_000_000_000_000 ? '1원부터 1조 원까지 입력해주세요.' : undefined} />
-          <div className="loan-field-pair"><label>연 금리 (%)<input type="number" min="0" max="100" step="0.01" defaultValue={editing.annualRateBps / 100}
-            onChange={event => { const rate = event.target.value; const n = Number(rate); setInvalidNumber(rate === '' || !Number.isFinite(n) || n < 0 || n > 100 || Math.abs(n * 100 - Math.round(n * 100)) > 1e-8); if (rate !== '' && Number.isFinite(n)) patch({annualRateBps: Math.round(n * 100)}); }} /></label>
+            error={errors['loan-principal']} />
+          <div className="loan-field-pair"><div className="loan-field"><label>연 금리 (%)<input {...invalid('loan-rate')} aria-describedby={described(errors['loan-rate'] && 'loan-rate-error')} type="number" min="0" max="100" step="0.01" defaultValue={editing.annualRateBps / 100}
+            onChange={event => { const rate = event.target.value; const n = Number(rate); setInvalidNumber(rate === '' || !Number.isFinite(n) || n < 0 || n > 100 || Math.abs(n * 100 - Math.round(n * 100)) > 1e-8); if (rate !== '' && Number.isFinite(n)) patch({annualRateBps: Math.round(n * 100)}); }} /></label>{fieldError('loan-rate')}</div>
             <label>금리 유형<select value={editing.rateType} onChange={event => patch({rateType: event.target.value as HousingLoan['rateType']})}><option value="fixed">고정금리</option><option value="variable">변동금리</option></select></label></div>
-          <div className="loan-field-pair"><div className="loan-period"><label>{editing.basis === 'remaining' ? '남은 기간 (개월)' : '전체 기간 (개월)'}<input type="number" min="1" max="600" value={editing.months || ''} aria-describedby="loan-period-reading" onChange={event => patch({months: Number(event.target.value)})} /></label>
-              <small id="loan-period-reading">{formatLoanPeriod(editing.months)}</small></div>
-            <label>{editing.basis === 'remaining' ? '다음 납입월' : '첫 납입월'}<input type="month" value={editing.firstPaymentMonth} min="1900-01" max="9950-01" onChange={event => patch({firstPaymentMonth: event.target.value})} /></label></div>
-          {editing.method !== 'bullet' && <label>이자만 내는 남은 거치기간 (개월)<input type="number" min="0" max={Math.max(0, editing.months - 1)} value={editing.graceMonths} onChange={event => patch({graceMonths: event.target.value === '' ? -1 : Number(event.target.value)})} /><small>전체 기간에 포함 · 없으면 0</small></label>}
+          <div className="loan-field-pair"><div className="loan-field"><label>{editing.basis === 'remaining' ? '남은 기간 (개월)' : '전체 기간 (개월)'}<input {...invalid('loan-months')} type="number" min="1" max="600" value={editing.months || ''} aria-describedby={described('loan-period-reading', errors['loan-months'] && 'loan-months-error')} onChange={event => patch({months: Number(event.target.value)})} /></label>
+              <small id="loan-period-reading">{formatLoanPeriod(editing.months)}</small>{fieldError('loan-months')}</div>
+            <div className="loan-field"><label>{editing.basis === 'remaining' ? '다음 납입월' : '첫 납입월'}<input {...invalid('loan-first-month')} aria-describedby={described(errors['loan-first-month'] && 'loan-first-month-error')} type="month" value={editing.firstPaymentMonth} min="1900-01" max="9950-01" onChange={event => patch({firstPaymentMonth: event.target.value})} /></label>{fieldError('loan-first-month')}</div></div>
+          {editing.method !== 'bullet' && <div className="loan-field"><label>이자만 내는 남은 거치기간 (개월)<input {...invalid('loan-grace')} aria-describedby={described(errors['loan-grace'] && 'loan-grace-error')} type="number" min="0" max={Math.max(0, editing.months - 1)} value={editing.graceMonths} onChange={event => patch({graceMonths: event.target.value === '' ? -1 : Number(event.target.value)})} /><small>전체 기간에 포함 · 없으면 0</small></label>{fieldError('loan-grace')}</div>}
           <p className="loan-note">월 단위 예상{editing.rateType === 'variable' ? ' · 현재 금리 유지 가정' : ''} <InfoTip label="대출 예상">{editing.basis === 'remaining' ? '현재 잔액을 남은 기간으로 다시 계산해요. ' : '매월 한 번 납입한다고 계산해요. '}실제 청구액은 일수·반올림에 따라 달라질 수 있어요.</InfoTip></p>
-          {(!valid || invalidNumber) && <p className="loan-error" role="alert">원금·금리·기간·납입월을 확인해주세요. 기간은 1~600개월이고 거치기간보다 길어야 해요.</p>}
         </div>}
         {step === 'result' && row && <>
           <div className="loan-result-heading"><span>{row.month} · {row.installment}회차</span><small>월 단위 예상 · {editing.rateType === 'variable' ? '현재 금리 유지 가정' : '고정금리'}</small></div>

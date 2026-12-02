@@ -16,7 +16,7 @@
   max-width: 100%;
   min-width: 0;
   border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  border-radius: 22px;
+  border-radius: var(--ui-surface-radius);
   background: color-mix(in srgb, var(--panel) 84%, transparent);
   box-shadow: 0 2px 6px rgb(16 34 32 / 3%);
   padding: 6px;
@@ -90,7 +90,7 @@
 }
 
 .journey-launcher__short-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.1;
   white-space: nowrap;
@@ -180,7 +180,7 @@
   align-items: center;
   width: 100%;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--ui-radius-small);
   background: transparent;
   color: var(--ink);
   padding: .65rem .75rem;
@@ -330,10 +330,10 @@
   align-items: center;
   gap: 0.45rem;
   min-height: 44px;
-  border-radius: 9px;
+  border-radius: var(--ui-radius-small);
   padding: 0.4rem 0.5rem;
   color: var(--ink);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -353,13 +353,13 @@
 
 .journey-launcher__overflow-link small {
   color: var(--tone-action);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 
 .journey-message {
   margin: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--tone-accent) 8%, var(--panel));
   color: var(--muted);
   padding: 1rem;
@@ -404,6 +404,8 @@
 
 @media (max-width: 382px) {
   .journey-launcher__navigation { --journey-link-width: 48px; }
+  /* 12px labels fit the 48px links only with Korean-tight tracking. */
+  .journey-launcher__short-label { letter-spacing: -0.05em; }
 }
 
 /* Touch navigation can unload the page mid-transition: keep feedback immediate. */

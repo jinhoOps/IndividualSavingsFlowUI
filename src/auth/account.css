@@ -2,7 +2,7 @@
 .account-panel { box-sizing: border-box; width: min(100% - 2rem, 48rem); margin: 1rem auto; padding: 1.5rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); overflow-wrap: anywhere; }
 .account-gate .account-panel { width: min(100%, 34rem); }
 .account-panel h1 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.4; }
-.account-panel h2 { font-size: 1.1rem; }
+.account-panel h2 { font-size: 1.125rem; }
 .account-panel p { line-height: 1.6; }
 .account-panel .ui-button { max-width: 100%; text-decoration: none; }
 .account-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }

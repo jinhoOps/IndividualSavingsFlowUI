@@ -89,6 +89,7 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 
 - 앱 런처는 `자금 흐름 (Main)`, `미래 성장 (Simulation)`, `투자 배분 (Portfolio)`, `커뮤니티 (Lounge)`를 아이콘과 짧은 이름 라벨(`자금 흐름`, `미래 성장`, `투자 배분`, `커뮤니티`)로 표시합니다. `320px`~`382px`에서는 `48px`, `383px` 이상에서는 `64×48px` 링크 폭으로 네 앱을 `더보기` 없이 직접 표시하며 전체 접근 가능 이름과 hover/focus/long-press 설명은 유지합니다.
 - 현재 위치는 아이콘 아래 선과 `aria-current`로 표시합니다.
+- 런처가 보이는 화면의 첫 Tab 위치는 `본문으로 건너뛰기`입니다. focus를 받을 때만 화면 왼쪽 위에 보이고 누르면 화면의 `main`으로 focus를 옮깁니다. 화면이 열리며 이미 본문 안으로 focus를 옮긴 경우(Lounge 제목 등)는 그대로 둡니다.
 - 앱 런처와 CTA는 URL 탐색만 수행하며 데이터를 전달하거나 저장하지 않습니다. 결과 화면의 다음 단계 CTA와 VoC 카드는 secondary이며 결과 → 다음 단계 → VoC 순서를 유지합니다. Simulation의 `포트폴리오 샘플 보기`는 자동 저장 중에도 자리를 유지하고, 최신 조건의 저장을 확인한 뒤 이동합니다.
 - Simulation과 Portfolio는 현재 v5 workspace의 Main applied를 각자의 읽기 전용 adapter로 읽고 write-back하지 않습니다. 브라우저 이전 후보는 v5 → v4 → v3 → retired v1/v2 우선순위로 읽고, 존재하지만 invalid인 최신 원본에서 이전 버전으로 fallback하지 않습니다.
 - Simulation과 Portfolio의 Main read는 읽기 전용입니다. 각 앱은 자기 slice만 갱신하고 보존된 계좌지도·금융 위치 데이터는 변경하지 않습니다. 성공한 write마다 monotonic revision을 증가시킵니다.
@@ -217,7 +218,7 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 
 제목 크기는 공통 `--ui-title-size`, 핵심 결과 문장은 `--ui-result-size`를 사용합니다. 설정·복구 제목도 명시적인 크기·굵기·줄 높이를 가지며 브라우저 기본 스타일에 의존하지 않습니다. 한글 제목은 어절을 유지하고 균형 있게 줄바꿈합니다.
 
-글자 크기 눈금은 12·14·16·18·20·24·32px이며 반응형 제목만 `clamp()`를 사용합니다. 굵기는 400과 700만 사용합니다.
+글자 크기 눈금은 12·14·16·18·20·24·32px이며 반응형 제목만 `clamp()`를 사용합니다. 12px 미만 글자를 쓰지 않으며 `small`도 12px 아래로 줄어들지 않습니다. 굵기는 400과 700만 사용합니다.
 
 임의의 글꼴 조합을 추가하지 않습니다. 숫자 강조에서도 의미 계층을 유지합니다.
 
@@ -296,13 +297,13 @@ schema v5 단일 workspace와 whole-workspace backup은 유지하며 `workspace.
 ### Notice and Field Error
 
 - `Notice`는 아이콘과 문장으로 의미를 전달합니다. 오류만 `role="alert"`이고 나머지는 `role="status"`입니다.
-- `FieldError`는 해당 칸 바로 아래에서 고치는 방법을 알리고 control과 연결합니다.
+- `FieldError`는 해당 칸 바로 아래에서 고치는 방법을 알리고 control과 연결합니다. 여러 칸의 오류를 한 문장으로 묶지 않으며, 진행 버튼을 누르면 첫 오류 칸으로 focus를 옮깁니다.
 
 ### Toast Message
 
 - 최초 계획 적용에는 Toast를 띄우지 않습니다. 결과 화면이 같은 비중·남는 돈을 크게 보여주며, Toast가 모바일에서 `남는 돈` 행을 가리기 때문입니다. 축하 애니메이션·배지도 쓰지 않습니다.
 - 모바일 고정 편집 바 위에 놓고 좌우 16px 여백 안에 표시합니다.
-- `status` live region에서 알리고 닫기 버튼은 44px입니다. 읽거나 닫기 버튼에 focus가 있는 동안 사라지지 않으며 오류는 사용자가 닫을 때까지 유지합니다.
+- 항상 mount된 live region 안에 표시하고(일반은 `polite`, 오류는 `assertive`) 닫기 버튼은 44px입니다. 빈 영역이 화면의 다른 `alert`와 겹치지 않도록 role은 두지 않습니다. 읽거나 닫기 버튼에 focus가 있는 동안 사라지지 않으며 오류는 사용자가 닫을 때까지 유지합니다.
 - 사용자가 명시적으로 실행한 적용·백업·복원·import 결과와 오류를 비차단 방식으로 알립니다. 정상 자동 저장 성공은 상시 toast나 상태 문구로 반복하지 않습니다.
 - 해결을 위한 사용자 행동이 필요하면 구체적인 다음 단계를 포함합니다.
 
@@ -386,7 +387,7 @@ gradient와 반투명 card를 기본 스타일로 사용하지 않습니다. 일
 
 - 색·상태·focus·z-index·control 크기는 [foundation](src/styles/app-foundation.css)의 토큰을 사용합니다. Tailwind 기본 색과 CSS 규칙 안의 raw hex를 쓰지 않습니다. 시각화 전용 색은 이름 있는 custom property로 선언합니다.
 - 정의되지 않은 변수는 fallback으로 가리지 않습니다.
-- [토큰 검사](tests/unit/styles/designTokens.test.ts)가 위 규칙, 글자 굵기와 상태 색 대비를 확인합니다. 눈금 밖 글자 크기와 모서리 수는 늘릴 수 없으며 정리하면 검사 예산도 낮춥니다.
+- [토큰 검사](tests/unit/styles/designTokens.test.ts)가 위 규칙, 글자 굵기와 상태 색 대비를 확인합니다. 눈금 밖 글자 크기와 모서리는 허용하지 않습니다.
 
 ## UX Laws
 

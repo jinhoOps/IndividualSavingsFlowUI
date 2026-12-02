@@ -96,6 +96,11 @@ body,
     overflow-x: hidden;
   }
 
+  /* The browser's 80% would put small text inside 14px labels under the 12px floor. */
+  small {
+    font-size: max(80%, 0.75rem);
+  }
+
   body {
     @apply m-0 min-w-0 bg-canvas font-body text-ink antialiased;
     background-image:
@@ -142,6 +147,28 @@ body,
     min-height: 100dvh;
     color: var(--ink);
   }
+
+  /* First tab stop: hidden until focused, then above the launcher. */
+  .ui-skip-link {
+    position: fixed;
+    z-index: var(--ui-z-toast);
+    top: 8px;
+    left: 8px;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ui-control-min-height);
+    padding: 0 1rem;
+    border-radius: var(--ui-control-radius);
+    background: var(--ink);
+    color: var(--panel);
+    font-size: .875rem;
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(calc(-100% - 16px));
+  }
+
+  .ui-skip-link:focus { transform: none; outline: 3px solid var(--tone-accent); outline-offset: 2px; }
+  .app-shell main[tabindex="-1"]:focus { outline: none; }
 
   .app-shell__launcher-frame {
     box-sizing: border-box;
@@ -301,7 +328,7 @@ body,
     display: block;
     margin: 0.25rem 0 0;
     color: var(--status-error);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 700;
     line-height: 1.5;
     word-break: keep-all;
@@ -339,10 +366,11 @@ body,
     z-index: var(--ui-z-toast);
     inset-inline: 1rem;
     bottom: calc(6rem + env(safe-area-inset-bottom));
-    display: flex;
-    justify-content: center;
+    display: grid;
     pointer-events: none;
   }
+
+  .ui-toast-region > div { display: flex; justify-content: center; }
 
   .ui-toast {
     display: flex;

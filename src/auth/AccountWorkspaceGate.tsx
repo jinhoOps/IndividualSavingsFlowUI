@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import type {Session, SupabaseClient} from '@supabase/supabase-js';
 import {AccountWorkspaceSession} from '../workspace/infrastructure/accountWorkspaceSession';
 import {createWorkspaceRemote} from '../workspace/infrastructure/workspaceRemote';
@@ -54,6 +54,7 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
   const [vocOpen, setVocOpen] = useState(false);
   const [vocSubmitted, setVocSubmitted] = useState(false);
   const [vocToast, setVocToast] = useState('');
+  const closeVocToast = useCallback(() => setVocToast(''), []);
   const vocTriggerRef = useRef<HTMLElement | null>(null);
   const active = useRef<AccountRuntime | null>(null);
   const explicitLogout = useRef(false);
@@ -403,7 +404,7 @@ export function AccountWorkspaceGate({children, client: suppliedClient, config: 
         setVocToast('소중한 의견을 저장했어요. 감사합니다.');
       }}
     /> : null}
-    {vocToast ? <Toast message={vocToast} onClose={() => setVocToast('')} /> : null}
+    <Toast message={vocToast} onClose={closeVocToast} />
   </AccountManagementContext.Provider>;
 }
 
